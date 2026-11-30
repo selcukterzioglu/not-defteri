@@ -1,0 +1,8 @@
+import type { Deger } from './model'
+
+/** null: ortalamaya katılmaz. */
+export function degerPuani(d: Deger | undefined): number | null {
+  if (d === undefined) return null
+  if (typeof d === 'number') return d
+  return d === 'D' ? 0 : null
+}

@@ -1,0 +1,15 @@
+# Güvenli taraf: yalnız aşağıda açıkça izin verilenler depoya girer.
+# Klasördeki Excel, PDF, ekran görüntüsü ve notlar gerçek öğrenci verisi içerebilir.
+/*
+!/.gitignore
+!/TASARIM.md
+!/uygulama/
+
+# uygulama/ içine yanlışlıkla konan veri dosyaları da girmesin
+/uygulama/**/*.pdf
+/uygulama/**/*.PDF
+/uygulama/**/*.xls*
+/uygulama/**/*.png
+/uygulama/**/*.jpg
+/uygulama/**/*.json.bak
+/uygulama/**/.env*

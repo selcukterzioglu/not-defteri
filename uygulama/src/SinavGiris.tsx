@@ -1,0 +1,184 @@
+import { useState } from 'react'
+import { CizelgeOnizleme, OGRENCI_SUTUNLARI, ogrenciHucreleri, YazdirDugmesi } from './Yazdirma'
+import { yeniId, type Ayarlar, type Cizelge, type Ders, type Sinif, type Yazili } from './model'
+import { SinavAciklamasi } from './KodAciklamasi'
+import { Hucre, type Degistir } from './ortak'
+import { enYuksek, perfSonucu, yeniPuan, yuzMu } from './performans'
+import { ayrilabilir, KaydetCubugu, useTaslak } from './taslak'
+
+const BOS: Cizelge = { olcutler: [], puanlar: {} }
+
+export function SinavGiris({ kilitli, ayarlar, yazili, ders, sinif, degistir, kapat, analiz }: {
+  kilitli: boolean; ayarlar: Ayarlar; yazili: Yazili; ders: Ders; sinif: Sinif; degistir: Degistir; kapat: () => void; analiz: () => void
+}) {
+  const baslik = yazili === 'y1' ? '1. Yazılı' : '2. Yazılı'
+  const kayitli = ders.sinavlar?.[yazili]
+  const dersiDegistir = (islem: (d: Ders) => void) => degistir(v => islem(v.dersler.find(x => x.id === ders.id)!))
+  const t = useTaslak<Cizelge>(kayitli ?? BOS, yeni => dersiDegistir(d => void (d.sinavlar = { ...d.sinavlar, [yazili]: yeni })))
+  const { olcutler: sorular, puanlar, kodlar } = t.taslak
+  const toplam = enYuksek(sorular)
+  /** Soru listesi yalnız henüz kaydedilmemiş sınavda açık gelir. */
+  const [acikBaslar] = useState(!kayitli)
+
+  function kaydet() {
+    if (!yuzMu(sorular)) return alert(`Soru puanlarının toplamı ${toplam}. Kaydetmek için tam 100 olmalı.`)
+    if (sorular.some(s => !s.ad.trim())) return alert('Her sorunun öğrenme çıktısını (kazanımını) yazın.')
+    const elle = sinif.ogrenciler.filter(o => ders.notlar[o.id]?.[yazili] !== undefined).length
+    if (!kayitli && elle && !confirm(`${elle} öğrencide elle girilmiş ${baslik} notu var. Bundan sonra not sorulardan hesaplanacak. Devam edilsin mi?`)) return
+    t.kaydet()
+  }
+
+  const cubuk = !kilitli && <KaydetCubugu {...t} kaydet={kaydet} />
+
+  /** G tek bir soruya yazılsa da öğrencinin tüm soruları G olur. */
+  function girmediIsaretle(ogrenciId: string, ad: string) {
+    if (puanlar[ogrenciId] && !confirm(`${ad} için girilen soru puanları silinip sınava girmedi (G) yazılsın mı?`)) return false
+    t.degistir(c => {
+      delete c.puanlar[ogrenciId]
+      ;(c.kodlar ??= {})[ogrenciId] = 'G'
+    })
+  }
+
+  const [yazdir, setYazdir] = useState(false)
+  if (yazdir) {
+    const sayi = (n: number | null | undefined) => n?.toLocaleString('tr-TR') ?? ''
+    return (
+      <CizelgeOnizleme ayarlar={ayarlar} ders={ders} sinif={sinif} baslik={`${baslik} Soru Puan Çizelgesi`} kapat={() => setYazdir(false)}
+        sutunlar={[...OGRENCI_SUTUNLARI, ...sorular.map((s, i) => ({ ad: `S${i + 1}`, alt: s.puan })), { ad: 'Toplam', alt: toplam }]}
+        satirlar={ogrenciHucreleri(sinif).map(({ o, hucreler }) => [
+          ...hucreler, ...sorular.map(s => (kodlar?.[o.id] === 'G' ? 'G' : sayi(puanlar[o.id]?.[s.id]))), sayi(perfSonucu(t.taslak, o.id)),
+        ])}
+        ek={
+          <>
+            <h4>Sorular ve öğrenme çıktıları</h4>
+            <table className="genis">
+              <thead><tr><th>Soru</th><th className="metin">Öğrenme çıktısı</th><th>Puan</th></tr></thead>
+              <tbody>{sorular.map((s, i) => <tr key={s.id}><td>S{i + 1}</td><td className="metin">{s.ad}</td><td>{s.puan}</td></tr>)}</tbody>
+            </table>
+            <SinavAciklamasi />
+          </>
+        } />
+    )
+  }
+
+  return (
+    <div key={t.surum}>
+      <div className="satir">
+        <button onClick={() => ayrilabilir() && kapat()}>← Not listesi</button>
+        <strong>{baslik}: kazanım bazlı giriş</strong>
+        {kayitli && <button onClick={() => ayrilabilir() && analiz()}>Sınav analizi</button>}
+        {kayitli && <YazdirDugmesi degisti={t.degisti} ac={() => setYazdir(true)} />}
+        {kayitli && !kilitli && (
+          <button className="tehlike" onClick={() => {
+            if (!confirm(`${baslik} kazanımları ve soru puanları silinsin mi? Elle not girişine dönülür.`)) return
+            dersiDegistir(d => void delete d.sinavlar?.[yazili])
+            kapat()
+          }}>Kazanım bazlı girişi kaldır</button>
+        )}
+      </div>
+      {cubuk}
+
+      <fieldset className="kilit" disabled={kilitli}>
+      <details open={acikBaslar}>
+        <summary>
+          Sorular ve öğrenme çıktıları ({sorular.length} soru,{' '}
+          <span className={toplam === 100 ? '' : 'uyari'}>{toplam} puan</span>)
+        </summary>
+      <div className="kaydir">
+        <table>
+          <thead><tr><th>Soru No</th><th className="ad">Öğrenme çıktısı</th><th>Maksimum puan</th><th /></tr></thead>
+          <tbody>
+            {sorular.map((s, i) => (
+              <tr key={s.id}>
+                <td>{i + 1}</td>
+                <td className="ad">
+                  <textarea className="kazanim" rows={2} aria-label={`${i + 1}. soru öğrenme çıktısı`} value={s.ad}
+                    onChange={e => t.degistir(c => void (c.olcutler[i].ad = e.target.value))} />
+                </td>
+                <td>
+                  <input type="number" min={0} max={100} className="puan" aria-label={`${i + 1}. soru maksimum puan`}
+                    key={s.puan} defaultValue={s.puan}
+                    onBlur={e => {
+                      const puan = Math.min(100, Math.max(0, Number(e.target.value)))
+                      const asan = Object.values(puanlar).some(k => (k[s.id] ?? 0) > puan)
+                      if (asan) alert('Bu soruda daha yüksek puan almış öğrenci var. Önce o puanları düzeltin.')
+                      else t.degistir(c => void (c.olcutler[i].puan = puan))
+                      e.target.value = String(asan ? s.puan : puan)
+                    }} />
+                </td>
+                <td>
+                  <button className="tehlike" aria-label={`${i + 1}. soruyu sil`} onClick={() => {
+                    if (Object.values(puanlar).some(k => k[s.id] !== undefined) && !confirm('Bu soruya girilen puanlar da silinecek. Devam edilsin mi?')) return
+                    t.degistir(c => {
+                      c.olcutler = c.olcutler.filter(x => x.id !== s.id)
+                      for (const [ogrenci, k] of Object.entries(c.puanlar)) {
+                        delete k[s.id]
+                        if (!Object.keys(k).length) delete c.puanlar[ogrenci]
+                      }
+                    })
+                  }}>Sil</button>
+                </td>
+              </tr>
+            ))}
+            <tr>
+              <td><strong>Toplam</strong></td><td />
+              <td className={toplam === 100 ? 'tamam' : 'uyari'}><strong>{toplam}</strong></td><td />
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div className="satir">
+        <button disabled={toplam >= 100}
+          onClick={() => t.degistir(c => void c.olcutler.push({ id: yeniId(), ad: '', puan: yeniPuan(c.olcutler) }))}>
+          + Soru ekle
+        </button>
+        {toplam === 100 && <small className="ipucu">Toplam 100 puana ulaştı; soru eklemek için önce puanları azaltın.</small>}
+        {toplam !== 100 && <span className="uyari">Toplam 100 olmalı ({toplam < 100 ? `${enYuksek([{ id: '', ad: '', puan: 100 - toplam }])} eksik` : `${enYuksek([{ id: '', ad: '', puan: toplam - 100 }])} fazla`}).</span>}
+      </div>
+      </details>
+
+      <h3>Öğrenci puanları</h3>
+      {sorular.length === 0 ? <p>Önce soruları ekleyin.</p> : (
+        <div className="kaydir">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th><th className="ad">Ad Soyad</th>
+                {sorular.map((s, i) => <th key={s.id} title={s.ad}>{i + 1}. soru<br /><small>{s.puan}</small></th>)}
+                <th className="ortalama">Toplam</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sinif.ogrenciler.map(o => {
+                const girmedi = kodlar?.[o.id] === 'G'
+                return (
+                  <tr key={o.id}>
+                    <td>{o.no}</td><td className="ad">{o.ad}</td>
+                    {sorular.map((s, i) => (
+                      <td key={s.id}>
+                        <Hucre sutun={s.id} etiket={`${o.ad} ${i + 1}. soru`} enFazla={s.puan} kodlar={false}
+                          deger={puanlar[o.id]?.[s.id]}
+                          girmedi={{ isaretli: girmedi, isaretle: () => girmediIsaretle(o.id, o.ad) }}
+                          kaydet={d => t.degistir(c => {
+                            delete c.kodlar?.[o.id]
+                            const k = (c.puanlar[o.id] ??= {})
+                            if (d === undefined) delete k[s.id]
+                            else k[s.id] = d as number
+                            if (!Object.keys(k).length) delete c.puanlar[o.id]
+                          })} />
+                      </td>
+                    ))}
+                    <td className="ortalama"><strong>{perfSonucu(t.taslak, o.id)?.toLocaleString('tr-TR')}</strong></td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+      </fieldset>
+      {cubuk}
+      <SinavAciklamasi />
+    </div>
+  )
+}

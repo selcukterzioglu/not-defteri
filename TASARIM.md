@@ -1,0 +1,74 @@
+# Not Defteri – Tasarım Taslağı
+
+Durum: `uygulama/` çalışıyor, veriler tarayıcıda (ayrıntı: INCELEME.md). Rehber: 2026-2027 1. dönem (güncel) ve 2025-2026 2. dönem ders dosyaları (Excel).
+
+## 1. Yapı
+- Çoklu platform web uygulaması (bilgisayar, tablet, telefon tarayıcısı).
+- Veri sunucusu yok. Her öğretmen Google hesabıyla girer, veriler kendi Drive'ındaki "Not Defteri" klasöründe durur.
+- Uygulamanın kendi dosyaları (kod) ücretsiz bir statik sayfa barındırma hizmetinde yayınlanır. Oraya öğrenci verisi gitmez.
+- Uygulama yalnız kendi oluşturduğu Drive dosyalarına erişir (`drive.file` izni).
+- İnternet olmadan giriş yapılamaz (çevrimdışı çalışma yok).
+- Her öğretmen kendi Google hesabını kullanır.
+- Ortak bilgisayar: veri bilgisayarda saklanmaz, "Çıkış" düğmesi ve hareketsizlikte otomatik kapanma bulunur.
+- Teknik: TypeScript, React, Vite.
+
+## 2. Veriler (öğretmen girer)
+- **Ayarlar:** okul adı, öğretmen adı, müdür adı, işaret listeleri.
+- **Sınıf listesi:** sıra no, okul no, ad soyad. Elle, yapıştırarak toplu ekleme ya da istenirse e-Okul "Sınıf Listesi" PDF'inden aktarma (PDF tarayıcıda okunur; yalnız okul no ve ad soyad alınır).
+- **Ders:** eğitim yılı, dönem, sınıf, ders adı. 2. dönemde aynı yılın 1. dönem dersleri seçenek olarak listelenir; "Diğer" ile sınıf ve ders adı elle girilir.
+- **Temrin:** ad, tarih, grup (ders için 2. uygulama notu açılırsa Uygulama 1 / Uygulama 2; kapalıysa tek uygulama), ölçütler ve puanları. Ölçütsüz, doğrudan puanlı da olabilir; ikisi aynı grupta karışabilir. Başka derse kopyalanır. PDF'ten toplu aktarılabilir (toplamı 100 olmayan temrinin ölçütleri önizlemede düzeltilir; her temrin için "Temrin adı" ve "Ölçütler  AD:puan, …, TOPLAM:100"; "Temrin No" ayrı satır ya da birleşik sol sütun olabilir, ölçütler arasında virgül isteğe bağlı).
+- **Notlar:** 1. ve 2. yazılı, proje (görev adıyla).
+
+Drive'da bir ayar ve sınıf listesi dosyası ile her ders için bir dosya (JSON) tutulur. Aynı dosya iki cihazda değiştirilirse üzerine yazmadan önce uyarılır.
+
+## 3. Hesaplama
+| Durum | Sonuç |
+|---|---|
+| Temrine hiçbir şey girilmemiş ya da `-` | Ortalamaya katılmaz |
+| 0 girilmiş | 0 olarak katılır |
+| Ölçütlerden en az biri girilmiş | Girilenlerin toplamı |
+| `D` devamsız, puan girilmemiş | 0 olarak katılır |
+| `D` devamsız, puan girilmiş | Girilen puan geçerli |
+| `R` raporlu, `İ` izinli | Ortalamaya katılmaz |
+
+Aynı kodlar yazılı, proje ve performans çizelgelerinde de geçerlidir.
+
+- Uygulama ve Uygulama 2: kendi grubundaki temrinlerin ortalaması.
+- Dönem notu: dolu olan 1. yazılı, 2. yazılı, 1. performans, 2. performans, uygulama, uygulama 2 ve projenin düz ortalaması.
+- Bir dersin 2. dönemi açılınca 1. dönem dersi salt okunur olur (görüntüleme, yazdırma, analiz açık); silinemez, sınıfından öğrenci çıkarılamaz.
+- Sene sonu: iki dönem notunun ortalaması. 2. dönem Notlar ekranında 1. dönem notu, aynı yıl, sınıf ve ders adındaki 1. dönem dersinden gelir; yoksa elle girilebilir.
+- Ara değerler yuvarlanmaz, ekranda iki basamak gösterilir.
+
+## 4. Çizelgeler
+- **100 puan kontrolü:** temrin ölçütleri, performans ölçütleri, sınav soruları ve PDF'ten aktarılan temrinler toplam 100 değilse kaydedilmez; toplam 100'e ulaşınca ekleme düğmesi pasif olur.
+- **Kazanım bazlı yazılı (1. ve 2. ayrı ayrı, isteğe bağlı):** önce soru no, öğrenme çıktısı ve puanı; sonra öğrenci başına soru puanları. Kod sütunu yoktur; sınava girmeyene G yazılır (tüm sorular G olur, not 0, analize alınmaz). Yazılı notu buradan gelir.
+- **Not çizelgesi:** yukarıdaki notlar; 50 altı vurgulanır.
+- **Devam ve malzeme:** haftalık, tarih sütunlu. `+` tam ve derste, `-` tüm eşyalar eksik, `d` devamsız, `ö` önlüksüz, `g` girmedi/yapmadı. Yeni işaret eklenebilir.
+- **Performans (ders içi ve uygulama):** ölçütler ve puanları derse göre değişir. Ölçütler tek tek girilir ya da yalnız toplam yazılır; toplam, ağırlıklara göre dağıtılır (hiçbir ölçüt sınırını aşmaz), sonra elle düzeltilebilir. İki çizelge 1. ve 2. performans notunu verir (varsayılan: uygulama → 1., ders içi → 2.; yer değiştirilebilir). Performans notu yalnız çizelgeden girilir; Notlar ekranında uygulama gibi salt okunurdur. Çizelgede de D, R, İ kodları vardır.
+- **Temizlik:** `s` süpürge, `ç` çöp-masa, `k` koridor, `c` cezalı iş (Excel'deki `cs`, `cm`, `cç` yerine yalnız `c`); sayıları.
+- **Kontrol:** `k` kıyafet, `d` defter, `ö` önlük ve birleşimleri; eksik sayıları (önlük sayımı düzeltilmiş).
+- **Sınav analizi** (kazanım bazlı yazılıdan, MEB "OYSS Analiz ve Raporlama Ekranları Kullanım Rehberi" düzeninde): sınav içeriği ve madde bilgileri, soru bazında erişim yüzdesi grafiği, öğrenme çıktısı bazlı başarı, ortalama/en düşük/en yüksek, puan dağılımı, öğrenci-soru puan tablosu ve madde güçlüğü, öğrenci raporları (durum ve öneri). Yazdırılır/PDF kaydedilir. Rehberde tanımlı olmayan kabuller: başarı düzeyi ≥75 Yüksek, ≥50 Orta; güçlük ≥0,70 kolay, ≥0,40 orta.
+
+Ortak kurallar:
+- Sınıf listesi tek yerdedir; eklenen öğrenci veya düzeltilen numara tüm çizelgelere yansır.
+- Haftalık sütunlar dersin gününden üretilir; tatil haftası işaretlenebilir.
+- Soru veya ölçüt üst sınırını aşan puan kabul edilmez.
+
+## 5. Ekranlar
+Giriş (2. aşama) → Derslerim → Ders (sekmeler: Notlar, Temrinler, Performans; ileride Devam, Temizlik, Kontrol) ; Sınıflar ; Ayarlar. Kazanım girişi ve sınav analizi Notlar sekmesinden açılır.
+Temrinler sekmesi tüm temrin notlarını tek listede gösterir; sütun başındaki "Düzenle" ayrıntıyı, "Temrin ekle" boş giriş ekranını açar.
+Giriş ekranlarında değişiklikler "Kaydet"e basılana kadar kalıcı olmaz; kaydetmeden ayrılırken uyarılır.
+Telefonda tablo yerine öğrenci öğrenci veya hafta hafta giriş görünümü.
+
+## 6. Yazdırma
+Yapıldı: not çizelgesi, temrin listesi, tek temrin, performans çizelgeleri, yazılı soru puanları, sınıf listesi, sınav analizi. Önizlemede dikey/yatay seçilir; kaydedilmemiş değişiklik varken yazdırılmaz.
+Her çizelge A4 (dikey/yatay) çıktı verir veya PDF kaydedilir: okul adı başlığı, ders ve sınıf bilgisi, imza alanları.
+
+## 7. Aşamalar
+1. Yapıldı: sınıf, ders, temrin, performans, yazılı, hesaplama, sınav analizi, yazdırma.
+2. Google girişi ve Drive kaydı.
+3. Devam, temizlik, kontrol çizelgeleri.
+4. Telefon görünümü.
+
+## Kapsam dışı
+Yıllık planlar, eski Excel verilerinin aktarımı.

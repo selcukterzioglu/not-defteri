@@ -1,0 +1,199 @@
+import { useState } from 'react'
+import { ciktiAnalizi, duzey, gucluk, istatistik, katildi, kodAyir, maddeGucluk, ONERI, SINIRLAR } from './analiz'
+import type { Ayarlar, Cizelge, Ders, Ogrenci, Sinif, Yazili } from './model'
+import { perfToplami } from './performans'
+import { SutunGrafigi } from './SutunGrafigi'
+import { Imzalar, RaporBaslik } from './Yazdirma'
+
+const sayi = (n: number | null, basamak = 1) => (n === null ? '–' : n.toLocaleString('tr-TR', { maximumFractionDigits: basamak }))
+const DUZEY_SINIFI = { Yüksek: 'yuksek', Orta: 'orta', Düşük: 'dusuk-duzey' }
+const DUZEY_SIMGESI = { Yüksek: '●', Orta: '◐', Düşük: '○' }
+
+interface Ozellik { ayarlar: Ayarlar; ders: Ders; sinif: Sinif; yazili: Yazili; kapat: () => void }
+
+export function SinavRapor({ ayarlar, ders, sinif, yazili, kapat }: Ozellik) {
+  /** '' sınıf analizi, 'hepsi' tüm öğrenci raporları, diğerleri tek öğrenci */
+  const [secim, setSecim] = useState('')
+  const sinav = ders.sinavlar![yazili]!
+  const katilanlar = sinif.ogrenciler.filter(o => katildi(sinav, o.id))
+  const sinavAdi = `${ders.donem}. Dönem ${yazili === 'y1' ? '1' : '2'}. Yazılı Sınavı`
+  const secilenler = secim === 'hepsi' ? katilanlar : katilanlar.filter(o => o.id === secim)
+
+  const baslik = (rapor: string) => <RaporBaslik ayarlar={ayarlar} ders={ders} sinif={sinif} ustBilgi={sinavAdi} baslik={rapor} />
+  return (
+    <div className="rapor">
+      <div className="satir yazdirma-disi">
+        <button onClick={kapat}>← Not listesi</button>
+        <label>Rapor{' '}
+          <select value={secim} onChange={e => setSecim(e.target.value)}>
+            <option value="">Sınıf analizi</option>
+            <option value="hepsi">Tüm öğrenci raporları</option>
+            {katilanlar.map(o => <option key={o.id} value={o.id}>{o.no} {o.ad}</option>)}
+          </select>
+        </label>
+        <button className="kaydet" onClick={() => window.print()}>Yazdır / PDF kaydet</button>
+      </div>
+
+      {katilanlar.length === 0 ? <p>Henüz soru puanı girilmiş öğrenci yok.</p>
+        : secim === ''
+          ? <>{baslik('Sınav Analiz Raporu')}<SinifAnalizi sinav={sinav} sinif={sinif} katilanlar={katilanlar} /><Imzalar ayarlar={ayarlar} /></>
+          : secilenler.map(o => (
+            <section className="ogrenci-raporu" key={o.id}>
+              {baslik('Öğrenci Sınav Raporu')}
+              <OgrenciRaporu sinav={sinav} ogrenci={o} />
+            </section>
+          ))}
+    </div>
+  )
+}
+
+function SinifAnalizi({ sinav, sinif, katilanlar }: { sinav: Cizelge; sinif: Sinif; katilanlar: Ogrenci[] }) {
+  const idler = katilanlar.map(o => o.id)
+  const ist = istatistik(sinav, idler)!
+  const ciktilar = ciktiAnalizi(sinav, idler)
+  const sorular = sinav.olcutler.map((s, i) => ({ ...s, no: i + 1, ...kodAyir(s.ad), p: maddeGucluk(sinav, idler, s.id)! }))
+  const kodlu = sorular.some(s => s.kod)
+  const genel = ist.ortalama / sorular.reduce((a, s) => a + s.puan, 0)
+  const girmeyen = sinif.ogrenciler.filter(o => !idler.includes(o.id))
+  const destek = ciktilar.filter(c => duzey(c.yuzde!) === 'Düşük')
+
+  return (
+    <>
+      <p className="ozet">
+        <span>Sınıf mevcudu: <strong>{sinif.ogrenciler.length}</strong></span>
+        <span>Sınava katılan: <strong>{katilanlar.length}</strong></span>
+        <span>Soru sayısı: <strong>{sorular.length}</strong></span>
+        <span>Ölçülen öğrenme çıktısı: <strong>{ciktilar.length}</strong></span>
+      </p>
+      {girmeyen.length > 0 && (
+        <p className="ipucu">Analize alınmayan: {girmeyen.map(o => `${o.no} ${o.ad}${sinav.kodlar?.[o.id] ? ` (${sinav.kodlar[o.id]})` : ''}`).join(', ')}</p>
+      )}
+
+      <section>
+        <h4>Sınav içeriği ve madde bilgileri</h4>
+        <table className="genis">
+          <thead>
+            <tr><th>Soru No</th>{kodlu && <th>Kod</th>}<th className="metin">Öğrenme çıktısı</th><th>Maksimum puan</th><th>Madde güçlüğü</th><th>Güçlük</th></tr>
+          </thead>
+          <tbody>
+            {sorular.map(s => (
+              <tr key={s.id}>
+                <td>{s.no}</td>{kodlu && <td>{s.kod}</td>}<td className="metin">{s.metin}</td>
+                <td>{sayi(s.puan)}</td><td>{sayi(s.p, 2)}</td><td>{gucluk(s.p)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <h4>Öğrenme çıktılarına erişim yüzdesi (soru bazında)</h4>
+        <SutunGrafigi baslik="Soru bazında erişim yüzdesi" enFazla={100} bicim={n => sayi(n)}
+          veriler={sorular.map(s => ({ etiket: `S${s.no}`, deger: 100 * s.p, aciklama: `S${s.no}: %${sayi(100 * s.p)} · ${s.ad}` }))} />
+      </section>
+
+      <section>
+        <h4>Öğrenme çıktısı bazlı sınıf başarısı</h4>
+        <table className="genis">
+          <thead>
+            <tr><th className="metin">Öğrenme çıktısı</th><th>Soru sayısı</th><th>Maksimum puan</th><th>Sınıf ortalaması</th><th>Başarı (%)</th><th>Düzey</th></tr>
+          </thead>
+          <tbody>
+            {ciktilar.map(c => (
+              <tr key={c.ad}>
+                <td className="metin">{c.ad}</td><td>{c.soruSayisi}</td><td>{sayi(c.enFazla)}</td><td>{sayi(c.alinan, 2)}</td>
+                <td>{sayi(c.yuzde)}</td><td><DuzeyEtiketi yuzde={c.yuzde!} /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p>
+          {destek.length
+            ? <>Destek gerektiren öğrenme çıktıları: <strong>{destek.map(c => c.ad).join('; ')}</strong></>
+            : 'Sınıf genelinde "Düşük" düzeyde kalan öğrenme çıktısı yok.'}
+        </p>
+      </section>
+
+      <section>
+        <h4>Sınav istatistikleri</h4>
+        <p className="ozet">
+          <span>Ortalama: <strong>{sayi(ist.ortalama, 2)}</strong></span>
+          <span>En düşük: <strong>{sayi(ist.enDusuk)}</strong></span>
+          <span>En yüksek: <strong>{sayi(ist.enYuksek)}</strong></span>
+          <span>50 ve üstü: <strong>%{sayi(ist.basariYuzdesi)}</strong></span>
+        </p>
+        <h4>Puan dağılımı (öğrenci sayısı)</h4>
+        <SutunGrafigi baslik="Puan dağılımı" enFazla={Math.max(...ist.dagilim)}
+          veriler={ist.dagilim.map((n, i) => ({ etiket: `${i * 10}-${i * 10 + 10}`, deger: n, aciklama: `${i * 10}-${i * 10 + 10}: ${n} öğrenci` }))} />
+      </section>
+
+      <section>
+        <h4>Öğrenci - soru puan tablosu</h4>
+        <div className="kaydir">
+          <table className="genis">
+            <thead>
+              <tr><th>No</th><th className="metin">Ad Soyad</th>{sorular.map(s => <th key={s.id}>S{s.no}</th>)}<th>Toplam</th></tr>
+            </thead>
+            <tbody>
+              <tr><td /><td className="metin">Maksimum puan</td>{sorular.map(s => <td key={s.id}>{sayi(s.puan)}</td>)}<td>100</td></tr>
+              {katilanlar.map(o => (
+                <tr key={o.id}>
+                  <td>{o.no}</td><td className="metin">{o.ad}</td>
+                  {sorular.map(s => <td key={s.id}>{sayi(sinav.puanlar[o.id]?.[s.id] ?? 0)}</td>)}
+                  <td><strong>{sayi(perfToplami(sinav.olcutler, sinav.puanlar[o.id]))}</strong></td>
+                </tr>
+              ))}
+              <tr><td /><td className="metin"><strong>Madde güçlüğü</strong></td>{sorular.map(s => <td key={s.id}>{sayi(s.p, 2)}</td>)}<td>{sayi(genel, 2)}</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <p className="ipucu">
+        Madde güçlüğü = sorunun sınıf ortalaması / maksimum puanı. Güçlük: {sayi(SINIRLAR.kolay, 2)} ve üstü kolay,
+        {' '}{sayi(SINIRLAR.ortaGucluk, 2)} ve üstü orta, altı zor. Başarı düzeyi: %{SINIRLAR.yuksek} ve üstü Yüksek,
+        %{SINIRLAR.orta} ve üstü Orta, altı Düşük.
+      </p>
+    </>
+  )
+}
+
+function OgrenciRaporu({ sinav, ogrenci }: { sinav: Cizelge; ogrenci: Ogrenci }) {
+  const toplam = perfToplami(sinav.olcutler, sinav.puanlar[ogrenci.id])
+  return (
+    <>
+      <p className="ozet">
+        <span>Ad Soyad: <strong>{ogrenci.ad}</strong></span><span>No: <strong>{ogrenci.no}</strong></span>
+        <span>Puan: <strong>{sayi(toplam)} / 100</strong></span>
+      </p>
+      <table className="genis">
+        <thead><tr><th>Soru No</th><th className="metin">Öğrenme çıktısı</th><th>Maksimum puan</th><th>Öğrencinin puanı</th></tr></thead>
+        <tbody>
+          {sinav.olcutler.map((s, i) => (
+            <tr key={s.id}><td>{i + 1}</td><td className="metin">{s.ad}</td><td>{sayi(s.puan)}</td><td>{sayi(sinav.puanlar[ogrenci.id]?.[s.id] ?? 0)}</td></tr>
+          ))}
+          <tr><td /><td className="metin"><strong>Toplam</strong></td><td>100</td><td><strong>{sayi(toplam)}</strong></td></tr>
+        </tbody>
+      </table>
+      <h4>Öğrenme çıktısı bazlı performans</h4>
+      <table className="genis">
+        <thead>
+          <tr><th className="metin">Öğrenme çıktısı</th><th>Soru sayısı</th><th>Maksimum puan</th><th>Öğrencinin puanı</th><th>Başarı (%)</th><th className="metin">Öğrencinin durumu ve öneri</th></tr>
+        </thead>
+        <tbody>
+          {ciktiAnalizi(sinav, [ogrenci.id]).map(c => (
+            <tr key={c.ad}>
+              <td className="metin">{c.ad}</td><td>{c.soruSayisi}</td><td>{sayi(c.enFazla)}</td><td>{sayi(c.alinan)}</td><td>%{sayi(c.yuzde)}</td>
+              <td className="metin"><DuzeyEtiketi yuzde={c.yuzde!} />: {ONERI[duzey(c.yuzde!)]}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </>
+  )
+}
+
+function DuzeyEtiketi({ yuzde }: { yuzde: number }) {
+  const d = duzey(yuzde)
+  return <strong><span aria-hidden className={DUZEY_SINIFI[d]}>{DUZEY_SIMGESI[d]}</span> {d}</strong>
+}

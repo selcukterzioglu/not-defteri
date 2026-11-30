@@ -1,0 +1,65 @@
+import { useEffect, useState } from 'react'
+import { degerCoz } from './giris'
+import type { Deger, Veri } from './model'
+
+export type Degistir = (islem: (taslak: Veri) => void) => void
+
+/** Puan hücresi: odaktan çıkınca ya da Enter ile kaydeder; geçersiz giriş kaydedilmez. */
+export function Hucre(p: {
+  deger: Deger | undefined
+  /** false dönerse giriş uygulanmamıştır, eski değer geri gösterilir. */
+  kaydet: (d: Deger | undefined) => void | boolean
+  sutun: string
+  etiket: string
+  enFazla?: number
+  kodlar?: boolean
+  kapali?: boolean
+  /** Yazılı soruları: hücreye G yazılınca öğrenci sınava girmemiş sayılır. */
+  girmedi?: { isaretli: boolean; isaretle: () => boolean | void }
+}) {
+  const asil = p.girmedi?.isaretli ? 'G' : p.deger === undefined ? '' : String(p.deger).replace('.', ',')
+  const [metin, setMetin] = useState(asil)
+  const [hata, setHata] = useState('')
+  useEffect(() => {
+    setMetin(asil)
+    setHata('')
+  }, [asil])
+
+  function bitir() {
+    if (p.girmedi && /^g$/i.test(metin.trim())) {
+      setHata('')
+      const reddedildi = !p.girmedi.isaretli && p.girmedi.isaretle() === false
+      setMetin(reddedildi ? asil : 'G')
+      return
+    }
+    const c = degerCoz(metin, p.enFazla, p.kodlar ?? true)
+    if (!c.tamam) return setHata(c.hata)
+    setHata('')
+    setMetin(c.deger === undefined ? '' : String(c.deger).replace('.', ','))
+    if ((c.deger !== p.deger || p.girmedi?.isaretli) && p.kaydet(c.deger) === false) setMetin(asil)
+  }
+
+  return (
+    <>
+      <input
+        className={hata ? 'puan hatali' : 'puan'}
+        value={metin}
+        disabled={p.kapali}
+        data-sutun={p.sutun}
+        aria-label={p.etiket}
+        aria-invalid={!!hata}
+        onChange={e => setMetin(e.target.value)}
+        onBlur={bitir}
+        onKeyDown={e => {
+          if (e.key !== 'Enter') return
+          // Enter: aynı sütunda alttaki öğrenciye geç
+          const hepsi = [...document.querySelectorAll<HTMLInputElement>(`input[data-sutun="${p.sutun}"]`)]
+          const sonraki = hepsi[hepsi.indexOf(e.currentTarget) + 1]
+          if (sonraki) sonraki.focus()
+          else e.currentTarget.blur()
+        }}
+      />
+      {hata && <small className="uyari">{hata} (kaydedilmedi)</small>}
+    </>
+  )
+}

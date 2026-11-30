@@ -1,0 +1,91 @@
+import { useState, type ReactNode } from 'react'
+import type { Ayarlar, Ders, Sinif } from './model'
+
+export function RaporBaslik({ ayarlar, ders, sinif, ustBilgi, baslik }: {
+  ayarlar: Ayarlar; ders?: Ders; sinif: Sinif; ustBilgi?: string; baslik: string
+}) {
+  return (
+    <div className="rapor-baslik">
+      <strong>{ayarlar.okul}</strong>
+      {ders && <div>{ders.yil} Eğitim Öğretim Yılı · {ustBilgi ?? `${ders.donem}. Dönem`}</div>}
+      <div>{sinif.ad}{ders && ` · ${ders.ad}`}</div>
+      <h3>{baslik}</h3>
+    </div>
+  )
+}
+
+export function Imzalar({ ayarlar }: { ayarlar: Ayarlar }) {
+  return (
+    <div className="imzalar">
+      <div>{ayarlar.ogretmen}<br />Ders Öğretmeni<br /><br />İmza</div>
+      <div>{ayarlar.mudur}<br />Okul Müdürü<br /><br />İmza</div>
+    </div>
+  )
+}
+
+/** Kaydedilmemiş değişiklik varken çıktı alınmaz: kâğıt ile kayıt aynı olmalı. */
+export function YazdirDugmesi({ degisti, ac }: { degisti?: boolean; ac: () => void }) {
+  return (
+    <button onClick={() => (degisti ? alert('Yazdırmadan önce kaydedin ya da değişiklikleri geri alın.') : ac())}>
+      Yazdır
+    </button>
+  )
+}
+
+export interface Sutun {
+  ad: string
+  alt?: string | number
+  /** Uzun başlıklar dikey yazılır. */
+  dik?: boolean
+  sol?: boolean
+}
+
+export function CizelgeOnizleme({ sutunlar, satirlar, ek, kapat, ...baslik }: {
+  ayarlar: Ayarlar; ders?: Ders; sinif: Sinif; baslik: string
+  sutunlar: Sutun[]
+  satirlar: (string | number)[][]
+  ek?: ReactNode
+  kapat: () => void
+}) {
+  const [yon, setYon] = useState(sutunlar.length > 10 ? 'landscape' : 'portrait')
+  return (
+    <div className={`rapor ${yon === 'landscape' ? 'yatay' : ''}`}>
+      <style>{`@media print { @page { size: A4 ${yon}; margin: 10mm; } }`}</style>
+      <div className="satir yazdirma-disi">
+        <button onClick={kapat}>← Geri</button>
+        <label>Sayfa{' '}
+          <select value={yon} onChange={e => setYon(e.target.value)}>
+            <option value="portrait">A4 dikey</option>
+            <option value="landscape">A4 yatay</option>
+          </select>
+        </label>
+        <button className="kaydet" onClick={() => window.print()}>Yazdır / PDF kaydet</button>
+      </div>
+      <RaporBaslik {...baslik} />
+      <div className="kaydir">
+        <table className="genis">
+          <thead>
+            <tr>
+              {sutunlar.map((s, i) => (
+                <th key={i} className={s.sol ? 'metin' : ''}>
+                  {s.dik ? <span className="dik">{s.ad}</span> : s.ad}
+                  {s.alt !== undefined && <><br /><small>{s.alt}</small></>}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {satirlar.map((satir, i) => (
+              <tr key={i}>{satir.map((h, j) => <td key={j} className={sutunlar[j].sol ? 'metin' : ''}>{h}</td>)}</tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {ek}
+      <Imzalar ayarlar={baslik.ayarlar} />
+    </div>
+  )
+}
+
+export const OGRENCI_SUTUNLARI: Sutun[] = [{ ad: 'Sıra' }, { ad: 'No' }, { ad: 'Ad Soyad', sol: true }]
+export const ogrenciHucreleri = (sinif: Sinif) => sinif.ogrenciler.map((o, i) => ({ o, hucreler: [i + 1, o.no, o.ad] as (string | number)[] }))
