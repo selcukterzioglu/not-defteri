@@ -1,10 +1,12 @@
 import { useState } from 'react'
-import { CizelgeOnizleme, OGRENCI_SUTUNLARI, ogrenciHucreleri, YazdirDugmesi } from './Yazdirma'
+import { CizelgeOnizleme, OGRENCI_SUTUNLARI, ogrenciHucreleri } from './Yazdirma'
 import { yeniId, type Ayarlar, type Cizelge, type Ders, type Sinif, type Yazili } from './model'
-import { SinavAciklamasi } from './KodAciklamasi'
+import { KodKarti, SinavAciklamasi } from './KodAciklamasi'
+import { Araclar, OgrenciAdi, Rozet, useArama } from './arayuz'
+import { Simge } from './Simge'
 import { Hucre, type Degistir } from './ortak'
 import { enYuksek, perfSonucu, yeniPuan, yuzMu } from './performans'
-import { ayrilabilir, KaydetCubugu, useTaslak } from './taslak'
+import { ayrilabilir, useTaslak } from './taslak'
 
 const BOS: Cizelge = { olcutler: [], puanlar: {} }
 
@@ -28,8 +30,6 @@ export function SinavGiris({ kilitli, ayarlar, yazili, ders, sinif, degistir, ka
     t.kaydet()
   }
 
-  const cubuk = !kilitli && <KaydetCubugu {...t} kaydet={kaydet} />
-
   /** G tek bir soruya yazılsa da öğrencinin tüm soruları G olur. */
   function girmediIsaretle(ogrenciId: string, ad: string) {
     if (puanlar[ogrenciId] && !confirm(`${ad} için girilen soru puanları silinip sınava girmedi (G) yazılsın mı?`)) return false
@@ -40,6 +40,7 @@ export function SinavGiris({ kilitli, ayarlar, yazili, ders, sinif, degistir, ka
   }
 
   const [yazdir, setYazdir] = useState(false)
+  const arama = useArama()
   if (yazdir) {
     const sayi = (n: number | null | undefined) => n?.toLocaleString('tr-TR') ?? ''
     return (
@@ -63,29 +64,34 @@ export function SinavGiris({ kilitli, ayarlar, yazili, ders, sinif, degistir, ka
 
   return (
     <div key={t.surum}>
-      <div className="satir">
-        <button onClick={() => ayrilabilir() && kapat()}>← Not listesi</button>
-        <strong>{baslik}: kazanım bazlı giriş</strong>
-        {kayitli && <button onClick={() => ayrilabilir() && analiz()}>Sınav analizi</button>}
-        {kayitli && <YazdirDugmesi degisti={t.degisti} ac={() => setYazdir(true)} />}
-        {kayitli && !kilitli && (
-          <button className="tehlike" onClick={() => {
-            if (!confirm(`${baslik} kazanımları ve soru puanları silinsin mi? Elle not girişine dönülür.`)) return
-            dersiDegistir(d => void delete d.sinavlar?.[yazili])
-            kapat()
-          }}>Kazanım bazlı girişi kaldır</button>
-        )}
-      </div>
-      {cubuk}
+      <Araclar taslak={t} kaydet={kaydet} kilitli={kilitli} arama={arama.kutu} yazdir={kayitli ? () => setYazdir(true) : undefined} />
+      <section className="kart dolgu">
+        <div className="satir ara">
+          <div className="satir">
+            <button onClick={() => ayrilabilir() && kapat()}><Simge ad="geri" /> Not listesi</button>
+            <span className="cip">{baslik}: kazanım bazlı giriş</span>
+          </div>
+          <div className="satir">
+            {kayitli && <button onClick={() => ayrilabilir() && analiz()}><Simge ad="grafik" /> Sınav analizi</button>}
+            {kayitli && !kilitli && (
+              <button className="tehlike" onClick={() => {
+                if (!confirm(`${baslik} kazanımları ve soru puanları silinsin mi? Elle not girişine dönülür.`)) return
+                dersiDegistir(d => void delete d.sinavlar?.[yazili])
+                kapat()
+              }}><Simge ad="sil" /> Kazanım bazlı girişi kaldır</button>
+            )}
+          </div>
+        </div>
+      </section>
 
       <fieldset className="kilit" disabled={kilitli}>
-      <details open={acikBaslar}>
+      <details className="kart katlanir" open={acikBaslar}>
         <summary>
-          Sorular ve öğrenme çıktıları ({sorular.length} soru,{' '}
-          <span className={toplam === 100 ? '' : 'uyari'}>{toplam} puan</span>)
+          Sorular ve öğrenme çıktıları <span className={`cip ${toplam === 100 ? 'yesil' : 'sari'}`}>{sorular.length} soru · {toplam} puan</span>
         </summary>
+        <div className="govde">
       <div className="kaydir">
-        <table>
+        <table className="tablo">
           <thead><tr><th>Soru No</th><th className="ad">Öğrenme çıktısı</th><th>Maksimum puan</th><th /></tr></thead>
           <tbody>
             {sorular.map((s, i) => (
@@ -135,27 +141,28 @@ export function SinavGiris({ kilitli, ayarlar, yazili, ders, sinif, degistir, ka
         {toplam === 100 && <small className="ipucu">Toplam 100 puana ulaştı; soru eklemek için önce puanları azaltın.</small>}
         {toplam !== 100 && <span className="uyari">Toplam 100 olmalı ({toplam < 100 ? `${enYuksek([{ id: '', ad: '', puan: 100 - toplam }])} eksik` : `${enYuksek([{ id: '', ad: '', puan: toplam - 100 }])} fazla`}).</span>}
       </div>
+        </div>
       </details>
 
       <h3>Öğrenci puanları</h3>
-      {sorular.length === 0 ? <p>Önce soruları ekleyin.</p> : (
-        <div className="kaydir">
-          <table>
+      {sorular.length === 0 ? <p className="ipucu">Önce soruları ekleyin.</p> : (
+        <div className="kaydir kart">
+          <table className="tablo sik">
             <thead>
               <tr>
-                <th>No</th><th className="ad">Ad Soyad</th>
-                {sorular.map((s, i) => <th key={s.id} title={s.ad}>{i + 1}. soru<br /><small>{s.puan}</small></th>)}
-                <th className="ortalama">Toplam</th>
+                <th>No</th><th className="ad ayrac">Ad Soyad</th>
+                {sorular.map((s, i) => <th key={s.id} className="olcut ayrac" title={s.ad}><span>{i + 1}. soru</span><small>{s.puan}</small></th>)}
+                <th className="sonuc">Toplam</th>
               </tr>
             </thead>
             <tbody>
               {sinif.ogrenciler.map(o => {
                 const girmedi = kodlar?.[o.id] === 'G'
                 return (
-                  <tr key={o.id}>
-                    <td>{o.no}</td><td className="ad">{o.ad}</td>
+                  <tr key={o.id} hidden={arama.gizli(o)}>
+                    <td className="soluk">{o.no}</td><OgrenciAdi ad={o.ad} />
                     {sorular.map((s, i) => (
-                      <td key={s.id}>
+                      <td key={s.id} className="ayrac">
                         <Hucre sutun={s.id} etiket={`${o.ad} ${i + 1}. soru`} enFazla={s.puan} kodlar={false}
                           deger={puanlar[o.id]?.[s.id]}
                           girmedi={{ isaretli: girmedi, isaretle: () => girmediIsaretle(o.id, o.ad) }}
@@ -168,7 +175,7 @@ export function SinavGiris({ kilitli, ayarlar, yazili, ders, sinif, degistir, ka
                           })} />
                       </td>
                     ))}
-                    <td className="ortalama"><strong>{perfSonucu(t.taslak, o.id)?.toLocaleString('tr-TR')}</strong></td>
+                    <td className="sonuc"><Rozet not={perfSonucu(t.taslak, o.id)} /></td>
                   </tr>
                 )
               })}
@@ -177,8 +184,7 @@ export function SinavGiris({ kilitli, ayarlar, yazili, ders, sinif, degistir, ka
         </div>
       )}
       </fieldset>
-      {cubuk}
-      <SinavAciklamasi />
+      <KodKarti girmedi />
     </div>
   )
 }

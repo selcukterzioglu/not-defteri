@@ -24,10 +24,10 @@ export function Imzalar({ ayarlar }: { ayarlar: Ayarlar }) {
 }
 
 /** Kaydedilmemiş değişiklik varken çıktı alınmaz: kâğıt ile kayıt aynı olmalı. */
-export function YazdirDugmesi({ degisti, ac }: { degisti?: boolean; ac: () => void }) {
+export function YazdirDugmesi({ degisti, ac, children = 'Yazdır' }: { degisti?: boolean; ac: () => void; children?: ReactNode }) {
   return (
     <button onClick={() => (degisti ? alert('Yazdırmadan önce kaydedin ya da değişiklikleri geri alın.') : ac())}>
-      Yazdır
+      {children}
     </button>
   )
 }

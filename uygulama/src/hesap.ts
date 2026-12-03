@@ -66,6 +66,15 @@ export function kilitleriKoru(eski: Veri, yeni: Veri): Veri {
   return yeni
 }
 
+export const GECME_NOTU = 50
+
+/** Sınıf özeti; notu henüz oluşmamış öğrenci sayılmaz. */
+export function sinifOzeti(notlar: (number | null)[]) {
+  const dolu = notlar.filter(n => n !== null)
+  const gecen = dolu.filter(n => n >= GECME_NOTU).length
+  return { ortalama: ortalama(dolu), gecen, kalan: dolu.length - gecen, sayi: dolu.length }
+}
+
 export function seneSonu(birinci: number | undefined, ikinci: number | null): number | null {
   return birinci === undefined || ikinci === null ? null : (birinci + ikinci) / 2
 }

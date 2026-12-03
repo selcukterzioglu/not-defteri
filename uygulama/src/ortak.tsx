@@ -54,6 +54,7 @@ export function Hucre(p: {
           if (e.key !== 'Enter') return
           // Enter: aynı sütunda alttaki öğrenciye geç
           const hepsi = [...document.querySelectorAll<HTMLInputElement>(`input[data-sutun="${p.sutun}"]`)]
+            .filter(x => !x.closest('tr[hidden]'))
           const sonraki = hepsi[hepsi.indexOf(e.currentTarget) + 1]
           if (sonraki) sonraki.focus()
           else e.currentTarget.blur()

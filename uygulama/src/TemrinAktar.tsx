@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { yeniId, type Ders, type Grup, type Olcut, type Temrin } from './model'
 import { OlcutDuzenle } from './OlcutDuzenle'
+import { Simge } from './Simge'
 import { enYuksek, yeniPuan, yuzMu } from './performans'
 import { pdfTemrinCoz, solSutunuAt, type PdfTemrin } from './pdfTemrin'
 
@@ -67,9 +68,9 @@ export function TemrinAktar({ ders, ikili, ekle }: { ders: Ders; ikili: boolean;
   }
 
   return (
-    <div>
+    <div className="aktar">
       <div className="satir">
-        <label>PDF'ten temrin aktar:{' '}
+        <label><Simge ad="dosya" /> PDF'ten temrin aktar:{' '}
           <input type="file" accept=".pdf,application/pdf" onChange={e => {
             const dosya = e.target.files?.[0]
             e.target.value = ''

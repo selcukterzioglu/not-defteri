@@ -116,12 +116,12 @@ function SinifAnalizi({ sinav, sinif, katilanlar }: { sinav: Cizelge; sinif: Sin
 
       <section>
         <h4>Sınav istatistikleri</h4>
-        <p className="ozet">
-          <span>Ortalama: <strong>{sayi(ist.ortalama, 2)}</strong></span>
-          <span>En düşük: <strong>{sayi(ist.enDusuk)}</strong></span>
-          <span>En yüksek: <strong>{sayi(ist.enYuksek)}</strong></span>
-          <span>50 ve üstü: <strong>%{sayi(ist.basariYuzdesi)}</strong></span>
-        </p>
+        <div className="istatistik">
+          <p>Ortalama <strong>{sayi(ist.ortalama, 2)}</strong></p>
+          <p className="yesil">En yüksek <strong>{sayi(ist.enYuksek)}</strong></p>
+          <p className="kirmizi">En düşük <strong>{sayi(ist.enDusuk)}</strong></p>
+          <p className="mavi">50 ve üstü <strong>%{sayi(ist.basariYuzdesi)}</strong></p>
+        </div>
         <h4>Puan dağılımı (öğrenci sayısı)</h4>
         <SutunGrafigi baslik="Puan dağılımı" enFazla={Math.max(...ist.dagilim)}
           veriler={ist.dagilim.map((n, i) => ({ etiket: `${i * 10}-${i * 10 + 10}`, deger: n, aciklama: `${i * 10}-${i * 10 + 10}: ${n} öğrenci` }))} />

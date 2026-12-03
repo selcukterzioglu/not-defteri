@@ -52,15 +52,3 @@ export function useTaslak<T>(kayitli: T, yaz: (taslak: T) => void) {
     },
   }
 }
-
-export function KaydetCubugu(p: { degisti: boolean; kaydedildi: boolean; kaydet: () => void; vazgec: () => void }) {
-  return (
-    <div className="satir kaydet-cubugu">
-      <button className="kaydet" onClick={p.kaydet}>Kaydet</button>
-      <button onClick={p.vazgec} disabled={!p.degisti}>Değişiklikleri geri al</button>
-      <span role="status" className={p.degisti ? 'uyari' : 'tamam'}>
-        {p.degisti ? 'Kaydedilmemiş değişiklik var' : p.kaydedildi ? '✓ Kaydedildi' : ''}
-      </span>
-    </div>
-  )
-}

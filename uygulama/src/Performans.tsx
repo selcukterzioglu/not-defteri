@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { OlcutDuzenle } from './OlcutDuzenle'
+import { OlcutDuzenle, PuanCipi } from './OlcutDuzenle'
 import { yeniId, type Ders, type Kod, type PerfCizelge, type PerfTuru, type Sinif, type Veri } from './model'
 import { Hucre, type Degistir } from './ortak'
 import { dagit, digerHedef, elleGirilmis, enYuksek, perfSonucu, perfToplami, varsayilanCizelge, yeniPuan, yuzMu } from './performans'
-import { KodAciklamasi } from './KodAciklamasi'
-import { CizelgeOnizleme, OGRENCI_SUTUNLARI, ogrenciHucreleri, YazdirDugmesi } from './Yazdirma'
-import { ayrilabilir, KaydetCubugu, useTaslak } from './taslak'
+import { KodAciklamasi, KodKarti } from './KodAciklamasi'
+import { Araclar, OgrenciAdi, Rozet, useArama } from './arayuz'
+import { CizelgeOnizleme, OGRENCI_SUTUNLARI, ogrenciHucreleri } from './Yazdirma'
+import { ayrilabilir, useTaslak } from './taslak'
 
 const TURLER: [PerfTuru, string][] = [['dersIci', 'Ders içi'], ['uygulama', 'Uygulama']]
 
@@ -13,21 +14,19 @@ interface Ozellik { kilitli: boolean; veri: Veri; ders: Ders; sinif: Sinif; degi
 
 export function Performans(p: Ozellik) {
   const [tur, setTur] = useState<PerfTuru>('dersIci')
-  return (
-    <>
-      <div className="satir">
-        {TURLER.map(([t, ad]) => (
-          <button key={t} className={t === tur ? 'secili' : ''} onClick={() => t !== tur && ayrilabilir() && setTur(t)}>
-            Performans: {ad}
-          </button>
-        ))}
-      </div>
-      <Cizelge key={tur} tur={tur} {...p} />
-    </>
+  const sekmeler = (
+    <div className="sekmeler">
+      {TURLER.map(([t, ad]) => (
+        <button key={t} className={t === tur ? 'secili' : ''} onClick={() => t !== tur && ayrilabilir() && setTur(t)}>
+          Performans: {ad}
+        </button>
+      ))}
+    </div>
   )
+  return <Cizelge key={tur} tur={tur} sekmeler={sekmeler} {...p} />
 }
 
-function Cizelge({ tur, kilitli, veri, ders, sinif, degistir }: Ozellik & { tur: PerfTuru }) {
+function Cizelge({ tur, sekmeler, kilitli, veri, ders, sinif, degistir }: Ozellik & { tur: PerfTuru; sekmeler: React.ReactNode }) {
   const diger = ders.performans?.[tur === 'dersIci' ? 'uygulama' : 'dersIci']
   // Henüz kaydedilmemiş çizelge, diğerinin kullanmadığı performans notunu alır
   const ilk = ders.performans?.[tur] ??
@@ -65,6 +64,7 @@ function Cizelge({ tur, kilitli, veri, ders, sinif, degistir }: Ozellik & { tur:
   }
 
   const [yazdir, setYazdir] = useState(false)
+  const arama = useArama()
   if (yazdir) {
     const sayi = (n: number | null | undefined) => n?.toLocaleString('tr-TR') ?? ''
     return (
@@ -78,25 +78,34 @@ function Cizelge({ tur, kilitli, veri, ders, sinif, degistir }: Ozellik & { tur:
     )
   }
 
-  if (kilitli && !ders.performans?.[tur]) return <p>Bu çizelge 1. dönemde kullanılmadı.</p>
+  if (kilitli && !ders.performans?.[tur])
+    return <section className="kart dolgu">{sekmeler}<p>Bu çizelge 1. dönemde kullanılmadı.</p></section>
 
   return (
     <div key={t.surum}>
-      {!kilitli && <KaydetCubugu {...t} kaydet={kaydet} />}
-      <div className="satir"><YazdirDugmesi degisti={t.degisti} ac={() => setYazdir(true)} /></div>
+      <Araclar taslak={t} kaydet={kaydet} kilitli={kilitli} arama={arama.kutu} yazdir={() => setYazdir(true)} />
+      <section className="kart dolgu">
+        <div className="satir ara">
+          {sekmeler}
+          <div className="satir">
+            <label>Bu çizelgenin notu:{' '}
+              <select value={hedef} disabled={kilitli} onChange={e => t.degistir(c => void (c.hedef = e.target.value as PerfCizelge['hedef']))}>
+                <option value="p1">1. Performans</option>
+                <option value="p2">2. Performans</option>
+              </select>
+            </label>
+            <small className="ipucu">Diğer çizelge {hedef === 'p1' ? '2.' : '1.'} Performans notuna yazılır.</small>
+          </div>
+        </div>
+        <p className="ipucu cizgili">
+          <strong>Toplam</strong> kutusuna puan yazarsanız ölçütlere ağırlıklarına göre dağıtılır; dağıtılan puanları elle değiştirebilirsiniz.
+          {!ders.performans?.[tur] && ' Çizelge henüz kaydedilmedi; ölçütler örnek olarak hazır geldi.'}
+        </p>
+      </section>
       <fieldset className="kilit" disabled={kilitli}>
-      <div className="satir">
-        <label>Bu çizelgenin notu:{' '}
-          <select value={hedef} onChange={e => t.degistir(c => void (c.hedef = e.target.value as PerfCizelge['hedef']))}>
-            <option value="p1">1. Performans</option>
-            <option value="p2">2. Performans</option>
-          </select>
-        </label>
-        <small className="ipucu">Diğer çizelge {hedef === 'p1' ? '2.' : '1.'} Performans notuna yazılır.</small>
-        {!ders.performans?.[tur] && <small className="ipucu">Çizelge henüz kaydedilmedi; ölçütler örnek olarak hazır geldi.</small>}
-      </div>
-      <details>
-        <summary>Ölçütler ({olcutler.length} ölçüt, {sinir} puan)</summary>
+      <details className="kart katlanir">
+        <summary>Ölçütler <PuanCipi adet={olcutler.length} toplam={sinir} /></summary>
+        <div className="govde">
         {digerleri.length > 0 && (
           <div className="satir">
             <select value="" aria-label="Başka dersten ölçüt kopyala" onChange={e => {
@@ -127,19 +136,17 @@ function Cizelge({ tur, kilitli, veri, ders, sinif, degistir }: Ozellik & { tur:
               }
             })
           }} />
+        </div>
       </details>
       {!yuzMu(olcutler) && <p className="uyari">Ölçüt puanlarının toplamı {sinir}; 100 olmalı.</p>}
-      <p className="ipucu">
-        Toplam yazarsanız puan ölçütlere ağırlıklarına göre dağıtılır. Dağıtılan puanları elle değiştirebilirsiniz; toplam yeniden hesaplanır.
-      </p>
-      <div className="kaydir">
-        <table>
+      <div className="kaydir kart">
+        <table className="tablo sik">
           <thead>
             <tr>
-              <th>No</th><th className="ad">Ad Soyad</th>
-              {olcutler.map(o => <th key={o.id}>{o.ad}<br /><small>{o.puan}</small></th>)}
-              <th className="ortalama">Toplam<br /><small>{sinir}</small></th>
-              <th>Kod</th><th>Sonuç</th>
+              <th>No</th><th className="ad ayrac">Ad Soyad</th>
+              {olcutler.map(o => <th key={o.id} className="olcut ayrac" title={o.ad}><span>{o.ad}</span><small>{o.puan}</small></th>)}
+              <th className="vurgu ayrac">Toplam<br /><small>{sinir}</small></th>
+              <th className="ayrac">Kod</th><th className="sonuc">Sonuç</th>
             </tr>
           </thead>
           <tbody>
@@ -147,10 +154,10 @@ function Cizelge({ tur, kilitli, veri, ders, sinif, degistir }: Ozellik & { tur:
               const kod = t.taslak.kodlar?.[o.id]
               const kapali = kod === 'R' || kod === 'İ'
               return (
-              <tr key={o.id}>
-                <td>{o.no}</td><td className="ad">{o.ad}</td>
+              <tr key={o.id} hidden={arama.gizli(o)}>
+                <td className="soluk">{o.no}</td><OgrenciAdi ad={o.ad} />
                 {olcutler.map(ol => (
-                  <td key={ol.id}>
+                  <td key={ol.id} className="ayrac">
                     <Hucre sutun={ol.id} etiket={`${o.ad} ${ol.ad}`} enFazla={ol.puan} kodlar={false} kapali={kapali} deger={puanlar[o.id]?.[ol.id]}
                       kaydet={d => t.degistir(c => {
                         const k = (c.puanlar[o.id] ??= {})
@@ -160,12 +167,12 @@ function Cizelge({ tur, kilitli, veri, ders, sinif, degistir }: Ozellik & { tur:
                       })} />
                   </td>
                 ))}
-                <td className="ortalama">
+                <td className="vurgu ayrac">
                   <Hucre sutun="toplam" etiket={`${o.ad} toplam`} enFazla={sinir} kodlar={false} kapali={kapali}
                     deger={perfToplami(olcutler, puanlar[o.id]) ?? undefined}
                     kaydet={d => toplamYaz(o.id, o.ad, d as number | undefined)} />
                 </td>
-                <td>
+                <td className="ayrac">
                   <select aria-label={`${o.ad} kod`} value={kod ?? ''} onChange={e => t.degistir(c => {
                     const kodlar = (c.kodlar ??= {})
                     if (e.target.value) kodlar[o.id] = e.target.value as Kod
@@ -175,7 +182,7 @@ function Cizelge({ tur, kilitli, veri, ders, sinif, degistir }: Ozellik & { tur:
                     {['D', 'R', 'İ'].map(x => <option key={x}>{x}</option>)}
                   </select>
                 </td>
-                <td><strong>{perfSonucu(t.taslak, o.id)?.toLocaleString('tr-TR')}</strong></td>
+                <td className="sonuc"><Rozet not={perfSonucu(t.taslak, o.id)} /></td>
               </tr>
               )
             })}
@@ -183,8 +190,7 @@ function Cizelge({ tur, kilitli, veri, ders, sinif, degistir }: Ozellik & { tur:
         </table>
       </div>
       </fieldset>
-      {!kilitli && <KaydetCubugu {...t} kaydet={kaydet} />}
-      <KodAciklamasi />
+      <KodKarti />
     </div>
   )
 }

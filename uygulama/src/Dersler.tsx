@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { birinciDonemDersi, kilitliMi } from './hesap'
 import { yeniId, type Ders, type Veri } from './model'
 import type { Degistir } from './ortak'
+import { SayfaBasligi } from './arayuz'
+import { Simge } from './Simge'
 
 export function Dersler({ veri, degistir, ac }: { veri: Veri; degistir: Degistir; ac: (id: string) => void }) {
   const [yil, setYil] = useState('2026-2027')
@@ -25,28 +27,38 @@ export function Dersler({ veri, degistir, ac }: { veri: Veri; degistir: Degistir
 
   return (
     <>
-      <h2>Derslerim</h2>
-      {veri.dersler.length === 0 && <p>Henüz ders yok.</p>}
-      <ul className="liste">
-        {veri.dersler.map(d => (
-          <li key={d.id}>
-            <button onClick={() => ac(d.id)}>{d.yil} · {d.donem}. dönem · {sinifAdi(d.sinifId)} · {d.ad}{kilitliMi(veri.dersler, d) && ' 🔒'}</button>
-            <button className="tehlike" disabled={kilitliMi(veri.dersler, d)}
-              title={kilitliMi(veri.dersler, d) ? '2. dönemi açıldığı için silinemez' : ''} onClick={() => confirm(`${sinifAdi(d.sinifId)} ${d.ad} dersi tüm notlarıyla silinsin mi?`) &&
-              degistir(v => void (v.dersler = v.dersler.filter(x => x.id !== d.id)))}>Sil</button>
-          </li>
-        ))}
+      <SayfaBasligi baslik="Derslerim" aciklama="Not defterini açmak için bir ders seçin veya yeni ders ekleyin." />
+      {veri.dersler.length === 0 && <p className="ipucu">Henüz ders yok.</p>}
+      <ul className="ders-kartlari">
+        {veri.dersler.map(d => {
+          const kilitli = kilitliMi(veri.dersler, d)
+          const ogrenci = veri.siniflar.find(s => s.id === d.sinifId)?.ogrenciler.length ?? 0
+          return (
+            <li key={d.id} className="kart dolgu">
+              <div className="satir ara"><span className="cip">{sinifAdi(d.sinifId)}</span><small>{d.yil} · {d.donem}. dönem</small></div>
+              <h3>{d.ad}</h3>
+              <p>{ogrenci} öğrenci · {d.temrinler.length} temrin{kilitli && <> · <Simge ad="kilit" /> salt okunur</>}</p>
+              <div className="alt">
+                <button className="koyu" onClick={() => ac(d.id)}>Not defterini aç</button>
+                <button className="tehlike" aria-label={`${sinifAdi(d.sinifId)} ${d.ad} dersini sil`} disabled={kilitli}
+                  title={kilitli ? '2. dönemi açıldığı için silinemez' : 'Dersi sil'} onClick={() => confirm(`${sinifAdi(d.sinifId)} ${d.ad} dersi tüm notlarıyla silinsin mi?`) &&
+                    degistir(v => void (v.dersler = v.dersler.filter(x => x.id !== d.id)))}><Simge ad="sil" /></button>
+              </div>
+            </li>
+          )
+        })}
       </ul>
-      <h3>Yeni ders</h3>
+      <section className="kart dolgu">
+      <h3 className="kart-basligi"><Simge ad="arti" /> Yeni ders</h3>
       {veri.siniflar.length === 0 ? <p>Önce "Sınıflar" bölümünden bir sınıf ekleyin.</p> : (
-        <form className="satir" onSubmit={e => {
+        <form className="alanlar" onSubmit={e => {
           e.preventDefault()
           const id = yeniId()
           degistir(v => void v.dersler.push({ id, yil, donem, ...yeni, temrinler: [], notlar: {}, kayitlar: {} }))
           ac(id)
         }}>
-          <label>Eğitim yılı <input value={yil} onChange={e => setYil(e.target.value)} required /></label>
-          <label>Dönem{' '}
+          <label className="alan">Eğitim yılı <input value={yil} onChange={e => setYil(e.target.value)} required /></label>
+          <label className="alan">Dönem
             <select value={donem} onChange={e => setDonem(Number(e.target.value) as 1 | 2)}>
               <option value={1}>1</option><option value={2}>2</option>
             </select>
@@ -67,18 +79,19 @@ export function Dersler({ veri, degistir, ac }: { veri: Veri; degistir: Degistir
           )}
           {elle && (
             <>
-              <label>Sınıf{' '}
+              <label className="alan">Sınıf
                 <select value={yeni.sinifId} onChange={e => setSinifId(e.target.value)}>
                   {veri.siniflar.map(s => <option key={s.id} value={s.id}>{s.ad}</option>)}
                 </select>
               </label>
-              <label>Ders adı <input value={ad} onChange={e => setAd(e.target.value)} required /></label>
+              <label className="alan genis-alan">Ders adı <input value={ad} onChange={e => setAd(e.target.value)} required /></label>
             </>
           )}
           <button className="kaydet" disabled={!yeni.ad || ayni}>Kaydet</button>
           {ayni && <span className="uyari">Bu ders zaten var.</span>}
         </form>
       )}
+      </section>
     </>
   )
 }

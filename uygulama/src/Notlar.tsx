@@ -1,19 +1,23 @@
 import { bicimle, donemNotu, ikiUygulamaVar, seneSonu, uygulama } from './hesap'
 import type { Ayarlar, Ders, OgrenciNotu, Sinif, Yazili } from './model'
 import { Hucre, type Degistir } from './ortak'
-import { ayrilabilir, KaydetCubugu, useTaslak } from './taslak'
+import { ayrilabilir, useTaslak } from './taslak'
 import { useState } from 'react'
+import { createPortal } from 'react-dom'
+import { Simge } from './Simge'
 import { SinavGiris } from './SinavGiris'
 import { SinavRapor } from './SinavRapor'
-import { CizelgeOnizleme, OGRENCI_SUTUNLARI, ogrenciHucreleri, YazdirDugmesi } from './Yazdirma'
-import { KodAciklamasi, SinavAciklamasi } from './KodAciklamasi'
+import { Araclar, OgrenciAdi, OzetKartlari, Rozet, useArama } from './arayuz'
+import { CizelgeOnizleme, OGRENCI_SUTUNLARI, ogrenciHucreleri } from './Yazdirma'
+import { KodAciklamasi, KodKarti, SinavAciklamasi } from './KodAciklamasi'
 import { cizelgeMetni, performansMetni } from './performans'
 
 const YAZILILAR = [['y1', '1. Yazılı'], ['y2', '2. Yazılı']] as const
-const dusuk = (n: number | null) => (n !== null && n < 50 ? 'dusuk' : '')
+/** Başka ekranda hesaplanan, burada yazılamayan değer. */
+const Salt = ({ metin, kaynak }: { metin: string; kaynak: string }) => <span className="salt" title={kaynak}>{metin}</span>
 
-export function Notlar({ kilitli, ayarlar, ders: kayitliDers, birinciDers, sinif, degistir }: {
-  kilitli: boolean; ayarlar: Ayarlar; ders: Ders; birinciDers?: Ders; sinif: Sinif; degistir: Degistir
+export function Notlar({ ozetYeri, kilitli, ayarlar, ders: kayitliDers, birinciDers, sinif, degistir }: {
+  ozetYeri: HTMLElement | null; kilitli: boolean; ayarlar: Ayarlar; ders: Ders; birinciDers?: Ders; sinif: Sinif; degistir: Degistir
 }) {
   const t = useTaslak(kayitliDers.notlar, notlar =>
     degistir(v => void (v.dersler.find(x => x.id === kayitliDers.id)!.notlar = notlar)))
@@ -32,6 +36,7 @@ export function Notlar({ kilitli, ayarlar, ders: kayitliDers, birinciDers, sinif
 
   const [sinav, setSinav] = useState<{ yazili: Yazili; rapor: boolean }>()
   const [yazdir, setYazdir] = useState(false)
+  const arama = useArama()
 
   function sinavAc(yazili: Yazili, rapor = false) {
     if (!ayrilabilir()) return
@@ -76,8 +81,8 @@ export function Notlar({ kilitli, ayarlar, ders: kayitliDers, birinciDers, sinif
 
   return (
     <>
-    {!kilitli && <KaydetCubugu {...t} />}
-    <div className="satir"><YazdirDugmesi degisti={t.degisti} ac={() => setYazdir(true)} /></div>
+    {ozetYeri && createPortal(<OzetKartlari ders={ders} sinif={sinif} />, ozetYeri)}
+    <Araclar taslak={t} kilitli={kilitli} arama={arama.kutu} yazdir={() => setYazdir(true)} />
     {ders.donem === 2 && (
       <p className="ipucu">
         {birinciDers
@@ -85,28 +90,29 @@ export function Notlar({ kilitli, ayarlar, ders: kayitliDers, birinciDers, sinif
           : 'Bu dersin 1. dönem kaydı bulunamadı (aynı yıl, sınıf ve ders adı). 1. dönem notlarını elle girebilirsiniz.'}
       </p>
     )}
-    <div className="kaydir" key={t.surum}>
-      <table>
+    <div className="kaydir kart" key={t.surum}>
+      <table className="tablo">
         <thead>
           <tr>
-            <th>Sıra</th><th>No</th><th className="ad">Ad Soyad</th>
+            <th>Sıra</th><th>No</th><th className="ad ayrac">Ad Soyad</th>
             {YAZILILAR.map(([alan, baslik]) => (
-              <th key={alan}>
-                {baslik}<br />
+              <th key={alan} className="yazili ayrac">
+                {baslik}
                 {(!kilitli || ders.sinavlar?.[alan]) && (
                   <button aria-label={`${baslik} ${ders.sinavlar?.[alan] ? 'kazanım girişi' : 'kazanım bazlı gir'}`} onClick={() => sinavAc(alan)}>
-                    {ders.sinavlar?.[alan] ? 'Kazanım girişi' : 'Kazanım bazlı gir'}
+                    <Simge ad="liste" /> {ders.sinavlar?.[alan] ? 'Kazanım girişi' : 'Kazanım bazlı gir'}
                   </button>
                 )}
                 {ders.sinavlar?.[alan] && (
-                  <><br /><button aria-label={`${baslik} sınav analizi`} onClick={() => sinavAc(alan, true)}>Sınav analizi</button></>
+                  <button aria-label={`${baslik} sınav analizi`} onClick={() => sinavAc(alan, true)}><Simge ad="grafik" /> Sınav analizi</button>
                 )}
               </th>
             ))}
             <th>1. Perf.</th><th>2. Perf.</th>
-            <th>{ikinciGrup ? 'Uygulama 1' : 'Uygulama'}</th>
-            {ikinciGrup && <th>Uygulama 2</th>}
-            <th>Proje görevi</th><th>Proje</th><th>{ders.donem === 2 ? '2. dönem notu' : 'Dönem notu'}</th>
+            <th className={ikinciGrup ? '' : 'ayrac'}>{ikinciGrup ? 'Uygulama 1' : 'Uygulama'}</th>
+            {ikinciGrup && <th className="ayrac">Uygulama 2</th>}
+            <th className="sol">Proje görevi</th><th className="ayrac">Proje</th>
+            <th className={ders.donem === 2 ? '' : 'sonuc'}>{ders.donem === 2 ? '2. dönem notu' : 'Dönem notu'}</th>
             {ders.donem === 2 && <><th>1. dönem notu</th><th>Sene sonu</th></>}
           </tr>
         </thead>
@@ -115,41 +121,44 @@ export function Notlar({ kilitli, ayarlar, ders: kayitliDers, birinciDers, sinif
             const n = ders.notlar[o.id] ?? {}
             const toplam = donemNotu(ders, o.id)
             const hucre = (alan: 'y1' | 'y2' | 'proje', baslik: string) => (
-              <td key={alan}>
+              <td key={alan} className="ayrac">
                 <Hucre kapali={kilitli} sutun={alan} etiket={`${o.ad} ${baslik}`} deger={n[alan]} kaydet={d => kaydet(o.id, alan, d)} />
               </td>
             )
             const kayittan = birinciDers ? donemNotu(birinciDers, o.id) : null
             const yilSonu = seneSonu(kayittan ?? n.birinciDonem, toplam)
             return (
-              <tr key={o.id}>
-                <td>{i + 1}</td><td>{o.no}</td><td className="ad">{o.ad}</td>
+              <tr key={o.id} hidden={arama.gizli(o)}>
+                <td className="soluk">{i + 1}</td><td className="soluk">{o.no}</td>
+                <OgrenciAdi ad={o.ad} />
                 {YAZILILAR.map(([alan, baslik]) => ders.sinavlar?.[alan]
-                  ? <td key={alan}>{cizelgeMetni(ders.sinavlar[alan], o.id)}</td>
+                  ? <td key={alan} className="ayrac"><Salt metin={cizelgeMetni(ders.sinavlar[alan], o.id)} kaynak="Kazanım girişinden gelir" /></td>
                   : hucre(alan, baslik))}
-                <td>{performansMetni(ders, o.id, 'p1')}</td>
-                <td>{performansMetni(ders, o.id, 'p2')}</td>
-                <td>{bicimle(uygulama(ders, o.id, 1))}</td>
-                {ikinciGrup && <td>{bicimle(uygulama(ders, o.id, 2))}</td>}
+                <td><Salt metin={performansMetni(ders, o.id, 'p1')} kaynak="Performans sekmesinden gelir" /></td>
+                <td><Salt metin={performansMetni(ders, o.id, 'p2')} kaynak="Performans sekmesinden gelir" /></td>
+                <td className={ikinciGrup ? '' : 'ayrac'}><Salt metin={bicimle(uygulama(ders, o.id, 1))} kaynak="Temrinler sekmesinden gelir" /></td>
+                {ikinciGrup && <td className="ayrac"><Salt metin={bicimle(uygulama(ders, o.id, 2))} kaynak="Temrinler sekmesinden gelir" /></td>}
                 <td>
                   <input
+                    className="proje"
                     aria-label={`${o.ad} proje görevi`}
+                    placeholder={kilitli ? '' : 'Proje konusu...'}
                     disabled={kilitli}
                     value={n.projeGorevi ?? ''}
                     onChange={e => kaydet(o.id, 'projeGorevi', e.target.value || undefined)}
                   />
                 </td>
                 {hucre('proje', 'proje')}
-                <td className={dusuk(toplam)}><strong>{bicimle(toplam)}</strong></td>
+                <td className={ders.donem === 2 ? '' : 'sonuc'}><Rozet not={toplam} /></td>
                 {ders.donem === 2 && (
                   <>
-                    <td className={dusuk(kayittan)}>
-                      {kayittan !== null ? bicimle(kayittan) : (
+                    <td>
+                      {kayittan !== null ? <Rozet not={kayittan} /> : (
                         <Hucre sutun="birinciDonem" etiket={`${o.ad} 1. dönem`} kodlar={false} deger={n.birinciDonem}
                           kaydet={d => kaydet(o.id, 'birinciDonem', d as number | undefined)} />
                       )}
                     </td>
-                    <td className={dusuk(yilSonu)}>{bicimle(yilSonu)}</td>
+                    <td><Rozet not={yilSonu} /></td>
                   </>
                 )}
               </tr>
@@ -158,8 +167,7 @@ export function Notlar({ kilitli, ayarlar, ders: kayitliDers, birinciDers, sinif
         </tbody>
       </table>
     </div>
-    <KodAciklamasi />
-    {Object.keys(ders.sinavlar ?? {}).length > 0 && <SinavAciklamasi />}
+    <KodKarti girmedi />
     </>
   )
 }

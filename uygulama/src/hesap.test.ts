@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { degerCoz, listeCoz } from './giris'
-import { birinciDonemDersi, donemNotu, ikiUygulamaVar, kilitleriKoru, kilitliMi, seneSonu, temrinSonucu, uygulama } from './hesap'
+import { birinciDonemDersi, donemNotu, ikiUygulamaVar, kilitleriKoru, kilitliMi, seneSonu, sinifOzeti, temrinSonucu, uygulama } from './hesap'
 import type { Ders, Temrin, TemrinKaydi } from './model'
 import { eskiKodlariTasi } from './tasima'
 
@@ -117,5 +117,14 @@ describe('1. dönem kilidi', () => {
     const degisen = veri([{ ...bir, notlar: { a: { y1: 5 } } }])
     expect(kilitleriKoru(veri([bir, iki]), degisen).dersler[0].notlar).toEqual({ a: { y1: 5 } })
     expect(kilitleriKoru(veri([bir]), veri([bir, iki])).dersler).toHaveLength(2)
+  })
+})
+
+describe('sınıf özeti', () => {
+  it('notu olmayanı saymaz; 50 geçer', () => {
+    expect(sinifOzeti([80, 50, 49.5, null])).toEqual({ ortalama: 59.833333333333336, gecen: 2, kalan: 1, sayi: 3 })
+  })
+  it('hiç not yoksa ortalama boştur', () => {
+    expect(sinifOzeti([null])).toEqual({ ortalama: null, gecen: 0, kalan: 0, sayi: 0 })
   })
 })
