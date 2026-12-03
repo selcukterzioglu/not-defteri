@@ -1,5 +1,6 @@
 // Eğitim yılı, dönem ve öğrenci listesi işlemleri.
 import { ikiUygulamaVar, birinciDonemDersi } from './hesap'
+import { sonDersGunu } from './takvim'
 import { yeniId, type Ders, type Ogrenci, type OgrenciNotu, type Sinif, type Veri, type Yil } from './model'
 
 /** Açılmış en yeni eğitim yılı; öncekiler arşivdedir. */
@@ -21,7 +22,7 @@ function ikinciDonemKopyasi(d: Ders): Ders {
   const performans = Object.fromEntries(Object.entries(d.performans ?? {}).map(([tur, c]) =>
     [tur, { hedef: c.hedef, olcutler: structuredClone(c.olcutler), puanlar: {} }]))
   return {
-    id: yeniId(), yil: d.yil, donem: 2, sinifId: d.sinifId, ad: d.ad, bendeDegil: d.bendeDegil,
+    id: yeniId(), yil: d.yil, donem: 2, sinifId: d.sinifId, ad: d.ad, gun: sonDersGunu(d), bendeDegil: d.bendeDegil,
     ikiUygulama: ikiUygulamaVar(d), performans, temrinler: [], kayitlar: {}, notlar,
   }
 }

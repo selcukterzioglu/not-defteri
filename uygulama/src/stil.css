@@ -318,3 +318,51 @@ small.ayrildi { display: block; margin-left: 2.35rem; color: #be123c; font-size:
 .dosya-dugmesi:focus-within { outline: 2px solid #6366f1; }
 .satir.ara.cizgili > div { flex: 1; min-width: 12rem; }
 .satir.ara > div:first-child p { margin: .2rem 0 0; }
+
+/* Devamsızlık */
+.kod-gec { background: #ffedd5; color: #9a3412; }
+.kod-ozel { background: #ede9fe; color: #5b21b6; }
+.kod-listesi { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin: 0; padding: 0; list-style: none; color: #475569; font-size: .8rem; }
+.olcut-satiri > .kod { align-self: center; width: 2.2rem; }
+/* Takvim ve dönem haftaları */
+.takvim-alanlari { display: grid; grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr)); gap: .8rem; margin-top: .8rem; }
+.takvim-alanlari fieldset { display: flex; flex-wrap: wrap; gap: .8rem; padding: .6rem .8rem .8rem; }
+.takvim-alanlari legend { padding: 0 .3rem; color: #334155; font-size: .8rem; font-weight: 600; }
+.takvim-alanlari .alan { flex: 1; min-width: 8rem; }
+.katlanir > summary .simge { color: #4f46e5; }
+
+/* Devamsızlık çizelgesi */
+.devam-tablo th, .devam-tablo td { border-right: 1px solid #e2e8f0; }
+.tablo.devam-tablo td { padding: 0 .45rem; height: 2.6rem; }
+.devam-tablo .sabit-no, .devam-tablo .ad { position: sticky; z-index: 1; background: #fff; }
+.devam-tablo th.sabit-no, .devam-tablo th.ad { background: #f8fafc; vertical-align: bottom; }
+.devam-tablo .sabit-no { left: 0; box-sizing: border-box; width: 3.4rem; min-width: 3.4rem; }
+.devam-tablo .ad { left: 3.4rem; border-right: 2px solid #cbd5e1; }
+.devam-tablo .avatar { display: none; }
+.devam-tablo small.ayrildi { margin-left: 0; }
+.devam-tablo tbody tr:nth-child(even):not(.ayrilan-basligi) td:not(.tatil) { background: #f8fafc; }
+.tablo.devam-tablo th.gun-baslik { width: 2.4rem; min-width: 2.4rem; height: 7rem; padding: 0; vertical-align: bottom; }
+.devam-tablo th.gun-baslik button { display: flex; justify-content: center; align-items: center; width: 100%; height: 7rem; padding: 0; border: 0; border-radius: 0; background: none; }
+.devam-tablo th.gun-baslik button:hover { background: #eef2ff; }
+.devam-tablo th.gun-baslik span { writing-mode: vertical-rl; transform: rotate(180deg); font-size: .72rem; font-weight: 600; white-space: nowrap; }
+.devam-tablo th.girildi { box-shadow: inset 0 -3px 0 #10b981; }
+.devam-tablo th.ek span { font-style: italic; }
+.devam-tablo th.gun-baslik[aria-current] { background: #e0e7ff; }
+.tablo.devam-tablo td.gun-hucre { padding: 0; text-align: center; white-space: nowrap; }
+.devam-tablo td.gun-hucre > button, .devam-tablo td.gun-hucre > span { display: flex; justify-content: center; align-items: center; width: 100%; min-width: 2.4rem; height: 2.6rem; padding: 0 .1rem; border: 0; border-radius: 0; background: none; }
+.devam-tablo td.gun-hucre > button:hover, .devam-tablo td.gun-hucre > button[aria-expanded=true] { background: #eef2ff; box-shadow: inset 0 0 0 2px #6366f1; }
+.devam-tablo td.gun-hucre .kod { margin: 0 .05rem; }
+.tablo.devam-tablo .tatil { background: #fef3c7; color: #92400e; }
+.tablo.devam-tablo .tatil.ara { background: #d1fae5; color: #065f46; }
+.tablo.devam-tablo .tatil.idari { background: #ffedd5; color: #9a3412; }
+.tablo.devam-tablo td.tatil { padding: .4rem 0; text-align: center; }
+.devam-tablo td.tatil span { display: inline-block; writing-mode: vertical-rl; transform: rotate(180deg); font-size: .72rem; font-weight: 700; letter-spacing: .12em; white-space: nowrap; }
+.acilir { position: fixed; z-index: 20; box-sizing: border-box; width: min(17rem, calc(100vw - 1rem)); max-height: calc(100vh - 1rem); overflow-y: auto; padding: .6rem; border: 1px solid #cbd5e1; border-radius: .8rem; background: #fff; box-shadow: 0 12px 32px #0f172a33; font-size: .82rem; }
+.acilir header { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin: 0 0 .5rem; padding: 0; background: none; color: inherit; }
+.acilir header button { padding: .1rem .45rem; border: 0; }
+.secenek-listesi { display: flex; flex-direction: column; gap: .25rem; }
+.secenek-listesi button { justify-content: flex-start; gap: .5rem; padding: .3rem .5rem; font-size: .82rem; text-align: left; }
+.secenek-listesi button[aria-pressed=true] { border-color: #6366f1; background: #eef2ff; font-weight: 600; box-shadow: inset 0 0 0 1px #6366f1; }
+.acilir footer { display: flex; justify-content: space-between; margin-top: .6rem; }
+.gun-secenekleri { display: flex; flex-direction: column; align-items: flex-start; gap: .6rem; }
+.gun-secenekleri small { color: #64748b; }

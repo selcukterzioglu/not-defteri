@@ -6,7 +6,16 @@ export type Deger = number | Kod
 export interface Ogrenci { id: string; no: number; ad: string; ayrildi?: string }
 export interface Sinif { id: string; yil: string; ad: string; ogrenciler: Ogrenci[] }
 /** donem: açılmış son dönem; 0 ise yıl açılmış ama henüz dönem açılmamıştır. */
-export interface Yil { ad: string; donem: 0 | 1 | 2 }
+export interface Yil {
+  ad: string
+  donem: 0 | 1 | 2
+  takvim?: Takvim
+  /** İdari tatil günleri (yyyy-aa-gg); tüm derslerde geçerlidir. */
+  idari?: string[]
+}
+export interface Aralik { bas: string; bit: string }
+/** Dönemlerin ve isteğe bağlı ara tatillerin tarihleri. */
+export interface Takvim { d1: Aralik; d2: Aralik; ara1?: Aralik; ara2?: Aralik }
 export interface Olcut { id: string; ad: string; puan: number }
 export type Grup = 1 | 2
 /** olcutler boşsa temrine doğrudan 100 üzerinden puan girilir. */
@@ -39,6 +48,9 @@ export interface PerfCizelge extends Cizelge {
 }
 export type Yazili = 'y1' | 'y2'
 
+/** Devamsızlık ve malzeme çizelgesinde kullanılan işaret. */
+export interface DevamKodu { harf: string; ad: string }
+
 export interface Ders {
   id: string
   yil: string
@@ -51,6 +63,12 @@ export interface Ders {
   sinavlar?: Partial<Record<Yazili, Cizelge>>
   /** Ders öğretmenden alınmış: geri verilene kadar tüm girişler kilitli. */
   bendeDegil?: boolean
+  /** Dersin haftalık günü: 1 Pazartesi … 7 Pazar. */
+  gun?: number
+  /** Ders programı değişiklikleri: tarihten itibaren yeni gün. */
+  gunDegisimleri?: { tarih: string; gun: number }[]
+  /** tarih (yyyy-aa-gg) → ogrenciId → işaretler. Kaydı olan her tarih ders günüdür. */
+  devam?: Record<string, Record<string, string[]>>
   /** Derste ikinci bir uygulama notu var mı. */
   ikiUygulama?: boolean
   /** ogrenciId → notlar */
@@ -60,7 +78,7 @@ export interface Ders {
 }
 
 export interface Ayarlar { okul: string; ogretmen: string; mudur: string }
-export interface Veri { ayarlar: Ayarlar; yillar: Yil[]; siniflar: Sinif[]; dersler: Ders[] }
+export interface Veri { devamKodlari?: DevamKodu[]; ayarlar: Ayarlar; yillar: Yil[]; siniflar: Sinif[]; dersler: Ders[] }
 
 export const bosVeri = (): Veri => ({ ayarlar: { okul: '', ogretmen: '', mudur: '' }, yillar: [], siniflar: [], dersler: [] })
 export const yeniId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8)

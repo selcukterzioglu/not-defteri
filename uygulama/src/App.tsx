@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Ayarlar } from './Ayarlar'
 import { Arsiv, Dersler } from './Dersler'
+import { Devamsizlik } from './Devamsizlik'
 import { KenarMenu, type AnaSayfa } from './KenarMenu'
 import { oku, yaz } from './depo'
 import { birinciDonemDersi, donemKilidi, kilitleriKoru, kilitliMi } from './hesap'
@@ -15,13 +16,14 @@ import { Simge } from './Simge'
 import { ayrilabilir } from './taslak'
 import { Temrinler } from './Temrinler'
 
+type Sekme = (typeof SEKMELER)[number][0]
 type Sayfa = AnaSayfa | { dersId: string }
-const SEKMELER = [['notlar', 'Notlar', 'tablo'], ['temrinler', 'Temrinler', 'temrin'], ['performans', 'Performans', 'performans']] as const
+const SEKMELER = [['devam', 'Devamsızlık', 'liste'], ['notlar', 'Notlar', 'tablo'], ['temrinler', 'Temrinler', 'temrin'], ['performans', 'Performans', 'performans']] as const
 
 export function App({ profil, cikis }: { profil: string; cikis: () => void }) {
   const [veri, setVeri] = useState<Veri>(() => oku(profil))
   const [sayfa, setSayfa] = useState<Sayfa>('dersler')
-  const [sekme, setSekme] = useState<'notlar' | 'temrinler' | 'performans'>('notlar')
+  const [sekme, setSekme] = useState<Sekme>('notlar')
   const [uyari, setUyari] = useState(true)
   const [durumYeri, setDurumYeri] = useState<HTMLElement | null>(null)
   const [ozetYeri, setOzetYeri] = useState<HTMLElement | null>(null)
@@ -35,7 +37,7 @@ export function App({ profil, cikis }: { profil: string; cikis: () => void }) {
   }, [])
   useEffect(() => yaz(profil, veri), [profil, veri])
   const git = (hedef: Sayfa) => ayrilabilir() && setSayfa(hedef)
-  const sekmeAc = (hedef: 'notlar' | 'temrinler' | 'performans') => hedef !== sekme && ayrilabilir() && setSekme(hedef)
+  const sekmeAc = (hedef: Sekme) => hedef !== sekme && ayrilabilir() && setSekme(hedef)
 
   const ders = typeof sayfa === 'object' ? veri.dersler.find(d => d.id === sayfa.dersId) : undefined
   const sinif = ders && veri.siniflar.find(s => s.id === ders.sinifId)
@@ -91,7 +93,9 @@ export function App({ profil, cikis }: { profil: string; cikis: () => void }) {
               </p>
             )}
             <YerlerBaglami.Provider value={{ durum: durumYeri, araclar: aracYeri }}>
-            {sekme === 'notlar'
+            {sekme === 'devam'
+              ? <Devamsizlik key={`${ders.id}${kilitli}`} kilitli={kilitli} veri={veri} ders={ders} sinif={sinif} degistir={degistir} />
+              : sekme === 'notlar'
               ? <Notlar key={`${ders.id}${kilitli}`} ozetYeri={ozetYeri} kilitli={kilitli} ayarlar={veri.ayarlar} birinciDers={birinciDonemDersi(veri.dersler, ders)} ders={ders} sinif={sinif} degistir={degistir} />
               : sekme === 'temrinler'
                 ? <Temrinler key={`${ders.id}${kilitli}`} kilitli={kilitli} veri={veri} ders={ders} sinif={sinif} degistir={degistir} />

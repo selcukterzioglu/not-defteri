@@ -9,10 +9,16 @@ export function denemeVerisi(): Veri {
     .map(([ad, puan], i) => ({ id: `k${i}`, ad, puan }))
   return {
     ayarlar: { okul: 'Örnek Mesleki ve Teknik Anadolu Lisesi', ogretmen: 'Deneme Öğretmen', mudur: 'Deneme Müdür' },
-    yillar: [{ ad: '2026-2027', donem: 1 }],
+    yillar: [{
+      ad: '2026-2027', donem: 1,
+      takvim: {
+        d1: { bas: '2026-09-07', bit: '2027-01-22' }, d2: { bas: '2027-02-08', bit: '2027-06-25' },
+        ara1: { bas: '2026-11-09', bit: '2026-11-13' }, ara2: { bas: '2027-03-29', bit: '2027-04-02' },
+      },
+    }],
     siniflar: [{ id: 's1', yil: '2026-2027', ad: '11-X', ogrenciler }],
     dersler: [{
-      id: 'd1', yil: '2026-2027', donem: 1, sinifId: 's1', ad: 'Deneme Atölyesi',
+      id: 'd1', yil: '2026-2027', donem: 1, sinifId: 's1', ad: 'Deneme Atölyesi', gun: 5,
       temrinler: [
         { id: 't1', ad: 'Temrin 1', tarih: '2026-10-02', grup: 1, olcutler },
         { id: 't2', ad: 'Lojik Kapılar', tarih: '2026-10-16', grup: 1, olcutler: [] },
