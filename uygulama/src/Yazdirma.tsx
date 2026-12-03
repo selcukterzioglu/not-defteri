@@ -15,13 +15,32 @@ export function RaporBaslik({ ayarlar, ders, sinif, ustBilgi, baslik }: {
   )
 }
 
-export function Imzalar({ ayarlar }: { ayarlar: Ayarlar }) {
-  return (
-    <div className="imzalar">
-      <div>{ayarlar.ogretmen}<br />Ders Öğretmeni<br /><br />İmza</div>
-      <div>{ayarlar.mudur}<br />Okul Müdürü<br /><br />İmza</div>
-    </div>
+/** Çıktıdaki imza alanları isteğe bağlıdır; her önizleme kapalı açılır. */
+export function useImzalar(ayarlar: Ayarlar) {
+  const [ogretmen, setOgretmen] = useState(false)
+  const [mudur, setMudur] = useState(false)
+  const kutu = (ad: string, acik: boolean, sec: (a: boolean) => void, kisi: string) => (
+    <label>
+      <input type="checkbox" checked={acik} onChange={e => sec(e.target.checked)} /> {ad}
+      {acik && !kisi && <small className="ipucu"> (ad Ayarlar'da boş)</small>}
+    </label>
   )
+  const alan = (kisi: string, unvan: string) => <div>{kisi}<br />{unvan}<br /><br />İmza</div>
+  return {
+    secenekler: (
+      <>
+        {kutu('Öğretmen adı ekle', ogretmen, setOgretmen, ayarlar.ogretmen)}
+        {kutu('Müdür adı ekle', mudur, setMudur, ayarlar.mudur)}
+      </>
+    ),
+    // Tek alan seçilse de öğretmen solda, müdür sağda kalır
+    imzalar: (ogretmen || mudur) && (
+      <div className="imzalar">
+        {ogretmen ? alan(ayarlar.ogretmen, 'Ders Öğretmeni') : <div />}
+        {mudur ? alan(ayarlar.mudur, 'Okul Müdürü') : <div />}
+      </div>
+    ),
+  }
 }
 
 /** Kaydedilmemiş değişiklik varken çıktı alınmaz: kâğıt ile kayıt aynı olmalı. */
@@ -49,6 +68,7 @@ export function CizelgeOnizleme({ sutunlar, satirlar, ek, kapat, ...baslik }: {
   kapat: () => void
 }) {
   const [yon, setYon] = useState(sutunlar.length > 10 ? 'landscape' : 'portrait')
+  const { secenekler, imzalar } = useImzalar(baslik.ayarlar)
   return (
     <div className={`rapor ${yon === 'landscape' ? 'yatay' : ''}`}>
       <style>{`@media print { @page { size: A4 ${yon}; margin: 10mm; } }`}</style>
@@ -60,6 +80,7 @@ export function CizelgeOnizleme({ sutunlar, satirlar, ek, kapat, ...baslik }: {
             <option value="landscape">A4 yatay</option>
           </select>
         </label>
+        {secenekler}
         <button className="kaydet" onClick={() => window.print()}>Yazdır / PDF kaydet</button>
       </div>
       <RaporBaslik {...baslik} />
@@ -83,7 +104,7 @@ export function CizelgeOnizleme({ sutunlar, satirlar, ek, kapat, ...baslik }: {
         </table>
       </div>
       {ek}
-      <Imzalar ayarlar={baslik.ayarlar} />
+      {imzalar}
     </div>
   )
 }

@@ -42,7 +42,8 @@ export function kapanma(yil: Yil | undefined, t: string): Kapanma | undefined {
   if (icinde(t, yil?.takvim?.ara1) || icinde(t, yil?.takvim?.ara2)) return { tur: 'ara', ad: 'Ara tatil' }
   const resmi = resmiTatil(t)
   if (resmi) return { tur: 'resmi', ad: `Resmi tatil: ${resmi}` }
-  if (yil?.idari?.includes(t)) return { tur: 'idari', ad: 'İdari tatil' }
+  const idari = yil?.idari?.find(i => i.tarih === t)
+  if (idari) return { tur: 'idari', ad: idari.aciklama ? `İdari tatil: ${idari.aciklama}` : 'İdari tatil' }
 }
 
 /** Verilen tarihte dersin haftalık günü. */
@@ -71,17 +72,17 @@ export interface Hafta {
 }
 
 /** Dönemin ders tarihleri ile programa uymayan kayıtlı günler, tarih sırasıyla. */
-export function dersHaftalari(yil: Yil | undefined, ders: Ders): Hafta[] {
+export function dersHaftalari(yil: Yil | undefined, ders: Ders, kayitlar: Ders['devam'] = ders.devam): Hafta[] {
   const donem = donemAraligi(yil, ders)
   const program = new Set<string>()
   if (donem) {
     for (let t = donem.bas; t <= donem.bit; t = gunEkle(t, 1)) if (haftaninGunu(t) === dersGunuNe(ders, t)) program.add(t)
   }
-  return [...new Set([...program, ...Object.keys(ders.devam ?? {})])].sort().map(tarih => ({
+  return [...new Set([...program, ...Object.keys(kayitlar ?? {})])].sort().map(tarih => ({
     tarih,
     no: donem && icinde(tarih, donem) ? (gunSayisi(pazartesi(tarih)) - gunSayisi(pazartesi(donem.bas))) / 7 + 1 : undefined,
     kapali: kapanma(yil, tarih),
-    kayitli: !!ders.devam?.[tarih],
+    kayitli: !!kayitlar?.[tarih],
     programDisi: !program.has(tarih),
   }))
 }

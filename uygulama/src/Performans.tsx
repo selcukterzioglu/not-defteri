@@ -31,7 +31,8 @@ function Cizelge({ tur, sekmeler, kilitli, veri, ders, sinif, degistir }: Ozelli
   const diger = ders.performans?.[tur === 'dersIci' ? 'uygulama' : 'dersIci']
   // Henüz kaydedilmemiş çizelge, diğerinin kullanmadığı performans notunu alır
   const ilk = ders.performans?.[tur] ??
-    { ...varsayilanCizelge[tur], hedef: diger ? digerHedef(diger.hedef) : varsayilanCizelge[tur].hedef }
+    // MESEM'de zorunlu olan 1. performanstır: ilk açılan "Ders içi" çizelgesi ona yazar
+    { ...varsayilanCizelge[tur], hedef: diger ? digerHedef(diger.hedef) : ders.mesem ? (tur === 'dersIci' ? 'p1' : 'p2') : varsayilanCizelge[tur].hedef }
   const t = useTaslak<PerfCizelge>(ilk, yeni =>
     degistir(v => {
       const d = v.dersler.find(x => x.id === ders.id)!

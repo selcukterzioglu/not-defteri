@@ -1,5 +1,5 @@
 import { degerPuani } from './deger'
-import type { Ders, Grup, Temrin, TemrinKaydi, Veri } from './model'
+import type { Ders, Grup, SecmeliSekme, Temrin, TemrinKaydi, Veri } from './model'
 import { performansNotu, yaziliNotu } from './performans'
 
 
@@ -18,7 +18,12 @@ export function ortalama(degerler: (number | null)[]): number | null {
   return dolu.length ? dolu.reduce((a, b) => a + b, 0) / dolu.length : null
 }
 
+export const sekmeAcik = (ders: Ders, sekme: SecmeliSekme) =>
+  !(sekme === 'temrinler' && ders.mesem) && !ders.kapali?.includes(sekme)
+
+/** Temrin kullanmayan derste uygulama notu yoktur; girilmiş temrinler saklanır ama sayılmaz. */
 export function uygulama(ders: Ders, ogrenciId: string, grup: Grup): number | null {
+  if (!sekmeAcik(ders, 'temrinler')) return null
   return ortalama(
     ders.temrinler.filter(t => t.grup === grup).map(t => temrinSonucu(t, ders.kayitlar[t.id]?.[ogrenciId])),
   )
@@ -29,11 +34,13 @@ export const ikiUygulamaVar = (ders: Ders) => ders.ikiUygulama === true || ders.
 
 export function donemNotu(ders: Ders, ogrenciId: string): number | null {
   const n = ders.notlar[ogrenciId] ?? {}
+  const zorunlu = [yaziliNotu(ders, ogrenciId, 'y1'), yaziliNotu(ders, ogrenciId, 'y2'), performansNotu(ders, ogrenciId, 'p1')]
+  const ikinciPerformans = performansNotu(ders, ogrenciId, 'p2')
+  // MESEM: iki yazılı ve 1. performans girilmeden not oluşmaz; 2. performans girildiyse 4'e, girilmediyse 3'e bölünür
+  if (ders.mesem) return zorunlu.includes(null) ? null : ortalama([...zorunlu, ikinciPerformans])
   return ortalama([
-    yaziliNotu(ders, ogrenciId, 'y1'),
-    yaziliNotu(ders, ogrenciId, 'y2'),
-    performansNotu(ders, ogrenciId, 'p1'),
-    performansNotu(ders, ogrenciId, 'p2'),
+    ...zorunlu,
+    ikinciPerformans,
     uygulama(ders, ogrenciId, 1),
     uygulama(ders, ogrenciId, 2),
     // Proje 2. dönemde teslim edilir

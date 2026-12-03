@@ -35,6 +35,8 @@ export function eskiKodlariTasi(veri: Veri): Veri {
     if (dersIci) dersIci.hedef ??= uygulama?.hedef === 'p2' ? 'p1' : 'p2'
   }
   if (!veri.yillar) yilModelineTasi(veri)
+  // İdari tatiller önce yalnız tarihti; artık açıklama da tutulur
+  for (const yil of veri.yillar) yil.idari &&= yil.idari.map(i => (typeof i === 'string' ? { tarih: i } : i))
   return numarayaGore(veri)
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { devamKodlari, devamToplami, isaretle, kodHatasi, kodKullaniliyor } from './devam'
+import { cizelgeKodlari, isaretToplami, isaretle, kodHatasi, kodKullaniliyor } from './devam'
 import { denemeVerisi } from './deneme'
 
 const veri = () => {
@@ -11,15 +11,15 @@ const veri = () => {
 
 describe('devamsızlık', () => {
   it('standart işaretler D G R İ F, ardından öğretmeninkiler', () => {
-    expect(devamKodlari(veri()).map(k => k.harf)).toEqual(['D', 'G', 'R', 'İ', 'F', 'Ö'])
+    expect(cizelgeKodlari(veri()).map(k => k.harf)).toEqual(['D', 'G', 'R', 'İ', 'F', 'Ö'])
   })
   it('dönem toplamlarını sayar', () => {
-    expect(devamToplami(veri().dersler[0], 'o0')).toEqual({ D: 1, Ö: 2 })
-    expect(devamToplami(veri().dersler[0], 'o4')).toEqual({})
-    expect(devamToplami(veri().dersler[0], 'o0', t => t === '2026-10-09')).toEqual({ Ö: 1 })
+    expect(isaretToplami(veri().dersler[0], 'o0')).toEqual({ D: 1, Ö: 2 })
+    expect(isaretToplami(veri().dersler[0], 'o4')).toEqual({})
+    expect(isaretToplami(veri().dersler[0], 'o0', t => t === '2026-10-09')).toEqual({ Ö: 1 })
   })
   it('birden çok işaret tanım sırasıyla tutulur', () => {
-    const k = devamKodlari(veri())
+    const k = cizelgeKodlari(veri())
     expect(isaretle(['Ö'], 'D', k)).toEqual(['D', 'Ö'])
     expect(isaretle(['D', 'Ö'], 'D', k)).toEqual(['Ö'])
   })
@@ -32,5 +32,26 @@ describe('devamsızlık', () => {
   it('kullanılan işareti bilir', () => {
     expect(kodKullaniliyor(veri(), 'Ö')).toBe(true)
     expect(kodKullaniliyor(veri(), 'M')).toBe(false)
+  })
+})
+
+describe('temizlik', () => {
+  const temizlikli = () => {
+    const v = veri()
+    v.temizlikKodlari = [{ harf: 'S', ad: 'Süpürge' }, { harf: 'D', ad: 'Depo' }]
+    v.dersler[0].temizlik = { '2026-10-02': { o0: ['S'] }, '2026-10-09': { o0: ['S', 'D'] } }
+    return v
+  }
+  it('yalnız öğretmenin tanımladığı değerleri kullanır; devamsızlıktan bağımsızdır', () => {
+    expect(cizelgeKodlari(veri(), 'temizlik')).toEqual([])
+    expect(cizelgeKodlari(temizlikli(), 'temizlik').map(k => k.harf)).toEqual(['S', 'D'])
+    expect(kodHatasi(veri(), 'd', 'Depo', 'temizlik')).toBe('')
+    expect(kodHatasi(temizlikli(), 's', 'x', 'temizlik')).not.toBe('')
+  })
+  it('sayıları ve kullanımı ayrı tutar', () => {
+    const v = temizlikli()
+    expect(isaretToplami(v.dersler[0], 'o0', undefined, 'temizlik')).toEqual({ S: 2, D: 1 })
+    expect(kodKullaniliyor(v, 'S', 'temizlik')).toBe(true)
+    expect(kodKullaniliyor(v, 'S')).toBe(false)
   })
 })

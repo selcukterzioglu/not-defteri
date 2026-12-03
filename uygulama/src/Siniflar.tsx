@@ -4,7 +4,8 @@ import { kilitliMi } from './hesap'
 import { yeniId, type Ogrenci, type Sinif, type Veri } from './model'
 import type { Degistir } from './ortak'
 import { PdfAktar } from './PdfAktar'
-import { Araclar, SayfaBasligi, YerlerBaglami } from './arayuz'
+import { Araclar, SayfaBasligi } from './arayuz'
+import { YerlerBaglami } from './yerler'
 import { Simge } from './Simge'
 import { CizelgeOnizleme, OGRENCI_SUTUNLARI, ogrenciHucreleri } from './Yazdirma'
 import { ayrilabilir, useTaslak } from './taslak'
@@ -59,7 +60,8 @@ function SinifDuzenle({ veri, sinif: kayitli, degistir }: { veri: Veri; sinif: S
       for (const o of silinen) {
         delete d.notlar[o.id]
         for (const k of Object.values(d.kayitlar)) delete k[o.id]
-        for (const gun of Object.values(d.devam ?? {})) delete gun[o.id]
+        for (const gun of [...Object.values(d.devam ?? {}), ...Object.values(d.temizlik ?? {})]) delete gun[o.id]
+        for (const c of d.kontroller ?? []) delete c.degerler[o.id]
         for (const c of [...Object.values(d.performans ?? {}), ...Object.values(d.sinavlar ?? {})]) {
           delete c.puanlar[o.id]
           delete c.kodlar?.[o.id]

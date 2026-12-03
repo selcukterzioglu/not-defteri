@@ -1,4 +1,4 @@
-// Devamsızlık ve malzeme işaretleri.
+// Haftalık çizelgelerin (devamsızlık ve malzeme, temizlik) işaretleri.
 import type { Ders, DevamKodu, Veri } from './model'
 
 export const STANDART_KODLAR: DevamKodu[] = [
@@ -6,16 +6,21 @@ export const STANDART_KODLAR: DevamKodu[] = [
   { harf: 'İ', ad: 'İzinli' }, { harf: 'F', ad: 'Faaliyet' },
 ]
 
-/** Standartlar ve öğretmenin kendi tanımladıkları. */
-export const devamKodlari = (veri: Veri) => [...STANDART_KODLAR, ...(veri.devamKodlari ?? [])]
+export type Tur = 'devam' | 'temizlik'
+
+/** Öğretmenin tanımlarının tutulduğu alan. */
+export const KOD_ALANI = { devam: 'devamKodlari', temizlik: 'temizlikKodlari' } as const
+
+/** Devamsızlıkta standartlar ve öğretmeninkiler; temizlikte yalnız öğretmeninkiler. */
+export const cizelgeKodlari = (veri: Veri, tur: Tur = 'devam') => [...(tur === 'devam' ? STANDART_KODLAR : []), ...(veri[KOD_ALANI[tur]] ?? [])]
 
 export const harfDuzelt = (harf: string) => harf.trim().toLocaleUpperCase('tr')
 
 /** Yeni işaret için hata metni; uygunsa boş. */
-export function kodHatasi(veri: Veri, harf: string, ad: string) {
+export function kodHatasi(veri: Veri, harf: string, ad: string, tur: Tur = 'devam') {
   const h = harfDuzelt(harf)
   if (!/^\p{L}{1,2}$/u.test(h)) return 'İşaret bir ya da iki harf olmalı.'
-  if (devamKodlari(veri).some(k => k.harf === h)) return `${h} işareti zaten var.`
+  if (cizelgeKodlari(veri, tur).some(k => k.harf === h)) return `${h} işareti zaten var.`
   return ad.trim() ? '' : 'Açıklama yazın.'
 }
 
@@ -27,13 +32,13 @@ export function isaretle(secili: string[], harf: string, sira: DevamKodu[]) {
 }
 
 /** Öğrencinin dönem boyunca aldığı işaretlerin sayıları. */
-export function devamToplami(ders: Ders, ogrenciId: string, kapali: (tarih: string) => boolean = () => false) {
+export function isaretToplami(ders: Ders, ogrenciId: string, kapali: (tarih: string) => boolean = () => false, tur: Tur = 'devam') {
   const toplam: Record<string, number> = {}
-  for (const [, gun] of Object.entries(ders.devam ?? {}).filter(([tarih]) => !kapali(tarih))) {
+  for (const [, gun] of Object.entries(ders[tur] ?? {}).filter(([tarih]) => !kapali(tarih))) {
     for (const h of gun[ogrenciId] ?? []) toplam[h] = (toplam[h] ?? 0) + 1
   }
   return toplam
 }
 
-export const kodKullaniliyor = (veri: Veri, harf: string) =>
-  veri.dersler.some(d => Object.values(d.devam ?? {}).some(gun => Object.values(gun).some(l => l.includes(harf))))
+export const kodKullaniliyor = (veri: Veri, harf: string, tur: Tur = 'devam') =>
+  veri.dersler.some(d => Object.values(d[tur] ?? {}).some(gun => Object.values(gun).some(l => l.includes(harf))))

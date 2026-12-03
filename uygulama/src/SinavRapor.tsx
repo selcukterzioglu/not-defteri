@@ -3,7 +3,7 @@ import { ciktiAnalizi, duzey, gucluk, istatistik, katildi, kodAyir, maddeGucluk,
 import type { Ayarlar, Cizelge, Ders, Ogrenci, Sinif, Yazili } from './model'
 import { perfToplami } from './performans'
 import { SutunGrafigi } from './SutunGrafigi'
-import { Imzalar, RaporBaslik } from './Yazdirma'
+import { RaporBaslik, useImzalar } from './Yazdirma'
 
 const sayi = (n: number | null, basamak = 1) => (n === null ? '–' : n.toLocaleString('tr-TR', { maximumFractionDigits: basamak }))
 const DUZEY_SINIFI = { Yüksek: 'yuksek', Orta: 'orta', Düşük: 'dusuk-duzey' }
@@ -14,6 +14,7 @@ interface Ozellik { ayarlar: Ayarlar; ders: Ders; sinif: Sinif; yazili: Yazili; 
 export function SinavRapor({ ayarlar, ders, sinif, yazili, kapat }: Ozellik) {
   /** '' sınıf analizi, 'hepsi' tüm öğrenci raporları, diğerleri tek öğrenci */
   const [secim, setSecim] = useState('')
+  const { secenekler, imzalar } = useImzalar(ayarlar)
   const sinav = ders.sinavlar![yazili]!
   const katilanlar = sinif.ogrenciler.filter(o => katildi(sinav, o.id))
   const sinavAdi = `${ders.donem}. Dönem ${yazili === 'y1' ? '1' : '2'}. Yazılı Sınavı`
@@ -31,12 +32,14 @@ export function SinavRapor({ ayarlar, ders, sinif, yazili, kapat }: Ozellik) {
             {katilanlar.map(o => <option key={o.id} value={o.id}>{o.no} {o.ad}</option>)}
           </select>
         </label>
+        {/* İmza alanları yalnız sınıf analizi raporunda bulunur */}
+        {secim === '' && secenekler}
         <button className="kaydet" onClick={() => window.print()}>Yazdır / PDF kaydet</button>
       </div>
 
       {katilanlar.length === 0 ? <p>Henüz soru puanı girilmiş öğrenci yok.</p>
         : secim === ''
-          ? <>{baslik('Sınav Analiz Raporu')}<SinifAnalizi sinav={sinav} sinif={sinif} katilanlar={katilanlar} /><Imzalar ayarlar={ayarlar} /></>
+          ? <>{baslik('Sınav Analiz Raporu')}<SinifAnalizi sinav={sinav} sinif={sinif} katilanlar={katilanlar} />{imzalar}</>
           : secilenler.map(o => (
             <section className="ogrenci-raporu" key={o.id}>
               {baslik('Öğrenci Sınav Raporu')}

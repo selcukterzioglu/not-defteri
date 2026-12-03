@@ -1,4 +1,6 @@
 const CIZIMLER = {
+  kontrol: 'M9 4h6v3H9zM9 5H6v16h12V5h-3M9 14l2 2 4-5',
+  temizlik: 'M14 3l-3 9M7 12h9l2 9H4zM9 21v-4M13 21v-4',
   indir: 'M12 4v11M8 11l4 4 4-4M5 20h14',
   yukle: 'M12 16V5M8 9l4-4 4 4M5 20h14',
   arsiv: 'M3 4h18v4H3zM5 8v12h14V8M10 12h4',

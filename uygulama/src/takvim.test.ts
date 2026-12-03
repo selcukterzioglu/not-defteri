@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { Ders, Takvim, Yil } from './model'
+import { bosVeri, type Ders, type Takvim, type Yil } from './model'
+import { eskiKodlariTasi } from './tasima'
 import { dersGunuNe, dersHaftalari, gunDegistir, haftaninGunu, kapanma, resmiTatil, takvimHatasi, yarimGun } from './takvim'
 
 const takvim: Takvim = { d1: { bas: '2026-10-19', bit: '2026-11-20' }, d2: { bas: '2027-02-08', bit: '2027-06-25' }, ara1: { bas: '2026-11-09', bit: '2026-11-13' } }
@@ -17,7 +18,8 @@ describe('tatiller', () => {
     expect(['2027-03-08', '2026-05-26', '2026-10-28', '2026-10-27'].map(yarimGun)).toEqual([true, true, true, false])
   })
   it('idari tatil ve ara tatil günü kapatır', () => {
-    expect(kapanma({ ...yil, idari: ['2026-10-22'] }, '2026-10-22')?.tur).toBe('idari')
+    expect(kapanma({ ...yil, idari: [{ tarih: '2026-10-22' }] }, '2026-10-22')).toEqual({ tur: 'idari', ad: 'İdari tatil' })
+    expect(kapanma({ ...yil, idari: [{ tarih: '2026-10-22', aciklama: 'Kar tatili' }] }, '2026-10-22')?.ad).toBe('İdari tatil: Kar tatili')
     expect(kapanma(yil, '2026-11-12')?.tur).toBe('ara')
     expect(kapanma(yil, '2026-10-22')).toBeUndefined()
   })
@@ -65,5 +67,12 @@ describe('takvim denetimi', () => {
     { ara2: { bas: '2027-01-01', bit: '2027-01-05' } },
   ])('hatayı bildirir %o', ek => {
     expect(takvimHatasi('2026-2027', { ...takvim, ...ek })).not.toBe('')
+  })
+})
+
+describe('eski idari tatil kaydı', () => {
+  it('yalnız tarih tutan kayıt taşınır, ikinci taşımada değişmez', () => {
+    const v = { ...bosVeri(), yillar: [{ ...yil, idari: ['2026-10-22'] as unknown as Yil['idari'] }] }
+    expect(eskiKodlariTasi(eskiKodlariTasi(v)).yillar[0].idari).toEqual([{ tarih: '2026-10-22' }])
   })
 })

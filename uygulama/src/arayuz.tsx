@@ -1,15 +1,12 @@
 // Ekranların ortak görünüm parçaları.
-import { createContext, Fragment, useContext, useState } from 'react'
+import { Fragment, useContext, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { bicimle, GECME_NOTU, donemNotu, sinifOzeti } from './hesap'
 import type { Ders, Ogrenci, Sinif } from './model'
 import { Simge } from './Simge'
 import { YazdirDugmesi } from './Yazdirma'
+import { YerlerBaglami } from './yerler'
 import { ogrenciSirasi, siniftakiler, tarihMetni } from './yil'
-
-/** Sayfa başlığı ve araç çubuğunda açık ekranın doldurduğu yerler. */
-export interface Yerler { durum: HTMLElement | null; araclar: HTMLElement | null }
-export const YerlerBaglami = createContext<Yerler>({ durum: null, araclar: null })
 
 interface Taslak { degisti: boolean; kaydedildi: boolean; kaydet: () => void; vazgec: () => void }
 

@@ -10,9 +10,10 @@ export interface Yil {
   ad: string
   donem: 0 | 1 | 2
   takvim?: Takvim
-  /** İdari tatil günleri (yyyy-aa-gg); tüm derslerde geçerlidir. */
-  idari?: string[]
+  /** İdari tatil günleri; tüm derslerde geçerlidir. */
+  idari?: IdariTatil[]
 }
+export interface IdariTatil { tarih: string; aciklama?: string }
 export interface Aralik { bas: string; bit: string }
 /** Dönemlerin ve isteğe bağlı ara tatillerin tarihleri. */
 export interface Takvim { d1: Aralik; d2: Aralik; ara1?: Aralik; ara2?: Aralik }
@@ -51,6 +52,18 @@ export type Yazili = 'y1' | 'y2'
 /** Devamsızlık ve malzeme çizelgesinde kullanılan işaret. */
 export interface DevamKodu { harf: string; ad: string }
 
+/** Ders ayarlarından kapatılabilen sekmeler; Notlar ve Performans her derste vardır. */
+export type SecmeliSekme = 'devam' | 'temrinler' | 'temizlik' | 'kontrol'
+
+/** Öğretmenin eklediği kontrol çizelgesi: öğrenci başına tek onay ya da metin. */
+export interface KontrolCizelgesi {
+  id: string
+  ad: string
+  tur: 'onay' | 'metin'
+  /** ogrenciId → onayda true, metinde yazılan */
+  degerler: Record<string, true | string>
+}
+
 export interface Ders {
   id: string
   yil: string
@@ -69,6 +82,13 @@ export interface Ders {
   gunDegisimleri?: { tarih: string; gun: number }[]
   /** tarih (yyyy-aa-gg) → ogrenciId → işaretler. Kaydı olan her tarih ders günüdür. */
   devam?: Record<string, Record<string, string[]>>
+  /** Temizlik çizelgesi; yapısı devamsızlıkla aynıdır. */
+  temizlik?: Record<string, Record<string, string[]>>
+  /** Mesleki Eğitim Merkezi dersi: yalnız 2 yazılı ve 2 performans; temrin ve proje yoktur. */
+  mesem?: boolean
+  /** Bu derste kullanılmayan sekmeler. */
+  kapali?: SecmeliSekme[]
+  kontroller?: KontrolCizelgesi[]
   /** Derste ikinci bir uygulama notu var mı. */
   ikiUygulama?: boolean
   /** ogrenciId → notlar */
@@ -78,7 +98,7 @@ export interface Ders {
 }
 
 export interface Ayarlar { okul: string; ogretmen: string; mudur: string }
-export interface Veri { devamKodlari?: DevamKodu[]; ayarlar: Ayarlar; yillar: Yil[]; siniflar: Sinif[]; dersler: Ders[] }
+export interface Veri { temizlikKodlari?: DevamKodu[]; devamKodlari?: DevamKodu[]; ayarlar: Ayarlar; yillar: Yil[]; siniflar: Sinif[]; dersler: Ders[] }
 
 export const bosVeri = (): Veri => ({ ayarlar: { okul: '', ogretmen: '', mudur: '' }, yillar: [], siniflar: [], dersler: [] })
 export const yeniId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8)
