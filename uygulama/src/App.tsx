@@ -84,7 +84,7 @@ export function App({ profil, cikis }: { profil: string; cikis: () => void }) {
               }} />
               {!donemKilidi(veri.dersler, ders) && (
                 <label className="bende-degil">
-                  <input type="checkbox" checked={!!ders.bendeDegil} onChange={e => bendeDegilIsaretle(e.target.checked)} /> Bu ders bende değil
+                  <input type="checkbox" role="switch" checked={!!ders.bendeDegil} onChange={e => bendeDegilIsaretle(e.target.checked)} /> Bu ders bende değil
                 </label>
               )}
               {/* Not ekranında özet, kaydedilmemiş notlarla birlikte hesaplanır */}

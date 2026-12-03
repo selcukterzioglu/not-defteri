@@ -1,5 +1,6 @@
 import { kilitliMi, yillaraGore } from './hesap'
 import type { Veri } from './model'
+import { gorunumSec, useGorunum } from './gorunum'
 import { Simge } from './Simge'
 import { arsivde } from './yil'
 
@@ -10,6 +11,7 @@ export function KenarMenu({ veri, sayfa, dersId, git, dersAc, cikis }: {
   veri: Veri; sayfa?: AnaSayfa; dersId?: string; git: (hedef: AnaSayfa) => void; dersAc: (id: string) => void; cikis: () => void
 }) {
   const { ogretmen, okul } = veri.ayarlar
+  const koyu = useGorunum().tema === 'koyu'
   const guncelDersler = veri.dersler.filter(d => !arsivde(veri, d))
   return (
     <aside className="kenar">
@@ -43,6 +45,7 @@ export function KenarMenu({ veri, sayfa, dersId, git, dersAc, cikis }: {
         <strong>{ogretmen || 'Öğretmen alanı'}</strong>
         {okul && <small>{okul}</small>}
         <span className="etiket">● Deneme Sürümü</span>
+        <button onClick={() => gorunumSec({ tema: koyu ? 'acik' : 'koyu' })}><Simge ad={koyu ? 'gunes' : 'ay'} /> {koyu ? 'Aydınlık mod' : 'Karanlık mod'}</button>
         <button onClick={cikis}><Simge ad="cikis" /> Çıkış</button>
       </footer>
     </aside>

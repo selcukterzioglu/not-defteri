@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Araclar, OgrenciAdi, useArama } from './arayuz'
-import { cizelgeKodlari, harfDuzelt, isaretle, isaretToplami, KOD_ALANI, kodHatasi, kodKullaniliyor, STANDART_KODLAR, type Tur } from './devam'
+import { cizelgeKodlari, harfDuzelt, isaretle, isaretToplami, KOD_ALANI, kodHatasi, kodKullaniliyor, STANDART_KODLAR, VARSAYILAN_GOREVLER, type Tur } from './devam'
 import type { Ders, DevamKodu, Ogrenci, Sinif, Veri } from './model'
 import type { Degistir } from './ortak'
 import { Simge } from './Simge'
@@ -18,7 +18,7 @@ const METIN = {
   },
   temizlik: {
     cizelge: 'Temizlik Çizelgesi', yapildi: 'Temizlik yapıldı', bos: 'işaretsiz öğrenciye görev yazılmadı', gun: 'temizlik günü',
-    tanimlar: 'Temizlik değerlerim', ornek: 'Örneğin S: Süpürge, Ç: Çöp ve masa, K: Koridor.',
+    tanimlar: 'Temizlik Görevleri', ornek: 'Örneğin M: Masa, S: Süpürge, K: Koridor.',
   },
 }
 
@@ -139,22 +139,21 @@ export function HaftalikCizelge({ tur, kilitli, veri, ders, sinif, degistir }: O
   return (
     <>
       <Araclar taslak={t} kilitli={kilitli} arama={arama.kutu} yazdir={() => setYazdir(true)} />
-      <section className="kart dolgu">
-        <div className="satir ara">
-          <div>
-            <strong>Dönem haftaları{sonDersGunu(ders) && ` · ders günü ${GUNLER[sonDersGunu(ders)! - 1]}`}</strong>
-            <p className="ipucu">
-              {donem ? `${tarihMetni(donem.bas)} – ${tarihMetni(donem.bit)}` : 'Dönem tarihleri girilmemiş: "Derslerim" sayfasındaki "Dönem tarihleri" bölümünden girin.'}
-              {' · '}{girilen.length} {metin.gun} girildi.{!kilitli && ` İşaretlemek için hücreye, "${metin.yapildi}" için tarihe tıklayın.`}
-            </p>
-          </div>
-        </div>
-        {donem && Number(donem.bit.slice(0, 4)) > DINI_SON_YIL && (
-          <p className="uyari">{DINI_SON_YIL} sonrasının dini bayram tarihleri tanımlı değil; o günleri Ayarlar sayfasından idari tatil olarak ekleyin.</p>
-        )}
-        {!ders.gun && !kilitli && <p className="uyari">Haftaların listelenmesi için "Ders ayarları" penceresinden ders gününü seçin.</p>}
-      </section>
-      {/* Temizlikte önce değer tanımlanır; bölüm ekleme sırasında yer değiştirmez */}
+      {tur === 'devam' && (
+        <section className="kart dolgu">
+          <strong>Dönem haftaları{sonDersGunu(ders) && ` · ders günü ${GUNLER[sonDersGunu(ders)! - 1]}`}</strong>
+          <p className="ipucu">
+            {donem && `${tarihMetni(donem.bas)} – ${tarihMetni(donem.bit)} · `}
+            {girilen.length} {metin.gun} girildi.{!kilitli && ` İşaretlemek için hücreye, "${metin.yapildi}" için tarihe tıklayın.`}
+          </p>
+        </section>
+      )}
+      {!donem && <p className="uyari">Dönem tarihleri girilmemiş: "Derslerim" sayfasındaki "Dönem tarihleri" bölümünden girin.</p>}
+      {donem && Number(donem.bit.slice(0, 4)) > DINI_SON_YIL && (
+        <p className="uyari">{DINI_SON_YIL} sonrasının dini bayram tarihleri tanımlı değil; o günleri Ayarlar sayfasından idari tatil olarak ekleyin.</p>
+      )}
+      {!ders.gun && !kilitli && <p className="uyari">Haftaların listelenmesi için "Ders ayarları" penceresinden ders gününü seçin.</p>}
+      {/* Temizlikte önce görev tanımlanır; bölüm ekleme sırasında yer değiştirmez */}
       {tur === 'temizlik' && <IsaretTanimlari key="tanimlar" tur={tur} renk={renk} veri={veri} degistir={degistir} />}
       <div className="kaydir kart" ref={kaydirma}>
         <table className="tablo devam-tablo">
@@ -192,7 +191,7 @@ export function HaftalikCizelge({ tur, kilitli, veri, ders, sinif, degistir }: O
           {secim.ogrenci ? (
             <>
               <div className="secenek-listesi">
-                {kodlar.length === 0 && <p>Önce "{metin.tanimlar}" bölümünden değer tanımlayın.</p>}
+                {kodlar.length === 0 && <p>Önce "{metin.tanimlar}" bölümünden tanım ekleyin.</p>}
                 {kodlar.map(k => {
                   const secili = !!t.taslak[secim.tarih]?.[secim.ogrenci!.id]?.includes(k.harf)
                   return (
@@ -210,7 +209,7 @@ export function HaftalikCizelge({ tur, kilitli, veri, ders, sinif, degistir }: O
           ) : (
             <div className="gun-secenekleri">
               <label>
-                <input type="checkbox" checked={secilenHafta.kayitli} disabled={Object.keys(t.taslak[secim.tarih] ?? {}).length > 0}
+                <input type="checkbox" role="switch" checked={secilenHafta.kayitli} disabled={Object.keys(t.taslak[secim.tarih] ?? {}).length > 0}
                   onChange={e => t.degistir(devam => { if (e.target.checked) devam[secim.tarih] = {}; else delete devam[secim.tarih] })} />
                 {' '}{metin.yapildi} <small>({metin.bos})</small>
               </label>
@@ -293,6 +292,13 @@ function IsaretTanimlari({ tur, renk, veri, degistir }: { tur: Tur; renk: Renk; 
       <summary>{metin.tanimlar} <span className="cip">{kendi.length ? kendi.map(k => k.harf).join(' · ') : 'yok'}</span></summary>
       <div className="govde">
         <p className="ipucu">{metin.ornek} Tanımlar tüm derslerinizde geçerlidir.</p>
+        {tur === 'temizlik' && kendi.length === 0 && (
+          <p>
+            <button type="button" className="kaydet" onClick={() => degistir(v => void (v[alan] = structuredClone(VARSAYILAN_GOREVLER)))}>
+              <Simge ad="indir" /> Varsayılanları yükle ({VARSAYILAN_GOREVLER.map(k => `${k.harf}: ${k.ad}`).join(', ')})
+            </button>
+          </p>
+        )}
         {kendi.map(k => (
           <div className="olcut-satiri" key={k.harf}>
             <b className={`kod ${renk(k.harf)}`}>{k.harf}</b>

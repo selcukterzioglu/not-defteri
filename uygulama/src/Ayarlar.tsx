@@ -3,6 +3,7 @@ import { Araclar, SayfaBasligi } from './arayuz'
 import { YerlerBaglami } from './yerler'
 import { Simge } from './Simge'
 import { IdariTatiller } from './IdariTatiller'
+import { GorunumAyari } from './GorunumAyari'
 import { denemeVerisi } from './deneme'
 import { bosVeri, type Veri } from './model'
 import type { Degistir } from './ortak'
@@ -48,7 +49,7 @@ export function Ayarlar({ veri, degistir, yukle }: { veri: Veri; degistir: Degis
 
   return (
     <div className="dar">
-      <SayfaBasligi baslik="Ayarlar" aciklama="Okul bilgileri, idari tatil ve yedekleme">
+      <SayfaBasligi baslik="Ayarlar" aciklama="Okul bilgileri, görünüm, idari tatil ve yedekleme">
         <div className="satir"><div ref={setDurum} /><div className="satir" ref={setAraclar} /></div>
       </SayfaBasligi>
       <YerlerBaglami.Provider value={{ durum, araclar }}><Araclar taslak={t} /></YerlerBaglami.Provider>
@@ -57,6 +58,7 @@ export function Ayarlar({ veri, degistir, yukle }: { veri: Veri; degistir: Degis
           <label key={alan} className="alan">{etiket} <input value={t.taslak[alan]} onChange={e => t.degistir(a => void (a[alan] = e.target.value))} /></label>
         ))}
       </section>
+      <GorunumAyari />
       <IdariTatiller veri={veri} degistir={degistir} />
       <section className="kart dolgu">
         <div className="satir ara">

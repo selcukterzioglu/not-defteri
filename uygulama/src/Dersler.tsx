@@ -211,7 +211,7 @@ function YeniDers({ veri, yil, degistir, ac }: Ozellik & { yil: Yil }) {
               {GUNLER.map((g, i) => <option key={g} value={i + 1}>{g}</option>)}
             </select>
           </label>
-          <label className="secim-satiri"><input type="checkbox" checked={mesem} onChange={e => setMesem(e.target.checked)} /> MESEM dersi</label>
+          <label className="secim-satiri"><input type="checkbox" role="switch" checked={mesem} onChange={e => setMesem(e.target.checked)} /> MESEM dersi</label>
           <button className="kaydet" disabled={!ad.trim() || !gun || ayni}>Kaydet</button>
           {ayni && <span className="uyari">Bu ders zaten var.</span>}
         </form>

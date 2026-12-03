@@ -79,7 +79,7 @@ export function Temrinler({ kilitli, veri, ders, sinif, degistir }: Ozellik) {
       <section className="kart dolgu">
         <div className="satir ara">
           <label>
-            <input type="checkbox" checked={ikili} disabled={ikinciDolu || kilitli}
+            <input type="checkbox" role="switch" checked={ikili} disabled={ikinciDolu || kilitli}
               onChange={e => dersiDegistir(d => void (d.ikiUygulama = e.target.checked))} />{' '}
             Bu derste 2. uygulama notu var
           </label>

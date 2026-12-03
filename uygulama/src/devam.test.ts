@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cizelgeKodlari, isaretToplami, isaretle, kodHatasi, kodKullaniliyor } from './devam'
+import { cizelgeKodlari, isaretToplami, VARSAYILAN_GOREVLER, isaretle, kodHatasi, kodKullaniliyor } from './devam'
 import { denemeVerisi } from './deneme'
 
 const veri = () => {
@@ -36,6 +36,11 @@ describe('devamsızlık', () => {
 })
 
 describe('temizlik', () => {
+  it('varsayılan görevler geçerli işaretlerdir', () => {
+    const v = veri()
+    expect(VARSAYILAN_GOREVLER.map(k => [k.harf, k.ad])).toEqual([['M', 'Masa'], ['S', 'Süpürge']])
+    for (const k of VARSAYILAN_GOREVLER) expect(kodHatasi(v, k.harf, k.ad, 'temizlik')).toBe('')
+  })
   const temizlikli = () => {
     const v = veri()
     v.temizlikKodlari = [{ harf: 'S', ad: 'Süpürge' }, { harf: 'D', ad: 'Depo' }]

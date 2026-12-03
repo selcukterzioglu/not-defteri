@@ -21,7 +21,7 @@ export function useImzalar(ayarlar: Ayarlar) {
   const [mudur, setMudur] = useState(false)
   const kutu = (ad: string, acik: boolean, sec: (a: boolean) => void, kisi: string) => (
     <label>
-      <input type="checkbox" checked={acik} onChange={e => sec(e.target.checked)} /> {ad}
+      <input type="checkbox" role="switch" checked={acik} onChange={e => sec(e.target.checked)} /> {ad}
       {acik && !kisi && <small className="ipucu"> (ad Ayarlar'da boş)</small>}
     </label>
   )

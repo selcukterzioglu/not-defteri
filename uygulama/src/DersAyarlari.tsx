@@ -39,7 +39,7 @@ export function DersAyarlari({ ders, kilitli, degistir }: { ders: Ders; kilitli:
           {kilitli && <p className="uyari">Bu ders salt okunur; ayarları değiştirilemez.</p>}
           <fieldset className="kilit" disabled={kilitli}>
             <label className="secim-satiri">
-              <input type="checkbox" checked={!!ders.mesem} onChange={e => mesemSec(e.target.checked)} />
+              <input type="checkbox" role="switch" checked={!!ders.mesem} onChange={e => mesemSec(e.target.checked)} />
               <span><strong>MESEM (Mesleki Eğitim Merkezi) dersi</strong>
                 <small>İki yazılı ve 1. performans zorunlu, 2. performans isteğe bağlı. Temrin ve proje yoktur.</small></span>
             </label>
@@ -47,7 +47,7 @@ export function DersAyarlari({ ders, kilitli, degistir }: { ders: Ders; kilitli:
             <div className="secim-listesi">
               {SECMELI.map(([sekme, ad]) => (
                 <label key={sekme} className="secim-satiri">
-                  <input type="checkbox" checked={sekmeAcik(ders, sekme)} disabled={sekme === 'temrinler' && ders.mesem}
+                  <input type="checkbox" role="switch" checked={sekmeAcik(ders, sekme)} disabled={sekme === 'temrinler' && ders.mesem}
                     onChange={e => sekmeSec(sekme, e.target.checked)} />
                   <span>{ad}{sekme === 'temrinler' && ders.mesem && <small>MESEM derslerinde yok</small>}</span>
                 </label>

@@ -8,6 +8,9 @@ export const STANDART_KODLAR: DevamKodu[] = [
 
 export type Tur = 'devam' | 'temizlik'
 
+/** Temizlik görevi tanımlanmamışken tek tıkla yüklenebilen liste. */
+export const VARSAYILAN_GOREVLER: DevamKodu[] = [{ harf: 'M', ad: 'Masa' }, { harf: 'S', ad: 'Süpürge' }]
+
 /** Öğretmenin tanımlarının tutulduğu alan. */
 export const KOD_ALANI = { devam: 'devamKodlari', temizlik: 'temizlikKodlari' } as const
 
