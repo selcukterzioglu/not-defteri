@@ -4,7 +4,7 @@ import { useSyncExternalStore } from 'react'
 export type Tema = 'acik' | 'koyu'
 /** [anahtar, ad, örnek renk]; renk tonları stil.css'tedir. */
 export const VURGULAR = [
-  ['mavi', 'Mavi', '#007aff'], ['indigo', 'İndigo', '#5856d6'], ['mor', 'Mor', '#8944ab'], ['pembe', 'Pembe', '#d30f45'],
+  ['mavi', 'Mavi', '#007aff'], ['indigo', 'İndigo', '#5856d6'], ['mor', 'Mor', '#8944ab'], ['sari', 'Sarı', '#ffcc00'],
   ['turuncu', 'Turuncu', '#c45a00'], ['yesil', 'Yeşil', '#248a3d'], ['turkuaz', 'Turkuaz', '#0b7a8a'],
 ] as const
 export type Vurgu = (typeof VURGULAR)[number][0]

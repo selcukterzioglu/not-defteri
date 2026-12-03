@@ -61,7 +61,7 @@ Akış: eğitim öğretim yılı açılır → o yılın sınıfları açılır 
 Proje yalnız 2. dönemde görünür ve yalnız "Proje aldı" işaretli öğrenciye girilir; yalnız 2. dönem notuna katılır.
 Takvim: yıl açılırken 1. ve 2. dönem başlangıç/bitiş tarihleri zorunlu, dönem ara tatilleri isteğe bağlıdır; sonradan düzeltilebilir. Ders açılırken haftalık günü seçilir; program değişirse Ders ayarları penceresindeki "Ders gününü değiştir" ile istenen tarihten itibaren yeni gün geçerli olur. Devamsızlık çizelgesi dönemin tüm ders haftalarını gösterir; ara tatil ve resmi tatile gelen günler kendiliğinden kapanır; idari tatil Ayarlar sayfasından gün ve isteğe bağlı açıklama ile eklenir (güncel yılın tüm derslerinde devamsızlık ve temizlik girişi kapanır; girilmiş işaretler saklanır ama sayılmaz). Dini bayramlar 2025-2028 için tanımlıdır; arife ve 28 Ekim yarım gün olduğundan kapatılmaz.
 Giriş ekranı (deneme sürümü): solda daha önce giriş yapanlar listesi, sağda ad ve okul ile yeni giriş. Profiller tarayıcıda, şifresiz; oturum sekme kapanınca biter; sol menüde Çıkış. 2. aşamada Google girişi bunun yerini alır.
-Giriş (2. aşama) → Derslerim → Ders (sekmeler: Devamsızlık, Notlar, Temrinler, Performans, Temizlik; ileride Kontrol) ; Sınıflar ; Ayarlar. Kazanım girişi ve sınav analizi Notlar sekmesinden açılır.
+Giriş (2. aşama) → Derslerim → Ders (sekmeler: Devamsızlık, Notlar, Temrinler, Performans, Temizlik; ileride Kontrol) ; Sınıflar ; Ayarlar. Kazanım girişi (yazılı başlığındaki çerçeveli "Kazanım Gir" düğmesi) ve sınav analizi Notlar sekmesinden açılır.
 Temrinler sekmesi tüm temrin notlarını tek listede gösterir; sütun başındaki "Düzenle" ayrıntıyı, "Temrin ekle" boş giriş ekranını açar.
 Giriş ekranlarında değişiklikler "Kaydet"e basılana kadar kalıcı olmaz; kaydetmeden ayrılırken uyarılır.
 Telefonda tablo yerine öğrenci öğrenci veya hafta hafta giriş görünümü.
@@ -70,7 +70,7 @@ Ayarlar'da yedekle ve geri yükle: profilin tüm verisi şifresiz JSON dosyasın
 
 Ders ayarları (ders başlığının yanındaki düğmeyle açılan pencere): Devamsızlık, Temrinler, Temizlik ve Kontrol Çizelgesi sekmeleri derse göre açılıp kapatılır; Notlar ve Performans her derste vardır. Temrin kapalıysa uygulama notu yoktur (kayıtlar saklanır). MESEM seçeneği (yeni ders formunda da var): yalnız 1. ve 2. yazılı, 1. ve 2. performans; temrin ve proje yoktur. 1. yazılı, 2. yazılı ve 1. performans girilmeden dönem notu oluşmaz ("Eksik"); 2. performans girilirse 4'e, girilmezse 3'e bölünür. Ayarlar 2. döneme taşınır. MESEM'de henüz kaydedilmemiş "Ders içi" çizelgesi 1. performansa yazar.
 
-Görünüm: Apple tarzı renk ve stiller. Aydınlık ve karanlık mod (Ayarlar'da ve sol menü altında), ana renk seçimi (mavi, indigo, mor, pembe, turuncu, yeşil, turkuaz). Seçim tarayıcıda saklanır; çıktılar her zaman açık renklidir. Ayar niteliğindeki seçenekler aç/kapa anahtarıdır ve açıkken ana rengi alır; öğrenci satırlarındaki işaretler onay kutusudur.
+Görünüm: Apple tarzı renk ve stiller. Aydınlık ve karanlık mod (Ayarlar'da ve sol menü altında), ana renk seçimi (mavi, indigo, mor, sarı, turuncu, yeşil, turkuaz). Seçim tarayıcıda saklanır; çıktılar her zaman açık renklidir. Ayar niteliğindeki seçenekler aç/kapa anahtarıdır ve açıkken ana rengi alır; öğrenci satırlarındaki işaretler onay kutusudur.
 
 ## 6. Yazdırma
 Yapıldı: not çizelgesi, temrin listesi, tek temrin, performans çizelgeleri, yazılı soru puanları, sınıf listesi, sınav analizi. Önizlemede dikey/yatay seçilir; kaydedilmemiş değişiklik varken yazdırılmaz.

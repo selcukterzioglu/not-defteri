@@ -4,7 +4,7 @@ import { Hucre, type Degistir } from './ortak'
 import { ayrilabilir, useTaslak } from './taslak'
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Simge } from './Simge'
+import { KazanimSimgesi, Simge } from './Simge'
 import { SinavGiris } from './SinavGiris'
 import { SinavRapor } from './SinavRapor'
 import { Araclar, OgrenciAdi, OgrenciSatirlari, OzetKartlari, Rozet, useArama } from './arayuz'
@@ -116,15 +116,20 @@ export function Notlar({ ozetYeri, kilitli, ayarlar, ders: kayitliDers, birinciD
             <th>Sıra</th><th>No</th><th className="ad ayrac">Ad Soyad</th>
             {YAZILILAR.map(([alan, baslik]) => (
               <th key={alan} className="yazili ayrac">
-                {baslik}
-                {(!kilitli || ders.sinavlar?.[alan]) && (
-                  <button aria-label={`${baslik} ${ders.sinavlar?.[alan] ? 'kazanım girişi' : 'kazanım bazlı gir'}`} onClick={() => sinavAc(alan)}>
-                    <Simge ad="liste" /> {ders.sinavlar?.[alan] ? 'Kazanım girişi' : 'Kazanım bazlı gir'}
-                  </button>
-                )}
-                {ders.sinavlar?.[alan] && (
-                  <button aria-label={`${baslik} sınav analizi`} onClick={() => sinavAc(alan, true)}><Simge ad="grafik" /> Sınav analizi</button>
-                )}
+                <span className="yazili-baslik">
+                  {baslik}
+                  <span className="yazili-simgeler">
+                    {(!kilitli || ders.sinavlar?.[alan]) && (
+                      <button className="kazanim-gir" aria-label={`${baslik} kazanım gir`}
+                        title={ders.sinavlar?.[alan] ? 'Kazanım girişini aç' : 'Notu kazanım bazlı gir'} onClick={() => sinavAc(alan)}>
+                        <KazanimSimgesi /> Kazanım Gir
+                      </button>
+                    )}
+                    {ders.sinavlar?.[alan] && (
+                      <button aria-label={`${baslik} sınav analizi`} title="Sınav analizi" onClick={() => sinavAc(alan, true)}><Simge ad="grafik" /></button>
+                    )}
+                  </span>
+                </span>
               </th>
             ))}
             <th>1. Perf.</th><th className={temrinli ? '' : 'ayrac'}>2. Perf.{ders.mesem && <small>isteğe bağlı</small>}</th>

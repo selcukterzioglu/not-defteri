@@ -37,3 +37,17 @@ export function Simge({ ad }: { ad: keyof typeof CIZIMLER }) {
     </svg>
   )
 }
+
+/** Belge ve hedef: kazanım girişi (kullanıcının verdiği çizim). */
+export function KazanimSimgesi() {
+  return (
+    <svg className="kazanim-simgesi" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M11 21H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h7l4 4v3" />
+      <path d="M13 2v4h4" />
+      <path d="M8 10h5" />
+      <path d="M8 14h2" />
+      <circle cx="17" cy="17" r="5" />
+      <circle cx="17" cy="17" r="1.5" fill="currentColor" stroke="none" />
+    </svg>
+  )
+}

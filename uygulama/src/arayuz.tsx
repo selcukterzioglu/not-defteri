@@ -25,7 +25,7 @@ export function Araclar({ taslak, kaydet, kilitli, yazdir, arama }: {
       {yer.araclar && createPortal(
         <>
           {arama}
-          {yazilabilir && <button onClick={taslak.vazgec} disabled={!taslak.degisti}><Simge ad="gerial" /> Değişiklikleri geri al</button>}
+          {yazilabilir && <button aria-label="Değişiklikleri geri al" title="Değişiklikleri geri al" onClick={taslak.vazgec} disabled={!taslak.degisti}><Simge ad="gerial" /> Geri al</button>}
           {yazdir && <YazdirDugmesi degisti={taslak?.degisti} ac={yazdir}><Simge ad="yazdir" /> Yazdır</YazdirDugmesi>}
           {yazilabilir && <button className="kaydet" onClick={kaydet ?? taslak.kaydet}><Simge ad="kaydet" /> Kaydet</button>}
         </>, yer.araclar)}
@@ -43,7 +43,7 @@ export function useArama() {
     kutu: (
       <label className="arama">
         <Simge ad="ara" />
-        <input type="search" aria-label="Öğrenci ara" placeholder="Öğrenci ara (Ad, No)..." value={aranan} onChange={e => setAranan(e.target.value)} />
+        <input type="search" aria-label="Öğrenci ara" placeholder="Ara..." title="Ad ya da okul numarasıyla ara" value={aranan} onChange={e => setAranan(e.target.value)} />
       </label>
     ),
   }
