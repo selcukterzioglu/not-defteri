@@ -1,10 +1,11 @@
 // Ekranların ortak görünüm parçaları.
-import { createContext, useContext, useState } from 'react'
+import { createContext, Fragment, useContext, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { bicimle, GECME_NOTU, donemNotu, sinifOzeti } from './hesap'
 import type { Ders, Ogrenci, Sinif } from './model'
 import { Simge } from './Simge'
 import { YazdirDugmesi } from './Yazdirma'
+import { ogrenciSirasi, siniftakiler, tarihMetni } from './yil'
 
 /** Sayfa başlığı ve araç çubuğunda açık ekranın doldurduğu yerler. */
 export interface Yerler { durum: HTMLElement | null; araclar: HTMLElement | null }
@@ -56,16 +57,30 @@ const basHarfler = (ad: string) => {
   return ((k[0]?.[0] ?? '') + (k.length > 1 ? k[k.length - 1][0] : '')).toLocaleUpperCase('tr')
 }
 
-export const OgrenciAdi = ({ ad }: { ad: string }) => (
-  <td className="ad ayrac"><span className="avatar" aria-hidden="true">{basHarfler(ad)}</span>{ad}</td>
+export const OgrenciAdi = ({ o }: { o: Ogrenci }) => (
+  <td className="ad ayrac">
+    <span className="avatar" aria-hidden="true">{basHarfler(o.ad)}</span>{o.ad}
+    {o.ayrildi && <small className="ayrildi">Ayrıldı: {tarihMetni(o.ayrildi)}</small>}
+  </td>
 )
+
+/** Tablo satırları: ayrılan öğrenciler altta ayrı bir başlıkla gösterilir. */
+export function OgrenciSatirlari({ sinif, sutun, satir }: { sinif: Sinif; sutun: number; satir: (o: Ogrenci, sira: number) => React.ReactNode }) {
+  const liste = ogrenciSirasi(sinif)
+  return liste.map((o, i) => (
+    <Fragment key={o.id}>
+      {o.ayrildi && !liste[i - 1]?.ayrildi && <tr className="ayrilan-basligi"><th colSpan={sutun}>Ayrılan öğrenciler</th></tr>}
+      {satir(o, i)}
+    </Fragment>
+  ))
+}
 
 export const Rozet = ({ not, mavi }: { not: number | null; mavi?: boolean }) =>
   not === null ? <span className="yok">—</span>
     : <span className={`rozet ${not < GECME_NOTU ? 'dusuk' : mavi ? 'mavi' : ''}`}>{bicimle(not)}</span>
 
 export function OzetKartlari({ ders, sinif }: { ders: Ders; sinif: Sinif }) {
-  const ozet = sinifOzeti(sinif.ogrenciler.map(o => donemNotu(ders, o.id)))
+  const ozet = sinifOzeti(siniftakiler(sinif).map(o => donemNotu(ders, o.id)))
   return (
     <div className="ozet-kartlari">
       <div className="ozet-kart"><small>Sınıf ort.</small><strong>{ozet.ortalama === null ? '–' : ozet.ortalama.toLocaleString('tr-TR', { maximumFractionDigits: 1 })}</strong></div>

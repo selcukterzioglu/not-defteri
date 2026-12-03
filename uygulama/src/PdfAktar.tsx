@@ -6,7 +6,7 @@ import { ayrilabilir } from './taslak'
 
 const sade = (ad: string) => ad.replace(/[^\p{L}\p{N}]/gu, '').toLocaleUpperCase('tr')
 
-export function PdfAktar({ veri, degistir, sec }: { veri: Veri; degistir: Degistir; sec: (sinifId: string) => void }) {
+export function PdfAktar({ yil, veri, degistir, sec }: { yil: string; veri: Veri; degistir: Degistir; sec: (sinifId: string) => void }) {
   const [bulunan, setBulunan] = useState<PdfSinif[]>([])
   const [durum, setDurum] = useState('')
 
@@ -42,28 +42,28 @@ export function PdfAktar({ veri, degistir, sec }: { veri: Veri; degistir: Degist
       </p>
       {durum && <p role="status" className="uyari">{durum}</p>}
       {bulunan.map((pdf, i) => (
-        <Onizleme key={`${pdf.ad}-${i}`} pdf={pdf} veri={veri} degistir={degistir} vazgec={() => bitir(i)}
+        <Onizleme key={`${pdf.ad}-${i}`} yil={yil} pdf={pdf} veri={veri} degistir={degistir} vazgec={() => bitir(i)}
           tamam={id => { sec(id); bitir(i) }} />
       ))}
     </div>
   )
 }
 
-function Onizleme({ pdf, veri, degistir, vazgec, tamam }: {
-  pdf: PdfSinif; veri: Veri; degistir: Degistir; vazgec: () => void; tamam: (sinifId: string) => void
+function Onizleme({ yil, pdf, veri, degistir, vazgec, tamam }: {
+  yil: string; pdf: PdfSinif; veri: Veri; degistir: Degistir; vazgec: () => void; tamam: (sinifId: string) => void
 }) {
   const [ad, setAd] = useState(pdf.ad)
-  const mevcut = veri.siniflar.find(s => sade(s.ad) === sade(ad))
+  const mevcut = veri.siniflar.find(s => s.yil === yil && sade(s.ad) === sade(ad))
   const yeni = pdf.ogrenciler.filter(p => !mevcut?.ogrenciler.some(o => o.no === p.no))
   const adiDegisen = pdf.ogrenciler.filter(p => mevcut?.ogrenciler.some(o => o.no === p.no && o.ad !== p.ad))
-  const pdfteYok = mevcut?.ogrenciler.filter(o => !pdf.ogrenciler.some(p => p.no === o.no)) ?? []
+  const pdfteYok = mevcut?.ogrenciler.filter(o => !o.ayrildi && !pdf.ogrenciler.some(p => p.no === o.no)) ?? []
 
   function aktar() {
     if (!ayrilabilir()) return
     const id = mevcut?.id ?? yeniId()
     degistir(v => {
       let sinif = v.siniflar.find(s => s.id === id)
-      if (!sinif) v.siniflar.push((sinif = { id, ad: ad.trim(), ogrenciler: [] }))
+      if (!sinif) v.siniflar.push((sinif = { id, yil, ad: ad.trim(), ogrenciler: [] }))
       for (const p of pdf.ogrenciler) {
         const o = sinif.ogrenciler.find(x => x.no === p.no)
         if (o) o.ad = p.ad
@@ -85,7 +85,7 @@ function Onizleme({ pdf, veri, degistir, vazgec, tamam }: {
           <p>Bu sınıf zaten var, güncellenecek: {yeni.length} yeni öğrenci, {adiDegisen.length} ad güncellemesi.</p>
           {pdfteYok.length > 0 && (
             <p className="uyari">
-              PDF'te olmayan öğrenciler (silinmez, gerekirse elle düzeltin): {pdfteYok.map(o => `${o.no} ${o.ad}`).join(', ')}
+              PDF'te olmayan öğrenciler (silinmez; ayrıldılarsa listede "Ayrıldı" olarak işaretleyin): {pdfteYok.map(o => `${o.no} ${o.ad}`).join(', ')}
             </p>
           )}
         </div>

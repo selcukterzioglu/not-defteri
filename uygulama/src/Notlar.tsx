@@ -7,7 +7,7 @@ import { createPortal } from 'react-dom'
 import { Simge } from './Simge'
 import { SinavGiris } from './SinavGiris'
 import { SinavRapor } from './SinavRapor'
-import { Araclar, OgrenciAdi, OzetKartlari, Rozet, useArama } from './arayuz'
+import { Araclar, OgrenciAdi, OgrenciSatirlari, OzetKartlari, Rozet, useArama } from './arayuz'
 import { CizelgeOnizleme, OGRENCI_SUTUNLARI, ogrenciHucreleri } from './Yazdirma'
 import { KodAciklamasi, KodKarti, SinavAciklamasi } from './KodAciklamasi'
 import { cizelgeMetni, performansMetni } from './performans'
@@ -31,6 +31,22 @@ export function Notlar({ ozetYeri, kilitli, ayarlar, ders: kayitliDers, birinciD
       if (deger === undefined) delete n[alan]
       else n[alan] = deger
       if (Object.keys(n).length === 0) delete notlar[ogrenciId]
+    })
+  }
+
+  /** Proje işareti kaldırılınca konusu ve notu da silinir. */
+  function projeIsaretle(ogrenciId: string, ad: string, aldi: boolean) {
+    const n = ders.notlar[ogrenciId]
+    if (!aldi && (n?.proje !== undefined || n?.projeGorevi) && !confirm(`${ad} için girilen proje konusu ve notu silinsin mi?`)) return
+    t.degistir(notlar => {
+      const x = (notlar[ogrenciId] ??= {})
+      if (aldi) x.projeAldi = true
+      else {
+        delete x.projeAldi
+        delete x.projeGorevi
+        delete x.proje
+        if (!Object.keys(x).length) delete notlar[ogrenciId]
+      }
     })
   }
 
@@ -59,7 +75,7 @@ export function Notlar({ ozetYeri, kilitli, ayarlar, ders: kayitliDers, birinciD
         sutunlar={[
           ...OGRENCI_SUTUNLARI,
           ...['1. Yazılı', '2. Yazılı', '1. Perf.', '2. Perf.', ikinciGrup ? 'Uygulama 1' : 'Uygulama',
-            ...(ikinciGrup ? ['Uygulama 2'] : []), 'Proje görevi', 'Proje', ikiDonem ? '2. dönem notu' : 'Dönem notu',
+            ...(ikinciGrup ? ['Uygulama 2'] : []), ...(ikiDonem ? ['Proje görevi', 'Proje'] : []), ikiDonem ? '2. dönem notu' : 'Dönem notu',
             ...(ikiDonem ? ['1. dönem notu', 'Sene sonu'] : [])].map(ad => ({ ad })),
         ]}
         satirlar={ogrenciHucreleri(sinif).map(({ o, hucreler }) => {
@@ -71,7 +87,7 @@ export function Notlar({ ozetYeri, kilitli, ayarlar, ders: kayitliDers, birinciD
             ...YAZILILAR.map(([a]) => (ders.sinavlar?.[a] ? cizelgeMetni(ders.sinavlar[a], o.id) : String(n[a] ?? '').replace('.', ','))),
             performansMetni(ders, o.id, 'p1'), performansMetni(ders, o.id, 'p2'),
             bicimle(uygulama(ders, o.id, 1)), ...(ikinciGrup ? [bicimle(uygulama(ders, o.id, 2))] : []),
-            n.projeGorevi ?? '', String(n.proje ?? '').replace('.', ','), bicimle(toplam),
+            ...(ikiDonem ? [n.projeGorevi ?? '', String(n.proje ?? '').replace('.', ',')] : []), bicimle(toplam),
             ...(ikiDonem ? [bicimle(birinci), bicimle(seneSonu(birinci ?? undefined, toplam))] : []),
           ]
         })}
@@ -111,26 +127,27 @@ export function Notlar({ ozetYeri, kilitli, ayarlar, ders: kayitliDers, birinciD
             <th>1. Perf.</th><th>2. Perf.</th>
             <th className={ikinciGrup ? '' : 'ayrac'}>{ikinciGrup ? 'Uygulama 1' : 'Uygulama'}</th>
             {ikinciGrup && <th className="ayrac">Uygulama 2</th>}
-            <th className="sol">Proje görevi</th><th className="ayrac">Proje</th>
+            {ders.donem === 2 && <><th>Proje aldı</th><th className="sol">Proje görevi</th><th className="ayrac">Proje</th></>}
             <th className={ders.donem === 2 ? '' : 'sonuc'}>{ders.donem === 2 ? '2. dönem notu' : 'Dönem notu'}</th>
             {ders.donem === 2 && <><th>1. dönem notu</th><th>Sene sonu</th></>}
           </tr>
         </thead>
         <tbody>
-          {sinif.ogrenciler.map((o, i) => {
+          <OgrenciSatirlari sinif={sinif} sutun={(ders.donem === 2 ? 14 : 9) + (ikinciGrup ? 1 : 0)} satir={(o, i) => {
+            const kapali = kilitli || !!o.ayrildi
             const n = ders.notlar[o.id] ?? {}
             const toplam = donemNotu(ders, o.id)
             const hucre = (alan: 'y1' | 'y2' | 'proje', baslik: string) => (
               <td key={alan} className="ayrac">
-                <Hucre kapali={kilitli} sutun={alan} etiket={`${o.ad} ${baslik}`} deger={n[alan]} kaydet={d => kaydet(o.id, alan, d)} />
+                <Hucre kapali={kapali} sutun={alan} etiket={`${o.ad} ${baslik}`} deger={n[alan]} kaydet={d => kaydet(o.id, alan, d)} />
               </td>
             )
             const kayittan = birinciDers ? donemNotu(birinciDers, o.id) : null
             const yilSonu = seneSonu(kayittan ?? n.birinciDonem, toplam)
             return (
-              <tr key={o.id} hidden={arama.gizli(o)}>
+              <tr className={o.ayrildi ? 'ayrilan' : ''} hidden={arama.gizli(o)}>
                 <td className="soluk">{i + 1}</td><td className="soluk">{o.no}</td>
-                <OgrenciAdi ad={o.ad} />
+                <OgrenciAdi o={o} />
                 {YAZILILAR.map(([alan, baslik]) => ders.sinavlar?.[alan]
                   ? <td key={alan} className="ayrac"><Salt metin={cizelgeMetni(ders.sinavlar[alan], o.id)} kaynak="Kazanım girişinden gelir" /></td>
                   : hucre(alan, baslik))}
@@ -138,23 +155,27 @@ export function Notlar({ ozetYeri, kilitli, ayarlar, ders: kayitliDers, birinciD
                 <td><Salt metin={performansMetni(ders, o.id, 'p2')} kaynak="Performans sekmesinden gelir" /></td>
                 <td className={ikinciGrup ? '' : 'ayrac'}><Salt metin={bicimle(uygulama(ders, o.id, 1))} kaynak="Temrinler sekmesinden gelir" /></td>
                 {ikinciGrup && <td className="ayrac"><Salt metin={bicimle(uygulama(ders, o.id, 2))} kaynak="Temrinler sekmesinden gelir" /></td>}
-                <td>
-                  <input
-                    className="proje"
-                    aria-label={`${o.ad} proje görevi`}
-                    placeholder={kilitli ? '' : 'Proje konusu...'}
-                    disabled={kilitli}
-                    value={n.projeGorevi ?? ''}
-                    onChange={e => kaydet(o.id, 'projeGorevi', e.target.value || undefined)}
-                  />
-                </td>
-                {hucre('proje', 'proje')}
+                {ders.donem === 2 && (
+                  <>
+                    <td>
+                      <input type="checkbox" aria-label={`${o.ad} proje aldı`} disabled={kapali} checked={!!n.projeAldi}
+                        onChange={e => projeIsaretle(o.id, o.ad, e.target.checked)} />
+                    </td>
+                    <td className="sol">
+                      {n.projeAldi ? (
+                        <input className="proje" aria-label={`${o.ad} proje görevi`} placeholder={kapali ? '' : 'Proje konusu...'} disabled={kapali}
+                          value={n.projeGorevi ?? ''} onChange={e => kaydet(o.id, 'projeGorevi', e.target.value || undefined)} />
+                      ) : <span className="yok">—</span>}
+                    </td>
+                    {n.projeAldi ? hucre('proje', 'proje') : <td className="ayrac"><span className="yok">—</span></td>}
+                  </>
+                )}
                 <td className={ders.donem === 2 ? '' : 'sonuc'}><Rozet not={toplam} /></td>
                 {ders.donem === 2 && (
                   <>
                     <td>
                       {kayittan !== null ? <Rozet not={kayittan} /> : (
-                        <Hucre sutun="birinciDonem" etiket={`${o.ad} 1. dönem`} kodlar={false} deger={n.birinciDonem}
+                        <Hucre kapali={kapali} sutun="birinciDonem" etiket={`${o.ad} 1. dönem`} kodlar={false} deger={n.birinciDonem}
                           kaydet={d => kaydet(o.id, 'birinciDonem', d as number | undefined)} />
                       )}
                     </td>
@@ -163,7 +184,7 @@ export function Notlar({ ozetYeri, kilitli, ayarlar, ders: kayitliDers, birinciD
                 )}
               </tr>
             )
-          })}
+          }} />
         </tbody>
       </table>
     </div>

@@ -1,9 +1,12 @@
-/** D: devamsız (puan yoksa 0 sayılır) · R: raporlu · İ: izinli · -: not yok (son üçü ortalamaya katılmaz) */
-export type Kod = 'D' | 'R' | 'İ' | '-'
+/** D: devamsız (puan yoksa 0 sayılır) · R: raporlu · İ: izinli · F: faaliyette · -: not yok (son dördü ortalamaya katılmaz) */
+export type Kod = 'D' | 'R' | 'İ' | 'F' | '-'
 export type Deger = number | Kod
 
-export interface Ogrenci { id: string; no: number; ad: string }
-export interface Sinif { id: string; ad: string; ogrenciler: Ogrenci[] }
+/** ayrildi: okuldan ya da sınıftan ayrılış tarihi (yyyy-aa-gg); doluysa öğrenciye giriş yapılmaz. */
+export interface Ogrenci { id: string; no: number; ad: string; ayrildi?: string }
+export interface Sinif { id: string; yil: string; ad: string; ogrenciler: Ogrenci[] }
+/** donem: açılmış son dönem; 0 ise yıl açılmış ama henüz dönem açılmamıştır. */
+export interface Yil { ad: string; donem: 0 | 1 | 2 }
 export interface Olcut { id: string; ad: string; puan: number }
 export type Grup = 1 | 2
 /** olcutler boşsa temrine doğrudan 100 üzerinden puan girilir. */
@@ -13,6 +16,8 @@ export interface TemrinKaydi { kod?: Kod; puan?: number; olcut?: Record<string, 
 export interface OgrenciNotu {
   y1?: Deger
   y2?: Deger
+  /** Bu dersten proje alan öğrenci; proje yalnız 2. dönemde görünür ve hesaba katılır. */
+  projeAldi?: boolean
   proje?: Deger
   projeGorevi?: string
   /** 2. dönemde, 1. dönem kaydından not gelmiyorsa elle girilen 1. dönem notu. */
@@ -44,6 +49,8 @@ export interface Ders {
   performans?: Partial<Record<PerfTuru, PerfCizelge>>
   /** Kazanım bazlı girilen yazılılar. Her ölçüt bir sorudur; adı öğrenme çıktısıdır. */
   sinavlar?: Partial<Record<Yazili, Cizelge>>
+  /** Ders öğretmenden alınmış: geri verilene kadar tüm girişler kilitli. */
+  bendeDegil?: boolean
   /** Derste ikinci bir uygulama notu var mı. */
   ikiUygulama?: boolean
   /** ogrenciId → notlar */
@@ -53,7 +60,7 @@ export interface Ders {
 }
 
 export interface Ayarlar { okul: string; ogretmen: string; mudur: string }
-export interface Veri { ayarlar: Ayarlar; siniflar: Sinif[]; dersler: Ders[] }
+export interface Veri { ayarlar: Ayarlar; yillar: Yil[]; siniflar: Sinif[]; dersler: Ders[] }
 
-export const bosVeri = (): Veri => ({ ayarlar: { okul: '', ogretmen: '', mudur: '' }, siniflar: [], dersler: [] })
+export const bosVeri = (): Veri => ({ ayarlar: { okul: '', ogretmen: '', mudur: '' }, yillar: [], siniflar: [], dersler: [] })
 export const yeniId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8)

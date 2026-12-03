@@ -54,13 +54,15 @@ function SinifAnalizi({ sinav, sinif, katilanlar }: { sinav: Cizelge; sinif: Sin
   const sorular = sinav.olcutler.map((s, i) => ({ ...s, no: i + 1, ...kodAyir(s.ad), p: maddeGucluk(sinav, idler, s.id)! }))
   const kodlu = sorular.some(s => s.kod)
   const genel = ist.ortalama / sorular.reduce((a, s) => a + s.puan, 0)
-  const girmeyen = sinif.ogrenciler.filter(o => !idler.includes(o.id))
+  // Ayrılan öğrenci yalnız sınava girmişse mevcuda sayılır
+  const mevcut = sinif.ogrenciler.filter(o => !o.ayrildi || idler.includes(o.id))
+  const girmeyen = mevcut.filter(o => !idler.includes(o.id))
   const destek = ciktilar.filter(c => duzey(c.yuzde!) === 'Düşük')
 
   return (
     <>
       <p className="ozet">
-        <span>Sınıf mevcudu: <strong>{sinif.ogrenciler.length}</strong></span>
+        <span>Sınıf mevcudu: <strong>{mevcut.length}</strong></span>
         <span>Sınava katılan: <strong>{katilanlar.length}</strong></span>
         <span>Soru sayısı: <strong>{sorular.length}</strong></span>
         <span>Ölçülen öğrenme çıktısı: <strong>{ciktilar.length}</strong></span>

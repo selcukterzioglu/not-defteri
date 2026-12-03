@@ -1,4 +1,6 @@
-import type { Veri } from './model'
+import { birinciDonemDersi, takvimYili } from './hesap'
+import type { Veri, Yil } from './model'
+import { numarayaGore } from './yil'
 
 /** Önceki sürümdeki "g" ve "d" kodları artık "D"dir. */
 export function eskiKodlariTasi(veri: Veri): Veri {
@@ -32,5 +34,36 @@ export function eskiKodlariTasi(veri: Veri): Veri {
     if (uygulama) uygulama.hedef ??= dersIci?.hedef === 'p1' ? 'p2' : 'p1'
     if (dersIci) dersIci.hedef ??= uygulama?.hedef === 'p2' ? 'p1' : 'p2'
   }
-  return veri
+  if (!veri.yillar) yilModelineTasi(veri)
+  return numarayaGore(veri)
+}
+
+/** Yıl kaydı olmayan eski veri: yıllar derslerden çıkarılır, sınıflar yıllara bağlanır. Bir kez çalışır. */
+function yilModelineTasi(veri: Veri) {
+  for (const d of veri.dersler) d.yil = d.yil.trim()
+  const adlar = [...new Set(veri.dersler.map(d => d.yil))].sort()
+  if (!adlar.length && veri.siniflar.length) adlar.push(takvimYili())
+  veri.yillar = adlar.map((ad): Yil => ({ ad, donem: Math.max(1, ...veri.dersler.filter(d => d.yil === ad).map(d => d.donem)) as 1 | 2 }))
+
+  for (const sinif of [...veri.siniflar]) {
+    const kullanan = [...new Set(veri.dersler.filter(d => d.sinifId === sinif.id).map(d => d.yil))].sort()
+    sinif.yil = kullanan.pop() ?? adlar.at(-1)!
+    // Birden çok yılda kullanılan sınıfın eski yılları ayrı kopya olur; öğrenci kimlikleri, dolayısıyla notlar korunur
+    for (const yil of kullanan) {
+      const id = `${sinif.id}@${yil}`
+      veri.siniflar.push({ ...structuredClone(sinif), id, yil })
+      for (const d of veri.dersler) if (d.sinifId === sinif.id && d.yil === yil) d.sinifId = id
+    }
+  }
+
+  // Proje artık yalnız 2. dönemde görünür: 1. dönemde girilmiş olan 2. döneme geçer
+  for (const d of veri.dersler) {
+    for (const n of Object.values(d.notlar)) if (n.proje !== undefined || n.projeGorevi) n.projeAldi = true
+  }
+  for (const ikinci of veri.dersler.filter(d => d.donem === 2)) {
+    for (const [id, n] of Object.entries(birinciDonemDersi(veri.dersler, ikinci)?.notlar ?? {})) {
+      if (!n.projeAldi || ikinci.notlar[id]?.projeAldi) continue
+      ikinci.notlar[id] = { ...ikinci.notlar[id], projeAldi: true, projeGorevi: n.projeGorevi, proje: n.proje }
+    }
+  }
 }

@@ -29,12 +29,12 @@ Drive'da bir ayar ve sınıf listesi dosyası ile her ders için bir dosya (JSON
 | Ölçütlerden en az biri girilmiş | Girilenlerin toplamı |
 | `D` devamsız, puan girilmemiş | 0 olarak katılır |
 | `D` devamsız, puan girilmiş | Girilen puan geçerli |
-| `R` raporlu, `İ` izinli | Ortalamaya katılmaz |
+| `R` raporlu, `İ` izinli, `F` faaliyet | Ortalamaya katılmaz |
 
 Aynı kodlar yazılı, proje ve performans çizelgelerinde de geçerlidir.
 
 - Uygulama ve Uygulama 2: kendi grubundaki temrinlerin ortalaması.
-- Dönem notu: dolu olan 1. yazılı, 2. yazılı, 1. performans, 2. performans, uygulama, uygulama 2 ve projenin düz ortalaması.
+- Dönem notu: dolu olan 1. yazılı, 2. yazılı, 1. performans, 2. performans, uygulama, uygulama 2 ve (yalnız 2. dönemde) projenin düz ortalaması.
 - Bir dersin 2. dönemi açılınca 1. dönem dersi salt okunur olur (görüntüleme, yazdırma, analiz açık); silinemez, sınıfından öğrenci çıkarılamaz.
 - Sene sonu: iki dönem notunun ortalaması. 2. dönem Notlar ekranında 1. dönem notu, aynı yıl, sınıf ve ders adındaki 1. dönem dersinden gelir; yoksa elle girilebilir.
 - Ara değerler yuvarlanmaz, ekranda iki basamak gösterilir.
@@ -44,7 +44,7 @@ Aynı kodlar yazılı, proje ve performans çizelgelerinde de geçerlidir.
 - **Kazanım bazlı yazılı (1. ve 2. ayrı ayrı, isteğe bağlı):** önce soru no, öğrenme çıktısı ve puanı; sonra öğrenci başına soru puanları. Kod sütunu yoktur; sınava girmeyene G yazılır (tüm sorular G olur, not 0, analize alınmaz). Yazılı notu buradan gelir.
 - **Not çizelgesi:** yukarıdaki notlar; 50 altı vurgulanır.
 - **Devam ve malzeme:** haftalık, tarih sütunlu. `+` tam ve derste, `-` tüm eşyalar eksik, `d` devamsız, `ö` önlüksüz, `g` girmedi/yapmadı. Yeni işaret eklenebilir.
-- **Performans (ders içi ve uygulama):** ölçütler ve puanları derse göre değişir. Ölçütler tek tek girilir ya da yalnız toplam yazılır; toplam, ağırlıklara göre dağıtılır (hiçbir ölçüt sınırını aşmaz), sonra elle düzeltilebilir. İki çizelge 1. ve 2. performans notunu verir (varsayılan: uygulama → 1., ders içi → 2.; yer değiştirilebilir). Performans notu yalnız çizelgeden girilir; Notlar ekranında uygulama gibi salt okunurdur. Çizelgede de D, R, İ kodları vardır.
+- **Performans (ders içi ve uygulama):** ölçütler ve puanları derse göre değişir. Ölçütler tek tek girilir ya da yalnız toplam yazılır; toplam, ağırlıklara göre dağıtılır (hiçbir ölçüt sınırını aşmaz), sonra elle düzeltilebilir. İki çizelge 1. ve 2. performans notunu verir (varsayılan: uygulama → 1., ders içi → 2.; yer değiştirilebilir). Performans notu yalnız çizelgeden girilir; Notlar ekranında uygulama gibi salt okunurdur. Çizelgede de D, R, İ, F kodları vardır.
 - **Temizlik:** `s` süpürge, `ç` çöp-masa, `k` koridor, `c` cezalı iş (Excel'deki `cs`, `cm`, `cç` yerine yalnız `c`); sayıları.
 - **Kontrol:** `k` kıyafet, `d` defter, `ö` önlük ve birleşimleri; eksik sayıları (önlük sayımı düzeltilmiş).
 - **Sınav analizi** (kazanım bazlı yazılıdan, MEB "OYSS Analiz ve Raporlama Ekranları Kullanım Rehberi" düzeninde): sınav içeriği ve madde bilgileri, soru bazında erişim yüzdesi grafiği, öğrenme çıktısı bazlı başarı, ortalama/en düşük/en yüksek, puan dağılımı, öğrenci-soru puan tablosu ve madde güçlüğü, öğrenci raporları (durum ve öneri). Yazdırılır/PDF kaydedilir. Rehberde tanımlı olmayan kabuller: başarı düzeyi ≥75 Yüksek, ≥50 Orta; güçlük ≥0,70 kolay, ≥0,40 orta.
@@ -55,10 +55,17 @@ Ortak kurallar:
 - Soru veya ölçüt üst sınırını aşan puan kabul edilmez.
 
 ## 5. Ekranlar
+Akış: eğitim öğretim yılı açılır → o yılın sınıfları açılır → 1. dönem açılır ve dersler tanımlanır → "2. Dönemi aç" 1. dönem derslerini aktarır (temrin ve notlar boş; performans ölçütleri, 2. uygulama ayarı ve proje bilgisi taşınır); 2. dönemde yeni ders de eklenebilir. Derslerim "1. Dönem" ve "2. Dönem" diye gruplanır. Yeni yıl açılınca önceki yıl sol menüdeki Arşiv'e geçer (düzenlenebilir kalır). Her yılın sınıf listesi ayrıdır.
+"Bu ders bende değil": ders öğretmenden alındıysa işaretlenir, tüm girişler kilitlenir, ders silinemez; işaret kaldırılınca açılır.
+Öğrenciler okul numarasına göre sıralanır. Ayrılan öğrenci "Ayrıldı" ile tarihlenir: notları saklanır, girişi kapanır, çizelgelerde altta ayrı bölümde görünür, sınıf özetine girmez; "Geri geldi" ile döner.
+Proje yalnız 2. dönemde görünür ve yalnız "Proje aldı" işaretli öğrenciye girilir; yalnız 2. dönem notuna katılır.
+Giriş ekranı (deneme sürümü): solda daha önce giriş yapanlar listesi, sağda ad ve okul ile yeni giriş. Profiller tarayıcıda, şifresiz; oturum sekme kapanınca biter; sol menüde Çıkış. 2. aşamada Google girişi bunun yerini alır.
 Giriş (2. aşama) → Derslerim → Ders (sekmeler: Notlar, Temrinler, Performans; ileride Devam, Temizlik, Kontrol) ; Sınıflar ; Ayarlar. Kazanım girişi ve sınav analizi Notlar sekmesinden açılır.
 Temrinler sekmesi tüm temrin notlarını tek listede gösterir; sütun başındaki "Düzenle" ayrıntıyı, "Temrin ekle" boş giriş ekranını açar.
 Giriş ekranlarında değişiklikler "Kaydet"e basılana kadar kalıcı olmaz; kaydetmeden ayrılırken uyarılır.
 Telefonda tablo yerine öğrenci öğrenci veya hafta hafta giriş görünümü.
+
+Ayarlar'da yedekle ve geri yükle: profilin tüm verisi şifresiz JSON dosyasına iner; geri yükleme onay ister ve mevcut verinin yerine geçer.
 
 ## 6. Yazdırma
 Yapıldı: not çizelgesi, temrin listesi, tek temrin, performans çizelgeleri, yazılı soru puanları, sınıf listesi, sınav analizi. Önizlemede dikey/yatay seçilir; kaydedilmemiş değişiklik varken yazdırılmaz.

@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Ayarlar } from './Ayarlar'
-import { Dersler } from './Dersler'
-import { KenarMenu } from './KenarMenu'
+import { Arsiv, Dersler } from './Dersler'
+import { KenarMenu, type AnaSayfa } from './KenarMenu'
 import { oku, yaz } from './depo'
-import { birinciDonemDersi, kilitleriKoru, kilitliMi } from './hesap'
+import { birinciDonemDersi, donemKilidi, kilitleriKoru, kilitliMi } from './hesap'
+import { arsivde, numarayaGore } from './yil'
 import type { Veri } from './model'
 import { Notlar } from './Notlar'
 import { OzetKartlari, YerlerBaglami } from './arayuz'
@@ -14,11 +15,11 @@ import { Simge } from './Simge'
 import { ayrilabilir } from './taslak'
 import { Temrinler } from './Temrinler'
 
-type Sayfa = 'dersler' | 'siniflar' | 'ayarlar' | { dersId: string }
+type Sayfa = AnaSayfa | { dersId: string }
 const SEKMELER = [['notlar', 'Notlar', 'tablo'], ['temrinler', 'Temrinler', 'temrin'], ['performans', 'Performans', 'performans']] as const
 
-export function App() {
-  const [veri, setVeri] = useState<Veri>(oku)
+export function App({ profil, cikis }: { profil: string; cikis: () => void }) {
+  const [veri, setVeri] = useState<Veri>(() => oku(profil))
   const [sayfa, setSayfa] = useState<Sayfa>('dersler')
   const [sekme, setSekme] = useState<'notlar' | 'temrinler' | 'performans'>('notlar')
   const [uyari, setUyari] = useState(true)
@@ -29,22 +30,27 @@ export function App() {
     setVeri(eski => {
       const yeni = structuredClone(eski)
       islem(yeni)
-      return kilitleriKoru(eski, yeni)
+      return numarayaGore(kilitleriKoru(eski, yeni))
     })
   }, [])
-  useEffect(() => yaz(veri), [veri])
+  useEffect(() => yaz(profil, veri), [profil, veri])
   const git = (hedef: Sayfa) => ayrilabilir() && setSayfa(hedef)
   const sekmeAc = (hedef: 'notlar' | 'temrinler' | 'performans') => hedef !== sekme && ayrilabilir() && setSekme(hedef)
 
   const ders = typeof sayfa === 'object' ? veri.dersler.find(d => d.id === sayfa.dersId) : undefined
   const sinif = ders && veri.siniflar.find(s => s.id === ders.sinifId)
   const kilitli = !!ders && kilitliMi(veri.dersler, ders)
+  const arsivDersi = !!ders && arsivde(veri, ders)
+  function bendeDegilIsaretle(isaretli: boolean) {
+    if (ders && ayrilabilir()) degistir(v => void (v.dersler.find(x => x.id === ders.id)!.bendeDegil = isaretli || undefined))
+  }
+  const dersiAc = (id: string) => { setSekme('notlar'); setSayfa({ dersId: id }) }
   // Menüden ders değiştirirken açık sekme korunur
   const dersAc = (id: string) => id !== ders?.id && ayrilabilir() && setSayfa({ dersId: id })
 
   return (
     <div className="kabuk">
-      <KenarMenu veri={veri} sayfa={typeof sayfa === 'string' ? sayfa : undefined} dersId={ders?.id} git={git} dersAc={dersAc} />
+      <KenarMenu veri={veri} sayfa={typeof sayfa === 'string' ? sayfa : arsivDersi ? 'arsiv' : undefined} dersId={ders?.id} git={git} dersAc={dersAc} cikis={cikis} />
       <div className="icerik">
       {uyari && (
         <div className="deneme">
@@ -59,10 +65,15 @@ export function App() {
             <div className="ders-basligi yazdirma-disi">
               <div>
                 <p className="yol">
-                  <button onClick={() => git('dersler')}>← Derslerim</button> / <span className="sinif">{sinif.ad}</span> · {ders.yil}, {ders.donem}. dönem
+                  <button onClick={() => git(arsivDersi ? 'arsiv' : 'dersler')}>← {arsivDersi ? 'Arşiv' : 'Derslerim'}</button> / <span className="sinif">{sinif.ad}</span> · {ders.yil}, {ders.donem}. dönem
                 </p>
                 <div className="baslik"><h1>{ders.ad}</h1><div ref={setDurumYeri} /></div>
               </div>
+              {!donemKilidi(veri.dersler, ders) && (
+                <label className="bende-degil">
+                  <input type="checkbox" checked={!!ders.bendeDegil} onChange={e => bendeDegilIsaretle(e.target.checked)} /> Bu ders bende değil
+                </label>
+              )}
               {/* Not ekranında özet, kaydedilmemiş notlarla birlikte hesaplanır */}
               {sekme === 'notlar' ? <div ref={setOzetYeri} /> : <OzetKartlari ders={ders} sinif={sinif} />}
             </div>
@@ -76,23 +87,25 @@ export function App() {
             </div>
             {kilitli && (
               <p className="kilit-uyarisi yazdirma-disi">
-                🔒 Bu dersin 2. dönemi açıldığı için 1. dönem kayıtları salt okunur. Görüntüleyebilir ve yazdırabilirsiniz.
+                🔒 {ders.bendeDegil ? 'Bu ders sizde değil olarak işaretli: tüm girişler kilitli. Dersi geri alırsanız işareti kaldırın.' : 'Bu dersin 2. dönemi açıldığı için 1. dönem kayıtları salt okunur.'} Görüntüleyebilir ve yazdırabilirsiniz.
               </p>
             )}
             <YerlerBaglami.Provider value={{ durum: durumYeri, araclar: aracYeri }}>
             {sekme === 'notlar'
-              ? <Notlar key={ders.id} ozetYeri={ozetYeri} kilitli={kilitli} ayarlar={veri.ayarlar} birinciDers={birinciDonemDersi(veri.dersler, ders)} ders={ders} sinif={sinif} degistir={degistir} />
+              ? <Notlar key={`${ders.id}${kilitli}`} ozetYeri={ozetYeri} kilitli={kilitli} ayarlar={veri.ayarlar} birinciDers={birinciDonemDersi(veri.dersler, ders)} ders={ders} sinif={sinif} degistir={degistir} />
               : sekme === 'temrinler'
-                ? <Temrinler key={ders.id} kilitli={kilitli} veri={veri} ders={ders} sinif={sinif} degistir={degistir} />
-                : <Performans key={ders.id} kilitli={kilitli} veri={veri} ders={ders} sinif={sinif} degistir={degistir} />}
+                ? <Temrinler key={`${ders.id}${kilitli}`} kilitli={kilitli} veri={veri} ders={ders} sinif={sinif} degistir={degistir} />
+                : <Performans key={`${ders.id}${kilitli}`} kilitli={kilitli} veri={veri} ders={ders} sinif={sinif} degistir={degistir} />}
             </YerlerBaglami.Provider>
           </>
         ) : sayfa === 'siniflar' ? (
           <Siniflar veri={veri} degistir={degistir} />
         ) : sayfa === 'ayarlar' ? (
           <Ayarlar veri={veri} degistir={degistir} yukle={setVeri} />
+        ) : sayfa === 'arsiv' ? (
+          <Arsiv veri={veri} degistir={degistir} ac={dersiAc} />
         ) : (
-          <Dersler veri={veri} degistir={degistir} ac={id => { setSekme('notlar'); setSayfa({ dersId: id }) }} />
+          <Dersler veri={veri} degistir={degistir} ac={dersiAc} siniflaraGit={() => git('siniflar')} />
         )}
       </main>
       </div>

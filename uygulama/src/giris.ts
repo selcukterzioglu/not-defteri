@@ -1,7 +1,7 @@
 import type { Deger, Kod, Ogrenci } from './model'
 import { yeniId } from './model'
 
-const KODLAR: Record<string, Kod> = { d: 'D', D: 'D', r: 'R', R: 'R', i: 'İ', İ: 'İ', ı: 'İ', I: 'İ', '-': '-', '–': '-' }
+const KODLAR: Record<string, Kod> = { d: 'D', D: 'D', r: 'R', R: 'R', i: 'İ', İ: 'İ', ı: 'İ', I: 'İ', f: 'F', F: 'F', '-': '-', '–': '-' }
 
 export type Cozum = { tamam: true; deger: Deger | undefined } | { tamam: false; hata: string }
 
@@ -10,7 +10,7 @@ export function degerCoz(metin: string, enFazla = 100, kodlar = true): Cozum {
   if (m === '') return { tamam: true, deger: undefined }
   if (kodlar && Object.hasOwn(KODLAR, m)) return { tamam: true, deger: KODLAR[m] }
   if (!/^\d+([.,]\d+)?$/.test(m))
-    return { tamam: false, hata: kodlar ? 'Puan ya da D, R, İ, - yazın' : 'Puan yazın' }
+    return { tamam: false, hata: kodlar ? 'Puan ya da D, R, İ, F, - yazın' : 'Puan yazın' }
   const sayi = Number(m.replace(',', '.'))
   if (sayi > enFazla) return { tamam: false, hata: `En fazla ${enFazla} girilebilir` }
   return { tamam: true, deger: sayi }

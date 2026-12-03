@@ -75,7 +75,7 @@ it('yazılıdaki eski D/R/İ kodları notları değiştirmeden taşınır', () =
     sinavlar: { y1: { olcutler, puanlar: { b: { s: 70 }, c: { s: 50 } }, kodlar: { a: 'D', b: 'D', c: 'R' } } },
   }
   const once = ['a', 'b', 'c'].map(o => yaziliNotu(ders, o, 'y1'))
-  const [sonra] = eskiKodlariTasi({ ayarlar: { okul: '', ogretmen: '', mudur: '' }, siniflar: [], dersler: [ders] }).dersler
+  const [sonra] = eskiKodlariTasi({ ayarlar: { okul: '', ogretmen: '', mudur: '' }, yillar: [], siniflar: [], dersler: [ders] }).dersler
   expect(['a', 'b', 'c'].map(o => yaziliNotu(sonra, o, 'y1'))).toEqual(once)
   expect(sonra.sinavlar!.y1!.kodlar).toEqual({ a: 'G' })
 })

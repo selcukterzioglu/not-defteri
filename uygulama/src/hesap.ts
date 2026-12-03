@@ -36,7 +36,8 @@ export function donemNotu(ders: Ders, ogrenciId: string): number | null {
     performansNotu(ders, ogrenciId, 'p2'),
     uygulama(ders, ogrenciId, 1),
     uygulama(ders, ogrenciId, 2),
-    degerPuani(n.proje),
+    // Proje 2. dönemde teslim edilir
+    ders.donem === 2 ? degerPuani(n.proje) : null,
   ])
 }
 
@@ -49,9 +50,12 @@ export function birinciDonemDersi(dersler: Ders[], ders: Ders): Ders | undefined
     d.donem === 1 && d.sinifId === ders.sinifId && sade(d.yil) === sade(ders.yil) && sade(d.ad) === sade(ders.ad))
 }
 
-/** 2. dönemi açılmış 1. dönem dersi salt okunurdur. */
-export const kilitliMi = (dersler: Ders[], ders: Ders) =>
+/** 2. dönemi açılmış 1. dönem dersi. */
+export const donemKilidi = (dersler: Ders[], ders: Ders) =>
   ders.donem === 1 && dersler.some(d => birinciDonemDersi([ders], d) !== undefined)
+
+/** Salt okunur ders: 2. dönemi açılmış ya da "bu ders bende değil" işaretli. */
+export const kilitliMi = (dersler: Ders[], ders: Ders) => ders.bendeDegil === true || donemKilidi(dersler, ders)
 
 /** Ekranlardan bağımsız güvence: kilitli ders ne değiştirilebilir ne silinebilir. */
 export function kilitleriKoru(eski: Veri, yeni: Veri): Veri {
@@ -73,6 +77,29 @@ export function sinifOzeti(notlar: (number | null)[]) {
   const dolu = notlar.filter(n => n !== null)
   const gecen = dolu.filter(n => n >= GECME_NOTU).length
   return { ortalama: ortalama(dolu), gecen, kalan: dolu.length - gecen, sayi: dolu.length }
+}
+
+/** En yeni yıl üstte; yılın içinde 1. dönem, 2. dönem sırasıyla. */
+export function yillaraGore(dersler: Ders[]) {
+  const yillar = [...new Set(dersler.map(d => d.yil.trim()))].sort().reverse()
+  return yillar.map(yil => ({
+    yil,
+    donemler: ([1, 2] as const)
+      .map(donem => ({ donem, dersler: dersler.filter(d => d.yil.trim() === yil && d.donem === donem) }))
+      .filter(g => g.dersler.length),
+  }))
+}
+
+/** "2026-2027" biçimi; yıllar bu sayede doğru sıralanır. */
+export function yilGecerli(yil: string) {
+  const e = yil.trim().match(/^(\d{4})-(\d{4})$/)
+  return !!e && Number(e[2]) === Number(e[1]) + 1
+}
+
+/** Yeni eğitim yılı eylülde başlar. */
+export function takvimYili(gun = new Date()) {
+  const ilk = gun.getFullYear() - (gun.getMonth() < 8 ? 1 : 0)
+  return `${ilk}-${ilk + 1}`
 }
 
 export function seneSonu(birinci: number | undefined, ikinci: number | null): number | null {

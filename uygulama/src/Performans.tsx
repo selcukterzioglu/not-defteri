@@ -2,9 +2,10 @@ import { useState } from 'react'
 import { OlcutDuzenle, PuanCipi } from './OlcutDuzenle'
 import { yeniId, type Ders, type Kod, type PerfCizelge, type PerfTuru, type Sinif, type Veri } from './model'
 import { Hucre, type Degistir } from './ortak'
+import { katilmaz } from './deger'
 import { dagit, digerHedef, elleGirilmis, enYuksek, perfSonucu, perfToplami, varsayilanCizelge, yeniPuan, yuzMu } from './performans'
 import { KodAciklamasi, KodKarti } from './KodAciklamasi'
-import { Araclar, OgrenciAdi, Rozet, useArama } from './arayuz'
+import { Araclar, OgrenciAdi, OgrenciSatirlari, Rozet, useArama } from './arayuz'
 import { CizelgeOnizleme, OGRENCI_SUTUNLARI, ogrenciHucreleri } from './Yazdirma'
 import { ayrilabilir, useTaslak } from './taslak'
 
@@ -150,12 +151,12 @@ function Cizelge({ tur, sekmeler, kilitli, veri, ders, sinif, degistir }: Ozelli
             </tr>
           </thead>
           <tbody>
-            {sinif.ogrenciler.map(o => {
+            <OgrenciSatirlari sinif={sinif} sutun={5 + olcutler.length} satir={o => {
               const kod = t.taslak.kodlar?.[o.id]
-              const kapali = kod === 'R' || kod === 'İ'
+              const kapali = katilmaz(kod) || !!o.ayrildi
               return (
-              <tr key={o.id} hidden={arama.gizli(o)}>
-                <td className="soluk">{o.no}</td><OgrenciAdi ad={o.ad} />
+              <tr className={o.ayrildi ? 'ayrilan' : ''} hidden={arama.gizli(o)}>
+                <td className="soluk">{o.no}</td><OgrenciAdi o={o} />
                 {olcutler.map(ol => (
                   <td key={ol.id} className="ayrac">
                     <Hucre sutun={ol.id} etiket={`${o.ad} ${ol.ad}`} enFazla={ol.puan} kodlar={false} kapali={kapali} deger={puanlar[o.id]?.[ol.id]}
@@ -173,19 +174,19 @@ function Cizelge({ tur, sekmeler, kilitli, veri, ders, sinif, degistir }: Ozelli
                     kaydet={d => toplamYaz(o.id, o.ad, d as number | undefined)} />
                 </td>
                 <td className="ayrac">
-                  <select aria-label={`${o.ad} kod`} value={kod ?? ''} onChange={e => t.degistir(c => {
+                  <select disabled={!!o.ayrildi} aria-label={`${o.ad} kod`} value={kod ?? ''} onChange={e => t.degistir(c => {
                     const kodlar = (c.kodlar ??= {})
                     if (e.target.value) kodlar[o.id] = e.target.value as Kod
                     else delete kodlar[o.id]
                   })}>
                     <option value="">-</option>
-                    {['D', 'R', 'İ'].map(x => <option key={x}>{x}</option>)}
+                    {['D', 'R', 'İ', 'F'].map(x => <option key={x}>{x}</option>)}
                   </select>
                 </td>
                 <td className="sonuc"><Rozet not={perfSonucu(t.taslak, o.id)} /></td>
               </tr>
               )
-            })}
+            }} />
           </tbody>
         </table>
       </div>

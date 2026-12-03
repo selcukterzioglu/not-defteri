@@ -4,7 +4,7 @@ export function KodAciklamasi() {
   return (
     <p className="ipucu">
       <strong>D</strong>: Devamsız (puan girilmişse o puan geçerlidir, girilmemişse 0 olarak ortalamaya katılır) ·{' '}
-      <strong>R</strong>: Raporlu · <strong>İ</strong>: İzinli (R ve İ ortalamaya katılmaz) ·{' '}
+      <strong>R</strong>: Raporlu · <strong>İ</strong>: İzinli · <strong>F</strong>: Faaliyet (R, İ ve F ortalamaya katılmaz) ·{' '}
       <strong>-</strong>: Kod yok (puan girilmişse geçerlidir, girilmemişse ortalamaya katılmaz)
     </p>
   )
@@ -28,6 +28,7 @@ export function KodKarti({ girmedi }: { girmedi?: boolean }) {
         <li><b className="kod kod-d">D</b> Devamsız <small>(puan yoksa 0 sayılır)</small></li>
         <li><b className="kod kod-r">R</b> Raporlu <small>(ortalamaya katılmaz)</small></li>
         <li><b className="kod kod-r">İ</b> İzinli <small>(ortalamaya katılmaz)</small></li>
+        <li><b className="kod kod-r">F</b> Faaliyet <small>(ortalamaya katılmaz)</small></li>
         <li><b className="kod">-</b> Kod yok <small>(puan yoksa ortalamaya katılmaz)</small></li>
       </ul>
       {girmedi && <p>

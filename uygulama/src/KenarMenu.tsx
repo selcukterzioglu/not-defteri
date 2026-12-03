@@ -1,24 +1,16 @@
-import { kilitliMi } from './hesap'
-import type { Ders, Veri } from './model'
+import { kilitliMi, yillaraGore } from './hesap'
+import type { Veri } from './model'
 import { Simge } from './Simge'
+import { arsivde } from './yil'
 
-const SAYFALAR = [['dersler', 'Derslerim', 'ders'], ['siniflar', 'Sınıflar', 'sinif'], ['ayarlar', 'Ayarlar', 'ayar']] as const
+const SAYFALAR = [['dersler', 'Derslerim', 'ders'], ['siniflar', 'Sınıflar', 'sinif'], ['arsiv', 'Arşiv', 'arsiv'], ['ayarlar', 'Ayarlar', 'ayar']] as const
 export type AnaSayfa = (typeof SAYFALAR)[number][0]
 
-/** Dersler yıl ve döneme göre; en yeni dönem üstte. */
-function donemler(dersler: Ders[]) {
-  const gruplar = new Map<string, Ders[]>()
-  for (const d of [...dersler].sort((a, b) => b.yil.localeCompare(a.yil) || b.donem - a.donem)) {
-    const baslik = `${d.yil} · ${d.donem}. dönem`
-    gruplar.set(baslik, [...(gruplar.get(baslik) ?? []), d])
-  }
-  return [...gruplar]
-}
-
-export function KenarMenu({ veri, sayfa, dersId, git, dersAc }: {
-  veri: Veri; sayfa?: AnaSayfa; dersId?: string; git: (hedef: AnaSayfa) => void; dersAc: (id: string) => void
+export function KenarMenu({ veri, sayfa, dersId, git, dersAc, cikis }: {
+  veri: Veri; sayfa?: AnaSayfa; dersId?: string; git: (hedef: AnaSayfa) => void; dersAc: (id: string) => void; cikis: () => void
 }) {
   const { ogretmen, okul } = veri.ayarlar
+  const guncelDersler = veri.dersler.filter(d => !arsivde(veri, d))
   return (
     <aside className="kenar">
       <strong className="marka"><span><Simge ad="defter" /></span>Not Defteri</strong>
@@ -28,24 +20,30 @@ export function KenarMenu({ veri, sayfa, dersId, git, dersAc }: {
         ))}
       </nav>
       <nav className="kenar-dersler" aria-label="Derslere hızlı erişim">
-        {veri.dersler.length === 0 && <p>Henüz ders yok.</p>}
-        {donemler(veri.dersler).map(([baslik, dersler]) => (
-          <section key={baslik}>
-            <h2>{baslik}</h2>
-            {dersler.map(d => (
-              <button key={d.id} aria-current={d.id === dersId ? 'page' : undefined} title={d.ad} onClick={() => dersAc(d.id)}>
-                <span className="kenar-sinif">{veri.siniflar.find(s => s.id === d.sinifId)?.ad}</span>
-                <span className="kenar-ad">{d.ad}</span>
-                {kilitliMi(veri.dersler, d) && <span title="Salt okunur"><Simge ad="kilit" /></span>}
-              </button>
+        {guncelDersler.length === 0 && <p>Henüz ders yok.</p>}
+        {yillaraGore(guncelDersler).map(y => (
+          <div key={y.yil}>
+            <p className="kenar-yil">{y.yil}</p>
+            {y.donemler.map(g => (
+              <section key={g.donem}>
+                <h2>{g.donem}. Dönem</h2>
+                {g.dersler.map(d => (
+                  <button key={d.id} aria-current={d.id === dersId ? 'page' : undefined} title={d.ad} onClick={() => dersAc(d.id)}>
+                    <span className="kenar-sinif">{veri.siniflar.find(s => s.id === d.sinifId)?.ad}</span>
+                    <span className="kenar-ad">{d.ad}</span>
+                    {kilitliMi(veri.dersler, d) && <span title={d.bendeDegil ? 'Bu ders bende değil' : 'Salt okunur'}><Simge ad="kilit" /></span>}
+                  </button>
+                ))}
+              </section>
             ))}
-          </section>
+          </div>
         ))}
       </nav>
       <footer>
         <strong>{ogretmen || 'Öğretmen alanı'}</strong>
         {okul && <small>{okul}</small>}
         <span className="etiket">● Deneme Sürümü</span>
+        <button onClick={cikis}><Simge ad="cikis" /> Çıkış</button>
       </footer>
     </aside>
   )

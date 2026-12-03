@@ -6,8 +6,9 @@ import { ayrilabilir, useTaslak } from './taslak'
 import { TemrinAktar } from './TemrinAktar'
 import { CizelgeOnizleme, OGRENCI_SUTUNLARI, ogrenciHucreleri } from './Yazdirma'
 import { KodAciklamasi, KodKarti } from './KodAciklamasi'
-import { Araclar, OgrenciAdi, Rozet, useArama } from './arayuz'
+import { Araclar, OgrenciAdi, OgrenciSatirlari, Rozet, useArama } from './arayuz'
 import { Simge } from './Simge'
+import { katilmaz } from './deger'
 import { OlcutDuzenle, PuanCipi } from './OlcutDuzenle'
 import { enYuksek, yeniPuan, yuzMu } from './performans'
 
@@ -127,9 +128,9 @@ export function Temrinler({ kilitli, veri, ders, sinif, degistir }: Ozellik) {
             </tr>
           </thead>
           <tbody>
-            {sinif.ogrenciler.map(o => (
-              <tr key={o.id} hidden={arama.gizli(o)}>
-                <td className="soluk">{o.no}</td><OgrenciAdi ad={o.ad} />
+            <OgrenciSatirlari sinif={sinif} sutun={2 + gruplar.reduce((a, g) => a + grupta(g).length + 1, 0)} satir={o => (
+              <tr className={o.ayrildi ? 'ayrilan' : ''} hidden={arama.gizli(o)}>
+                <td className="soluk">{o.no}</td><OgrenciAdi o={o} />
                 {gruplar.map(grup => (
                   <Fragment key={grup}>
                     {grupta(grup).map(t => <td key={t.id} className="ayrac">{hucre(t, o.id)}</td>)}
@@ -137,7 +138,7 @@ export function Temrinler({ kilitli, veri, ders, sinif, degistir }: Ozellik) {
                   </Fragment>
                 ))}
               </tr>
-            ))}
+            )} />
           </tbody>
         </table>
       </div>
@@ -267,12 +268,12 @@ function TemrinDuzenle({ kilitli, ayarlar, ilk, ikili, ders, sinif, dersiDegisti
             </tr>
           </thead>
           <tbody>
-            {sinif.ogrenciler.map(o => {
+            <OgrenciSatirlari sinif={sinif} sutun={4 + (temrin.olcutler.length || 1)} satir={o => {
               const k = ogrenciKayitlari[o.id]
-              const kapali = k?.kod === 'R' || k?.kod === 'İ'
+              const kapali = katilmaz(k?.kod) || !!o.ayrildi
               return (
-                <tr key={o.id} hidden={arama.gizli(o)}>
-                  <td className="soluk">{o.no}</td><OgrenciAdi ad={o.ad} />
+                <tr className={o.ayrildi ? 'ayrilan' : ''} hidden={arama.gizli(o)}>
+                  <td className="soluk">{o.no}</td><OgrenciAdi o={o} />
                   {temrin.olcutler.map(ol => (
                     <td key={ol.id} className="ayrac">
                       <Hucre sutun={ol.id} etiket={`${o.ad} ${ol.ad}`} enFazla={ol.puan} kodlar={false} kapali={kapali}
@@ -294,19 +295,19 @@ function TemrinDuzenle({ kilitli, ayarlar, ilk, ikili, ders, sinif, dersiDegisti
                     </td>
                   )}
                   <td className="ayrac">
-                    <select aria-label={`${o.ad} kod`} value={k?.kod ?? ''}
+                    <select disabled={!!o.ayrildi} aria-label={`${o.ad} kod`} value={k?.kod ?? ''}
                       onChange={e => kayitDegistir(o.id, y => {
                         if (e.target.value) y.kod = e.target.value as Kod
                         else delete y.kod
                       })}>
                       <option value="">-</option>
-                      {['D', 'R', 'İ'].map(x => <option key={x}>{x}</option>)}
+                      {['D', 'R', 'İ', 'F'].map(x => <option key={x}>{x}</option>)}
                     </select>
                   </td>
                   <td className="sonuc"><Rozet not={temrinSonucu(temrin, k)} /></td>
                 </tr>
               )
-            })}
+            }} />
           </tbody>
         </table>
       </div>

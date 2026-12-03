@@ -261,3 +261,60 @@ input[type=file] { padding: 0; border: 0; background: none; }
 .kod-karti ul, .kod-karti p { flex: 1 1 20rem; }
 .satir.ara.cizgili { margin-top: .9rem; padding-top: .9rem; }
 .kenar .kenar-dersler button { gap: .45rem; padding-inline: .5rem; font-size: .8rem; }
+
+/* Giriş ekranı */
+.kenar footer button { justify-content: center; margin-top: .6rem; border-color: #31456b; background: none; color: #c3cde0; }
+.giris { display: flex; min-height: 100vh; }
+.giris-liste { display: flex; flex-direction: column; flex: 0 0 24rem; box-sizing: border-box; max-height: 100vh; padding: 1.5rem 1.2rem; background: #182a4a; color: #fff; }
+.giris-liste h2 { margin: 2rem .4rem .8rem; color: #8494b3; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; }
+.giris-liste > p { margin: 0 .4rem; color: #a9b6d0; font-size: .875rem; }
+.giris-liste ul { display: flex; flex-direction: column; gap: .5rem; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
+.giris-liste li { display: flex; gap: .4rem; }
+.giris-liste button { border-color: #31456b; background: #223659; color: #fff; }
+.giris-liste button:hover:not(:disabled) { border-color: #4f74e8; filter: none; }
+.giris-liste .kisi { flex: 1; justify-content: flex-start; gap: .2rem; min-width: 0; padding: .7rem; border-radius: .7rem; text-align: left; }
+.kisi > span:last-child { display: flex; flex-direction: column; gap: .15rem; min-width: 0; overflow-wrap: anywhere; }
+.kisi .avatar { flex: none; width: 2.4rem; height: 2.4rem; font-size: .8rem; }
+.kisi small { color: #a9b6d0; font-size: .72rem; font-weight: 400; }
+.giris-liste .kaldir { border-radius: .7rem; color: #a9b6d0; }
+.giris .giris-form { display: grid; place-items: center; flex: 1; margin: 0; padding: 1.5rem; }
+.giris-form form { display: flex; flex-direction: column; gap: .9rem; width: min(26rem, 100%); padding: 1.8rem; }
+.giris-form h1 { margin: 0; font-size: 1.5rem; }
+.giris-form p { margin: 0; }
+.giris-form button.kaydet { padding: .65rem; }
+.deneme-notu { display: flex; gap: .5rem; padding: .7rem .8rem; border: 1px solid #fde68a; border-radius: .6rem; background: #fffbeb; color: #92400e; font-size: .78rem; line-height: 1.45; }
+@media (max-width: 52rem) {
+  .giris { flex-direction: column-reverse; justify-content: flex-end; }
+  .giris-liste { flex: 1; max-height: none; }
+}
+
+/* Dönem grupları ve arşiv */
+.grup-basligi { margin: 0 0 .7rem; color: #475569; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; }
+.yil-basligi { margin: 0 0 .9rem; padding-bottom: .5rem; border-bottom: 1px solid #e2e8f0; font-size: 1.15rem; }
+.form-notu { flex-basis: 100%; }
+.kenar-dersler > div { display: flex; flex-direction: column; gap: .8rem; }
+.kenar-dersler p.kenar-yil { color: #fff; font-size: .78rem; font-weight: 600; }
+@media screen and (max-width: 60rem) {
+  .kenar-dersler > div { flex: none; flex-direction: row; align-items: center; }
+  .kenar-dersler p.kenar-yil { display: none; }
+  .kenar-dersler h2 { display: block; margin: 0; white-space: nowrap; }
+}
+
+/* Ayrılan öğrenciler, yıl adımları */
+.tablo tr.ayrilan td { background: #f8fafc; color: #94a3b8; }
+.tablo tr.ayrilan .avatar { filter: grayscale(1); opacity: .6; }
+.tablo .ayrilan-basligi th { padding-top: .9rem; border-top: 2px solid #e2e8f0; color: #64748b; font-size: .72rem; letter-spacing: .06em; text-align: left; text-transform: uppercase; }
+small.ayrildi { display: block; margin-left: 2.35rem; color: #be123c; font-size: .7rem; font-weight: 500; }
+.liste-tablo td.islem { width: 11rem; text-align: right; white-space: nowrap; }
+.liste-tablo td.islem button + button { margin-left: .4rem; }
+.bende-degil { display: flex; align-items: center; gap: .5rem; margin-left: auto; padding: .55rem .8rem; border: 1px solid #e2e8f0; border-radius: .7rem; background: #fff; font-size: .82rem; cursor: pointer; }
+.adimlar { display: flex; flex-direction: column; gap: .9rem; margin: 0; padding-left: 1.2rem; }
+.adimlar button { margin-left: .5rem; }
+.kenar-dersler .kenar-ad { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Yedek dosyası seçimi: görünmeyen dosya alanı düğme gibi davranır */
+.dosya-dugmesi { position: relative; display: inline-flex; align-items: center; gap: .4rem; padding: .45rem .85rem; border: 1px solid #e2e8f0; border-radius: .55rem; background: #fff; color: #334155; font-weight: 500; cursor: pointer; }
+.dosya-dugmesi input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.dosya-dugmesi:focus-within { outline: 2px solid #6366f1; }
+.satir.ara.cizgili > div { flex: 1; min-width: 12rem; }
+.satir.ara > div:first-child p { margin: .2rem 0 0; }

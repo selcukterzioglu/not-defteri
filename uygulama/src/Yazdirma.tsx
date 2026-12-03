@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import type { Ayarlar, Ders, Sinif } from './model'
+import { ogrenciSirasi, tarihMetni } from './yil'
 
 export function RaporBaslik({ ayarlar, ders, sinif, ustBilgi, baslik }: {
   ayarlar: Ayarlar; ders?: Ders; sinif: Sinif; ustBilgi?: string; baslik: string
@@ -88,4 +89,6 @@ export function CizelgeOnizleme({ sutunlar, satirlar, ek, kapat, ...baslik }: {
 }
 
 export const OGRENCI_SUTUNLARI: Sutun[] = [{ ad: 'Sıra' }, { ad: 'No' }, { ad: 'Ad Soyad', sol: true }]
-export const ogrenciHucreleri = (sinif: Sinif) => sinif.ogrenciler.map((o, i) => ({ o, hucreler: [i + 1, o.no, o.ad] as (string | number)[] }))
+export const ogrenciHucreleri = (sinif: Sinif) => ogrenciSirasi(sinif).map((o, i) => ({
+  o, hucreler: [i + 1, o.no, o.ayrildi ? `${o.ad} (ayrıldı: ${tarihMetni(o.ayrildi)})` : o.ad] as (string | number)[],
+}))

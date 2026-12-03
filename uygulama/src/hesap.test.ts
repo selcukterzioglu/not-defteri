@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { degerCoz, listeCoz } from './giris'
-import { birinciDonemDersi, donemNotu, ikiUygulamaVar, kilitleriKoru, kilitliMi, seneSonu, sinifOzeti, temrinSonucu, uygulama } from './hesap'
+import { takvimYili, yilGecerli, yillaraGore, birinciDonemDersi, donemNotu, ikiUygulamaVar, kilitleriKoru, kilitliMi, seneSonu, sinifOzeti, temrinSonucu, uygulama } from './hesap'
 import type { Ders, Temrin, TemrinKaydi } from './model'
 import { eskiKodlariTasi } from './tasima'
 
@@ -54,7 +54,8 @@ describe('temrin sonucu', () => {
 
 describe('dönem notu', () => {
   it('yalnız dolu kalemlerin ortalamasıdır', () => {
-    const d = ders(bes, { '1': { puan: 90 } }, { a: { y1: 24, proje: 73, y2: 'R' } })
+    // Proje yalnız 2. dönemde hesaba katılır
+    const d: Ders = { ...ders(bes, { '1': { puan: 90 } }, { a: { y1: 24, proje: 73, y2: 'R' } }), donem: 2 }
     expect(donemNotu(d, 'a')).toBeCloseTo((24 + 73 + 90) / 3)
   })
   it('sene sonu iki dönem ister', () => {
@@ -87,7 +88,7 @@ describe('giriş', () => {
 
 it('eski g ve d kodları D olur', () => {
   const d = ders(bes, { '1': { kod: 'g' as never }, '2': { kod: 'R' } }, { a: { y1: 'd' as never, y2: 50 } })
-  const [sonra] = eskiKodlariTasi({ ayarlar: { okul: '', ogretmen: '', mudur: '' }, siniflar: [], dersler: [d] }).dersler
+  const [sonra] = eskiKodlariTasi({ ayarlar: { okul: '', ogretmen: '', mudur: '' }, yillar: [], siniflar: [], dersler: [d] }).dersler
   expect([sonra.kayitlar['1'].a.kod, sonra.kayitlar['2'].a.kod, sonra.notlar.a.y1, sonra.notlar.a.y2]).toEqual(['D', 'R', 'D', 50])
 })
 
@@ -103,7 +104,7 @@ it('2. dönem dersinin 1. dönem kaydını bulur', () => {
 describe('1. dönem kilidi', () => {
   const bir = { ...ders([], {}), id: '1' }
   const iki: Ders = { ...bir, id: '2', donem: 2 }
-  const veri = (dersler: Ders[]) => ({ ayarlar: { okul: '', ogretmen: '', mudur: '' }, siniflar: [], dersler })
+  const veri = (dersler: Ders[]) => ({ ayarlar: { okul: '', ogretmen: '', mudur: '' }, yillar: [], siniflar: [], dersler })
   it('yalnız 2. dönemi açılmış 1. dönem dersi kilitlidir', () => {
     expect(kilitliMi([bir], bir)).toBe(false)
     expect([bir, iki].map(d => kilitliMi([bir, iki], d))).toEqual([true, false])
@@ -126,5 +127,21 @@ describe('sınıf özeti', () => {
   })
   it('hiç not yoksa ortalama boştur', () => {
     expect(sinifOzeti([null])).toEqual({ ortalama: null, gecen: 0, kalan: 0, sayi: 0 })
+  })
+})
+
+describe('arşiv', () => {
+  const d = (id: string, yil: string, donem: 1 | 2): Ders => ({ ...ders([], {}), id, yil, donem })
+  const liste = [d('a', '2025-2026', 2), d('b', '2026-2027', 2), d('c', '2025-2026', 1), d('e', '2026-2027', 1)]
+  it('yıllar yeniden eskiye, dönemler 1 ve 2 sırasıyla gruplanır', () => {
+    expect(yillaraGore(liste).map(y => [y.yil, y.donemler.map(g => g.dersler[0].id)]))
+      .toEqual([['2026-2027', ['e', 'b']], ['2025-2026', ['c', 'a']]])
+  })
+  it('eğitim yılı biçimini denetler', () => {
+    expect([' 2026-2027 ', '2026-2028', '26-27', '2026'].map(yilGecerli)).toEqual([true, false, false, false])
+  })
+  it('takvim yılı eylülde değişir', () => {
+    expect(takvimYili(new Date(2027, 7, 31))).toBe('2026-2027')
+    expect(takvimYili(new Date(2027, 8, 1))).toBe('2027-2028')
   })
 })

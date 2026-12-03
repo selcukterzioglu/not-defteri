@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { CizelgeOnizleme, OGRENCI_SUTUNLARI, ogrenciHucreleri } from './Yazdirma'
 import { yeniId, type Ayarlar, type Cizelge, type Ders, type Sinif, type Yazili } from './model'
 import { KodKarti, SinavAciklamasi } from './KodAciklamasi'
-import { Araclar, OgrenciAdi, Rozet, useArama } from './arayuz'
+import { Araclar, OgrenciAdi, OgrenciSatirlari, Rozet, useArama } from './arayuz'
 import { Simge } from './Simge'
 import { Hucre, type Degistir } from './ortak'
 import { enYuksek, perfSonucu, yeniPuan, yuzMu } from './performans'
@@ -156,14 +156,14 @@ export function SinavGiris({ kilitli, ayarlar, yazili, ders, sinif, degistir, ka
               </tr>
             </thead>
             <tbody>
-              {sinif.ogrenciler.map(o => {
+              <OgrenciSatirlari sinif={sinif} sutun={3 + sorular.length} satir={o => {
                 const girmedi = kodlar?.[o.id] === 'G'
                 return (
-                  <tr key={o.id} hidden={arama.gizli(o)}>
-                    <td className="soluk">{o.no}</td><OgrenciAdi ad={o.ad} />
+                  <tr className={o.ayrildi ? 'ayrilan' : ''} hidden={arama.gizli(o)}>
+                    <td className="soluk">{o.no}</td><OgrenciAdi o={o} />
                     {sorular.map((s, i) => (
                       <td key={s.id} className="ayrac">
-                        <Hucre sutun={s.id} etiket={`${o.ad} ${i + 1}. soru`} enFazla={s.puan} kodlar={false}
+                        <Hucre kapali={!!o.ayrildi} sutun={s.id} etiket={`${o.ad} ${i + 1}. soru`} enFazla={s.puan} kodlar={false}
                           deger={puanlar[o.id]?.[s.id]}
                           girmedi={{ isaretli: girmedi, isaretle: () => girmediIsaretle(o.id, o.ad) }}
                           kaydet={d => t.degistir(c => {
@@ -178,7 +178,7 @@ export function SinavGiris({ kilitli, ayarlar, yazili, ders, sinif, degistir, ka
                     <td className="sonuc"><Rozet not={perfSonucu(t.taslak, o.id)} /></td>
                   </tr>
                 )
-              })}
+              }} />
             </tbody>
           </table>
         </div>
