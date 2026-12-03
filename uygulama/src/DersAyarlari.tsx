@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { sekmeAcik } from './hesap'
+import { sekmeIsaretle } from './hesap'
+import { SekmeSecimi, type DersTuru } from './SekmeSecimi'
 import type { Ders, SecmeliSekme } from './model'
 import { Simge } from './Simge'
 import { dersGunuNe, GUNLER, gunDegistir, sonDersGunu } from './takvim'
 import { bugun, tarihMetni } from './yil'
 import { ayrilabilir } from './taslak'
-
-const SECMELI: [SecmeliSekme, string][] = [['devam', 'Devamsızlık'], ['temrinler', 'Temrinler'], ['temizlik', 'Temizlik'], ['kontrol', 'Kontrol Çizelgesi']]
 
 export function DersAyarlari({ ders, kilitli, degistir }: { ders: Ders; kilitli: boolean; degistir: (islem: (d: Ders) => void) => void }) {
   const temrinVerisi = ders.temrinler.length > 0
@@ -16,17 +15,16 @@ export function DersAyarlari({ ders, kilitli, degistir }: { ders: Ders; kilitli:
     if (!ayrilabilir()) return
     if (!acik && sekme === 'temrinler' && temrinVerisi &&
       !confirm('Temrinler sekmesi kapatılsın mı? Girilmiş temrinler saklanır ama uygulama notu ortalamaya katılmaz.')) return
-    degistir(d => {
-      const digerleri = (d.kapali ?? []).filter(s => s !== sekme)
-      d.kapali = acik ? digerleri : [...digerleri, sekme]
-    })
+    degistir(d => sekmeIsaretle(d, sekme, acik))
   }
 
-  function mesemSec(mesem: boolean) {
+  function turSec(tur: DersTuru, acik: boolean) {
     if (!ayrilabilir()) return
-    if (mesem && (temrinVerisi || projeVerisi) &&
+    if (acik && tur === 'mesem' && (temrinVerisi || projeVerisi) &&
       !confirm('Ders MESEM olarak işaretlensin mi? Girilmiş temrin ve proje notları saklanır ama ortalamaya katılmaz.')) return
-    degistir(d => void (d.mesem = mesem || undefined))
+    if (acik && tur === 'kultur' && (temrinVerisi || Object.keys(ders.temizlik ?? {}).length > 0) &&
+      !confirm('Ders kültür dersi olarak işaretlensin mi? Temrinler ve Temizlik kapanır; girilenler saklanır, temrin notu ortalamaya katılmaz.')) return
+    degistir(d => void (d[tur] = acik || undefined))
   }
 
   const [acik, setAcik] = useState(false)
@@ -38,21 +36,7 @@ export function DersAyarlari({ ders, kilitli, degistir }: { ders: Ders; kilitli:
         <Pencere baslik="Ders ayarları" altBaslik={ders.ad} kapat={() => setAcik(false)}>
           {kilitli && <p className="uyari">Bu ders salt okunur; ayarları değiştirilemez.</p>}
           <fieldset className="kilit" disabled={kilitli}>
-            <label className="secim-satiri">
-              <input type="checkbox" role="switch" checked={!!ders.mesem} onChange={e => mesemSec(e.target.checked)} />
-              <span><strong>MESEM (Mesleki Eğitim Merkezi) dersi</strong>
-                <small>İki yazılı ve 1. performans zorunlu, 2. performans isteğe bağlı. Temrin ve proje yoktur.</small></span>
-            </label>
-            <p className="ipucu">Kullanılacak sekmeler (Notlar ve Performans her derste vardır):</p>
-            <div className="secim-listesi">
-              {SECMELI.map(([sekme, ad]) => (
-                <label key={sekme} className="secim-satiri">
-                  <input type="checkbox" role="switch" checked={sekmeAcik(ders, sekme)} disabled={sekme === 'temrinler' && ders.mesem}
-                    onChange={e => sekmeSec(sekme, e.target.checked)} />
-                  <span>{ad}{sekme === 'temrinler' && ders.mesem && <small>MESEM derslerinde yok</small>}</span>
-                </label>
-              ))}
-            </div>
+            <SekmeSecimi ders={ders} turSec={turSec} sekmeSec={sekmeSec} />
             <DersGunu ders={ders} degistir={degistir} />
           </fieldset>
           <p className="ipucu">Seçimler hemen uygulanır.</p>

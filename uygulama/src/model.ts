@@ -86,6 +86,8 @@ export interface Ders {
   temizlik?: Record<string, Record<string, string[]>>
   /** Mesleki Eğitim Merkezi dersi: yalnız 2 yazılı ve 2 performans; temrin ve proje yoktur. */
   mesem?: boolean
+  /** Kültür dersi: temrin ve temizlik yoktur. */
+  kultur?: boolean
   /** Bu derste kullanılmayan sekmeler. */
   kapali?: SecmeliSekme[]
   kontroller?: KontrolCizelgesi[]

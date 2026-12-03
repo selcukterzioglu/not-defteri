@@ -18,8 +18,19 @@ export function ortalama(degerler: (number | null)[]): number | null {
   return dolu.length ? dolu.reduce((a, b) => a + b, 0) / dolu.length : null
 }
 
-export const sekmeAcik = (ders: Ders, sekme: SecmeliSekme) =>
-  !(sekme === 'temrinler' && ders.mesem) && !ders.kapali?.includes(sekme)
+export type SekmeSecenekleri = Pick<Ders, 'mesem' | 'kultur' | 'kapali'>
+
+/** Ders türünün sekmeyi tümüyle kapatma nedeni; tür izin veriyorsa boş. */
+export const turEngeli = (ders: SekmeSecenekleri, sekme: SecmeliSekme) =>
+  ders.kultur && (sekme === 'temrinler' || sekme === 'temizlik') ? 'Kültür derslerinde yok'
+    : ders.mesem && sekme === 'temrinler' ? 'MESEM derslerinde yok' : ''
+
+export const sekmeAcik = (ders: SekmeSecenekleri, sekme: SecmeliSekme) => !turEngeli(ders, sekme) && !ders.kapali?.includes(sekme)
+
+export function sekmeIsaretle(ders: SekmeSecenekleri, sekme: SecmeliSekme, acik: boolean) {
+  const digerleri = (ders.kapali ?? []).filter(s => s !== sekme)
+  ders.kapali = acik ? digerleri : [...digerleri, sekme]
+}
 
 /** Temrin kullanmayan derste uygulama notu yoktur; girilmiş temrinler saklanır ama sayılmaz. */
 export function uygulama(ders: Ders, ogrenciId: string, grup: Grup): number | null {

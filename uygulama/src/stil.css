@@ -496,3 +496,9 @@ label:has(> input[role=switch]) { cursor: pointer; }
 .arac-cubugu .sekmeler button { padding-inline: .65rem; }
 .kazanim-simgesi { width: 1.25rem; height: 1.25rem; flex: none; }
 .tablo th.yazili button.kazanim-gir { width: auto; gap: .35rem; padding: 0 .65rem; border: 1.5px solid var(--vurgu); border-radius: .55rem; background: var(--kart); color: var(--vurgu-yazi); font-size: .75rem; font-weight: 600; }
+
+/* Ders türü ve sekme seçimi */
+.sekme-secimi .ipucu { margin: 1rem 0 .6rem; }
+.sekme-secimi .iki-sutun { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: .8rem 1.2rem; }
+.alanlar > .sekme-secimi { order: 1; flex-basis: 100%; padding-top: .9rem; border-top: 1px solid var(--cizgi-ince); }
+.alanlar > .sekme-secimi + button.kaydet, .alanlar:has(> .sekme-secimi) > button.kaydet, .alanlar:has(> .sekme-secimi) > .uyari { order: 2; }

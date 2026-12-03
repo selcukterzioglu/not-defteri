@@ -109,7 +109,7 @@ export function App({ profil, cikis }: { profil: string; cikis: () => void }) {
               : sekme === 'kontrol'
               ? <Kontrol key={`${ders.id}${kilitli}`} kilitli={kilitli} veri={veri} ders={ders} sinif={sinif} degistir={degistir} />
               : sekme === 'notlar'
-              ? <Notlar key={`${ders.id}${kilitli}${ders.mesem}${ders.kapali}`} ozetYeri={ozetYeri} kilitli={kilitli} ayarlar={veri.ayarlar} birinciDers={birinciDonemDersi(veri.dersler, ders)} ders={ders} sinif={sinif} degistir={degistir} />
+              ? <Notlar key={`${ders.id}${kilitli}${ders.mesem}${ders.kultur}${ders.kapali}`} ozetYeri={ozetYeri} kilitli={kilitli} ayarlar={veri.ayarlar} birinciDers={birinciDonemDersi(veri.dersler, ders)} ders={ders} sinif={sinif} degistir={degistir} />
               : sekme === 'temrinler'
                 ? <Temrinler key={`${ders.id}${kilitli}`} kilitli={kilitli} veri={veri} ders={ders} sinif={sinif} degistir={degistir} />
                 : <Performans key={`${ders.id}${kilitli}`} kilitli={kilitli} veri={veri} ders={ders} sinif={sinif} degistir={degistir} />}

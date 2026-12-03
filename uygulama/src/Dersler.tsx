@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { donemKilidi, kilitliMi, sekmeAcik, takvimYili, yilGecerli, yillaraGore } from './hesap'
+import { donemKilidi, kilitliMi, sekmeAcik, sekmeIsaretle, type SekmeSecenekleri, takvimYili, yilGecerli, yillaraGore } from './hesap'
 import { yeniId, type Ders, type Veri, type Yil } from './model'
 import type { Degistir } from './ortak'
 import { SayfaBasligi } from './arayuz'
 import { Simge } from './Simge'
+import { SekmeSecimi } from './SekmeSecimi'
 import { TakvimAlanlari, useTakvim } from './TakvimAlanlari'
 import { GUNLER, sonDersGunu } from './takvim'
 import { arsivde, guncelYil, ikinciDonemiAc, siniftakiler, yilSil } from './yil'
@@ -20,7 +21,7 @@ function DersKartlari({ dersler, veri, degistir, ac }: Ozellik & { dersler: Ders
         const neden = d.bendeDegil ? 'bu ders bende değil' : donemKilidi(veri.dersler, d) ? 'salt okunur' : ''
         return (
           <li key={d.id} className="kart dolgu">
-            <div className="satir ara"><span><span className="cip">{sinifAdi}</span>{d.mesem && <> <span className="cip sari">MESEM</span></>}</span><small>{d.yil} · {d.donem}. dönem</small></div>
+            <div className="satir ara"><span><span className="cip">{sinifAdi}</span>{d.mesem && <> <span className="cip sari">MESEM</span></>}{d.kultur && <> <span className="cip yesil">Kültür</span></>}</span><small>{d.yil} · {d.donem}. dönem</small></div>
             <h3>{d.ad}</h3>
             <p>{sonDersGunu(d) ? `${GUNLER[sonDersGunu(d)! - 1]} · ` : ''}{ogrenci} öğrenci{sekmeAcik(d, 'temrinler') && ` · ${d.temrinler.length} temrin`}{kilitli && <> · <Simge ad="kilit" /> {neden}</>}</p>
             <div className="alt">
@@ -182,7 +183,7 @@ function YeniDers({ veri, yil, degistir, ac }: Ozellik & { yil: Yil }) {
   const [sinifId, setSinifId] = useState('')
   const [ad, setAd] = useState('')
   const [gun, setGun] = useState(0)
-  const [mesem, setMesem] = useState(false)
+  const [secenek, setSecenek] = useState<SekmeSecenekleri>({})
   const siniflar = veri.siniflar.filter(s => s.yil === yil.ad)
   const donem = yil.donem as 1 | 2
   const secili = siniflar.some(s => s.id === sinifId) ? sinifId : siniflar[0]?.id
@@ -196,7 +197,7 @@ function YeniDers({ veri, yil, degistir, ac }: Ozellik & { yil: Yil }) {
         <form className="alanlar" onSubmit={e => {
           e.preventDefault()
           const id = yeniId()
-          degistir(v => void v.dersler.push({ id, yil: yil.ad, donem, sinifId: secili, ad: ad.trim(), gun, mesem: mesem || undefined, temrinler: [], notlar: {}, kayitlar: {} }))
+          degistir(v => void v.dersler.push({ id, yil: yil.ad, donem, sinifId: secili, ad: ad.trim(), gun, ...secenek, temrinler: [], notlar: {}, kayitlar: {} }))
           ac(id)
         }}>
           <label className="alan">Sınıf
@@ -211,7 +212,13 @@ function YeniDers({ veri, yil, degistir, ac }: Ozellik & { yil: Yil }) {
               {GUNLER.map((g, i) => <option key={g} value={i + 1}>{g}</option>)}
             </select>
           </label>
-          <label className="secim-satiri"><input type="checkbox" role="switch" checked={mesem} onChange={e => setMesem(e.target.checked)} /> MESEM dersi</label>
+          <SekmeSecimi ders={secenek}
+            turSec={(tur, acik) => setSecenek(s => ({ ...s, [tur]: acik || undefined }))}
+            sekmeSec={(sekme, acik) => setSecenek(s => {
+              const yeni = { ...s }
+              sekmeIsaretle(yeni, sekme, acik)
+              return yeni
+            })} />
           <button className="kaydet" disabled={!ad.trim() || !gun || ayni}>Kaydet</button>
           {ayni && <span className="uyari">Bu ders zaten var.</span>}
         </form>

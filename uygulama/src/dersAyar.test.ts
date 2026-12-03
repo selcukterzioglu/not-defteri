@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { donemNotu, sekmeAcik, uygulama } from './hesap'
+import { donemNotu, sekmeAcik, sekmeIsaretle, turEngeli, uygulama } from './hesap'
 import { bosVeri, type Ders, type OgrenciNotu } from './model'
 import { ikinciDonemiAc } from './yil'
 
@@ -48,5 +48,27 @@ describe('ders sekmeleri', () => {
     const v = { ...bosVeri(), yillar: [{ ad: '2026-2027', donem: 1 as const }], dersler: [ders({ mesem: true, kapali: ['temizlik'] })] }
     ikinciDonemiAc(v, '2026-2027')
     expect([v.dersler[1].mesem, v.dersler[1].kapali]).toEqual([true, ['temizlik']])
+  })
+})
+
+describe('kültür dersi', () => {
+  const sekmeler = ['devam', 'temrinler', 'temizlik', 'kontrol'] as const
+  it('temrin ve temizlik kapalıdır; diğerleri seçilebilir', () => {
+    expect(sekmeler.map(s => sekmeAcik({ kultur: true }, s))).toEqual([true, false, false, true])
+    expect(turEngeli({ kultur: true }, 'temizlik')).toBe('Kültür derslerinde yok')
+  })
+  it('temrin notu ortalamaya katılmaz', () => {
+    expect(donemNotu(ders({ kultur: true }, { y1: 50 }), 'a')).toBe(50)
+  })
+  it('tür kaldırılınca öğretmenin sekme seçimi geri gelir', () => {
+    const d = { kultur: true, kapali: undefined as Ders['kapali'] }
+    sekmeIsaretle(d, 'kontrol', false)
+    d.kultur = false
+    expect(sekmeler.map(s => sekmeAcik(d, s))).toEqual([true, true, true, false])
+  })
+  it('2. döneme taşınır', () => {
+    const v = { ...bosVeri(), yillar: [{ ad: '2026-2027', donem: 1 as const }], dersler: [ders({ kultur: true })] }
+    ikinciDonemiAc(v, '2026-2027')
+    expect(v.dersler[1].kultur).toBe(true)
   })
 })
