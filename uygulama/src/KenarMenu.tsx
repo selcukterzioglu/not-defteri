@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { kilitliMi, yillaraGore } from './hesap'
 import type { Veri } from './model'
 import { gorunumSec, useGorunum } from './gorunum'
@@ -13,9 +14,32 @@ export function KenarMenu({ veri, sayfa, dersId, git, dersAc, cikis }: {
   const { ogretmen, okul } = veri.ayarlar
   const koyu = useGorunum().tema === 'koyu'
   const guncelDersler = veri.dersler.filter(d => !arsivde(veri, d))
+  // Dar ekranlarda menü üst çubuktaki düğmeyle açılan bir çekmecedir
+  const [acik, setAcik] = useState(false)
+  useEffect(() => setAcik(false), [sayfa, dersId])
+  useEffect(() => {
+    if (!acik) return
+    const kapat = (e: KeyboardEvent) => e.key === 'Escape' && setAcik(false)
+    window.addEventListener('keydown', kapat)
+    return () => window.removeEventListener('keydown', kapat)
+  }, [acik])
+  const acikDers = veri.dersler.find(d => d.id === dersId)
+  const konum = acikDers
+    ? `${veri.siniflar.find(s => s.id === acikDers.sinifId)?.ad} · ${acikDers.ad}`
+    : SAYFALAR.find(([hedef]) => hedef === sayfa)?.[1]
   return (
-    <aside className="kenar">
-      <strong className="marka"><span><Simge ad="defter" /></span>Not Defteri</strong>
+    <>
+    <header className="ust-cubuk yazdirma-disi">
+      <button aria-label="Menüyü aç" aria-expanded={acik} onClick={() => setAcik(true)}><Simge ad="menu" /></button>
+      <span><strong>{konum ?? 'Not Defteri'}</strong></span>
+    </header>
+    {acik && <div className="perde yazdirma-disi" onClick={() => setAcik(false)} />}
+    {/* Menüde bir yere basınca (seçili olan dahil) çekmece kapanır */}
+    <aside className={acik ? 'kenar acik' : 'kenar'} onClick={e => (e.target as Element).closest('nav button') && setAcik(false)}>
+      <div className="marka-satiri">
+        <strong className="marka"><span><Simge ad="defter" /></span>Not Defteri</strong>
+        <button className="menu-kapat" aria-label="Menüyü kapat" onClick={() => setAcik(false)}>✕</button>
+      </div>
       <nav aria-label="Ana menü">
         {SAYFALAR.filter(([hedef]) => hedef !== 'koordinatorluk' || !veri.koordinatorluk?.gorevYok).map(([hedef, ad, simge]) => (
           <button key={hedef} aria-current={sayfa === hedef ? 'page' : undefined} onClick={() => git(hedef)}><Simge ad={simge} /> {ad}</button>
@@ -49,5 +73,6 @@ export function KenarMenu({ veri, sayfa, dersId, git, dersAc, cikis }: {
         <button onClick={cikis}><Simge ad="cikis" /> Çıkış</button>
       </footer>
     </aside>
+    </>
   )
 }

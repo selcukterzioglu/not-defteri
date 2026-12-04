@@ -25,7 +25,7 @@ export function Araclar({ taslak, kaydet, kilitli, yazdir, arama }: {
       {yer.araclar && createPortal(
         <>
           {arama}
-          {yazilabilir && <button aria-label="Değişiklikleri geri al" title="Değişiklikleri geri al" onClick={taslak.vazgec} disabled={!taslak.degisti}><Simge ad="gerial" /> Geri al</button>}
+          {yazilabilir && <button aria-label="Değişiklikleri geri al" title="Değişiklikleri geri al" onClick={taslak.vazgec} disabled={!taslak.degisti}><Simge ad="gerial" /> <span className="geri-al-yazisi">Geri al</span></button>}
           {yazdir && <YazdirDugmesi degisti={taslak?.degisti} ac={yazdir}><Simge ad="yazdir" /> Yazdır</YazdirDugmesi>}
           {yazilabilir && <button className="kaydet" onClick={kaydet ?? taslak.kaydet}><Simge ad="kaydet" /> Kaydet</button>}
         </>, yer.araclar)}

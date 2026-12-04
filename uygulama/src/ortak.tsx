@@ -45,6 +45,10 @@ export function Hucre(p: {
         className={hata ? 'puan hatali' : 'puan'}
         value={metin}
         disabled={p.kapali}
+        // Telefon klavyesi: kod harfleri büyük gelsin, tahmin araya girmesin, Enter "ileri" görünsün
+        autoComplete="off"
+        autoCapitalize="characters"
+        enterKeyHint="next"
         data-sutun={p.sutun}
         aria-label={p.etiket}
         aria-invalid={!!hata}

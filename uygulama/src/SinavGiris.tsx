@@ -91,7 +91,7 @@ export function SinavGiris({ kilitli, ayarlar, yazili, ders, sinif, degistir, ka
         </summary>
         <div className="govde">
       <div className="kaydir">
-        <table className="tablo">
+        <table className="tablo soru-tablo">
           <thead><tr><th>Soru No</th><th className="ad">Öğrenme çıktısı</th><th>Maksimum puan</th><th /></tr></thead>
           <tbody>
             {sorular.map((s, i) => (
@@ -126,7 +126,7 @@ export function SinavGiris({ kilitli, ayarlar, yazili, ders, sinif, degistir, ka
                 </td>
               </tr>
             ))}
-            <tr>
+            <tr className="toplam-satiri">
               <td><strong>Toplam</strong></td><td />
               <td className={toplam === 100 ? 'tamam' : 'uyari'}><strong>{toplam}</strong></td><td />
             </tr>
