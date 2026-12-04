@@ -12,6 +12,17 @@ export interface Yil {
   takvim?: Takvim
   /** İdari tatil günleri; tüm derslerde geçerlidir. */
   idari?: IdariTatil[]
+  /** Koordinatörlükte haftalık işletme ziyaretleri. */
+  ziyaretler?: Ziyaret[]
+}
+/** gun: 1 Pazartesi … 7 Pazar; saatler ss:dd. */
+export interface Ziyaret { id: string; isletme: string; gun: number; bas: string; bit: string }
+export interface Koordinatorluk {
+  mudurYrd?: string
+  /** "ay-hafta" (ör. "11-1") → yapılacak iş; yoksa hazır yıllık plan kullanılır. */
+  plan?: Record<string, string>
+  /** Aylık formda elle değiştirilen "Yaptığı İş" yazıları: bloğun ilk tarihi → yazı. */
+  duzeltmeler?: Record<string, string>
 }
 export interface IdariTatil { tarih: string; aciklama?: string }
 export interface Aralik { bas: string; bit: string }
@@ -100,7 +111,7 @@ export interface Ders {
 }
 
 export interface Ayarlar { okul: string; ogretmen: string; mudur: string }
-export interface Veri { temizlikKodlari?: DevamKodu[]; devamKodlari?: DevamKodu[]; ayarlar: Ayarlar; yillar: Yil[]; siniflar: Sinif[]; dersler: Ders[] }
+export interface Veri { koordinatorluk?: Koordinatorluk; temizlikKodlari?: DevamKodu[]; devamKodlari?: DevamKodu[]; ayarlar: Ayarlar; yillar: Yil[]; siniflar: Sinif[]; dersler: Ders[] }
 
 export const bosVeri = (): Veri => ({ ayarlar: { okul: '', ogretmen: '', mudur: '' }, yillar: [], siniflar: [], dersler: [] })
 export const yeniId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8)

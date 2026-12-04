@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { donemKilidi, kilitliMi, sekmeAcik, sekmeIsaretle, type SekmeSecenekleri, takvimYili, yilGecerli, yillaraGore } from './hesap'
+import { eskiyenDuzeltmeler } from './koordinator'
 import { yeniId, type Ders, type Veri, type Yil } from './model'
 import type { Degistir } from './ortak'
 import { SayfaBasligi } from './arayuz'
@@ -96,7 +97,7 @@ export function Dersler({ veri, degistir, ac, siniflaraGit }: Ozellik & { sinifl
           </ol>
         </section>
       )}
-      <DonemTarihleri key={`${yil.ad}${!!yil.takvim}`} yil={yil} degistir={degistir} />
+      <DonemTarihleri key={`${yil.ad}${!!yil.takvim}`} veri={veri} yil={yil} degistir={degistir} />
       {donemler.map(donem => {
         const grup = dersler.filter(d => d.donem === donem)
         return (
@@ -156,7 +157,7 @@ function YilAc({ veri, degistir }: { veri: Veri; degistir: Degistir }) {
 }
 
 /** Güncel yılın dönem ve tatil tarihleri sonradan düzeltilebilir. */
-function DonemTarihleri({ yil, degistir }: { yil: Yil; degistir: Degistir }) {
+function DonemTarihleri({ veri, yil, degistir }: { veri: Veri; yil: Yil; degistir: Degistir }) {
   const t = useTakvim(yil.ad, yil.takvim)
   const [kaydedildi, setKaydedildi] = useState(false)
   const [acik] = useState(!yil.takvim)
@@ -166,7 +167,12 @@ function DonemTarihleri({ yil, degistir }: { yil: Yil; degistir: Degistir }) {
       <form className="govde" onSubmit={e => {
         e.preventDefault()
         if (t.hata) return
-        degistir(v => void (v.yillar.find(y => y.ad === yil.ad)!.takvim = t.takvim))
+        const eskiyen = eskiyenDuzeltmeler(veri, yil.ad, t.takvim)
+        if (eskiyen.length && !confirm(`Yeni tarihlerle ${eskiyen.length} haftanın koordinatörlük formundaki yazısı değişiyor. Bu haftalarda elle yaptığınız düzeltmeler silinip yeni tarihlere göre yazılsın mı?`)) return
+        degistir(v => {
+          v.yillar.find(y => y.ad === yil.ad)!.takvim = t.takvim
+          for (const tarih of eskiyen) delete v.koordinatorluk!.duzeltmeler![tarih]
+        })
         setKaydedildi(true)
       }}>
         <TakvimAlanlari deger={t.deger} setDeger={d => { t.setDeger(d); setKaydedildi(false) }} />

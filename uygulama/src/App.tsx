@@ -3,6 +3,7 @@ import { Ayarlar } from './Ayarlar'
 import { Arsiv, Dersler } from './Dersler'
 import { HaftalikCizelge } from './HaftalikCizelge'
 import { Kontrol } from './Kontrol'
+import { Koordinatorluk } from './Koordinatorluk'
 import { KenarMenu, type AnaSayfa } from './KenarMenu'
 import { oku, yaz } from './depo'
 import { birinciDonemDersi, donemKilidi, kilitleriKoru, kilitliMi, sekmeAcik } from './hesap'
@@ -117,6 +118,8 @@ export function App({ profil, cikis }: { profil: string; cikis: () => void }) {
           </>
         ) : sayfa === 'siniflar' ? (
           <Siniflar veri={veri} degistir={degistir} />
+        ) : sayfa === 'koordinatorluk' ? (
+          <Koordinatorluk veri={veri} degistir={degistir} />
         ) : sayfa === 'ayarlar' ? (
           <Ayarlar veri={veri} degistir={degistir} yukle={setVeri} />
         ) : sayfa === 'arsiv' ? (
