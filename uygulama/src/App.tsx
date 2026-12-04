@@ -5,7 +5,9 @@ import { HaftalikCizelge } from './HaftalikCizelge'
 import { Kontrol } from './Kontrol'
 import { Koordinatorluk } from './Koordinatorluk'
 import { KenarMenu, type AnaSayfa } from './KenarMenu'
-import { oku, yaz } from './depo'
+import { adGuncelle, veriYaz, type Oturum } from './depo'
+import { kasa } from './kasa'
+import { kaydedici } from './kayit'
 import { birinciDonemDersi, donemKilidi, kilitleriKoru, kilitliMi, sekmeAcik } from './hesap'
 import { DersAyarlari } from './DersAyarlari'
 import { arsivde, numarayaGore } from './yil'
@@ -19,13 +21,14 @@ import { Siniflar } from './Siniflar'
 import { Simge } from './Simge'
 import { ayrilabilir } from './taslak'
 import { Temrinler } from './Temrinler'
+import { yedekIndir } from './yedekIndir'
 
 type Sekme = (typeof SEKMELER)[number][0]
 type Sayfa = AnaSayfa | { dersId: string }
 const SEKMELER = [['devam', 'Devamsızlık', 'liste'], ['notlar', 'Notlar', 'tablo'], ['temrinler', 'Temrinler', 'temrin'], ['performans', 'Performans', 'performans'], ['temizlik', 'Temizlik', 'temizlik'], ['kontrol', 'Kontrol Çizelgesi', 'kontrol']] as const
 
-export function App({ profil, cikis }: { profil: string; cikis: () => void }) {
-  const [veri, setVeri] = useState<Veri>(() => oku(profil))
+export function App({ oturum, cikis, kapat }: { oturum: Oturum; cikis: () => void; kapat?: () => void }) {
+  const [veri, setVeri] = useState<Veri>(oturum.veri)
   const [sayfa, setSayfa] = useState<Sayfa>('dersler')
   const [secilenSekme, setSekme] = useState<Sekme>('notlar')
   const [uyari, setUyari] = useState(true)
@@ -39,7 +42,25 @@ export function App({ profil, cikis }: { profil: string; cikis: () => void }) {
       return numarayaGore(kilitleriKoru(eski, yeni))
     })
   }, [])
-  useEffect(() => yaz(profil, veri), [profil, veri])
+  const [kayit, setKayit] = useState({ bekliyor: false, hata: false })
+  const [yazici] = useState(() => kaydedici<Veri>(async v => {
+    await veriYaz(oturum.id, v, oturum.kilit)
+    await adGuncelle({ ...oturum, veri: v })
+  }, setKayit))
+  // İlk çizimde veri zaten kayıtlıdır; yalnız değişiklikler yazılır
+  useEffect(() => { if (veri !== oturum.veri) yazici.ekle(veri) }, [veri, oturum, yazici])
+  const yazilmamis = kayit.bekliyor || kayit.hata
+  // Yazılmamış değişiklikler yalnız açık sayfadadır
+  useEffect(() => {
+    if (!yazilmamis) return
+    const uyar = (e: BeforeUnloadEvent) => e.preventDefault()
+    window.addEventListener('beforeunload', uyar)
+    return () => window.removeEventListener('beforeunload', uyar)
+  }, [yazilmamis])
+  async function ayril(sonra: () => void) {
+    if (!ayrilabilir()) return
+    if (await yazici.bitir() || confirm('Son değişiklikler kaydedilemedi; çıkarsanız kaybolur. Yine de çıkılsın mı?')) sonra()
+  }
   const git = (hedef: Sayfa) => ayrilabilir() && setSayfa(hedef)
 
   const ders = typeof sayfa === 'object' ? veri.dersler.find(d => d.id === sayfa.dersId) : undefined
@@ -59,12 +80,19 @@ export function App({ profil, cikis }: { profil: string; cikis: () => void }) {
 
   return (
     <div className="kabuk">
-      <KenarMenu veri={veri} sayfa={typeof sayfa === 'string' ? sayfa : arsivDersi ? 'arsiv' : undefined} dersId={ders?.id} git={git} dersAc={dersAc} cikis={cikis} />
+      <KenarMenu veri={veri} sayfa={typeof sayfa === 'string' ? sayfa : arsivDersi ? 'arsiv' : undefined} dersId={ders?.id} git={git} dersAc={dersAc} cikis={() => void ayril(cikis)} kapat={kapat && (() => void ayril(kapat))} />
       <div className="icerik">
+      {kayit.hata && (
+        <div className="kayit-hatasi yazdirma-disi" role="alert">
+          <Simge ad="uyari" />
+          <p><strong>Kaydedilemedi!</strong> {kasa.dosyada ? 'USB bellek çıkarılmış, dolu ya da program kapanmış olabilir.' : 'Tarayıcı depolaması dolu ya da kapalı.'} Son değişiklikler sayfayı kapatırsanız kaybolur; önce yedek indirin.</p>
+          <button className="kaydet" onClick={() => void yedekIndir(veri, oturum.kilit)}><Simge ad="indir" /> Yedeği indir</button>
+        </div>
+      )}
       {uyari && (
         <div className="deneme">
           <Simge ad="uyari" />
-          <p><strong>Deneme sürümü:</strong> Veriler yalnız bu tarayıcıda saklanır. Gerçek öğrenci bilgisi girmeyin.</p>
+          <p><strong>Deneme sürümü:</strong> {kasa.dosyada ? 'Veriler programın yanındaki "veri" klasöründe saklanır.' : 'Veriler yalnız bu tarayıcıda saklanır. Gerçek öğrenci bilgisi girmeyin.'}</p>
           <button aria-label="Uyarıyı kapat" onClick={() => setUyari(false)}>✕</button>
         </div>
       )}
@@ -121,7 +149,7 @@ export function App({ profil, cikis }: { profil: string; cikis: () => void }) {
         ) : sayfa === 'koordinatorluk' ? (
           <Koordinatorluk veri={veri} degistir={degistir} />
         ) : sayfa === 'ayarlar' ? (
-          <Ayarlar veri={veri} degistir={degistir} yukle={setVeri} />
+          <Ayarlar veri={veri} degistir={degistir} yukle={setVeri} kilit={oturum.kilit} />
         ) : sayfa === 'arsiv' ? (
           <Arsiv veri={veri} degistir={degistir} ac={dersiAc} />
         ) : (

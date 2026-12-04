@@ -8,8 +8,8 @@ import { arsivde } from './yil'
 const SAYFALAR = [['dersler', 'Derslerim', 'ders'], ['siniflar', 'Sınıflar', 'sinif'], ['koordinatorluk', 'Koordinatörlük', 'isletme'], ['arsiv', 'Arşiv', 'arsiv'], ['ayarlar', 'Ayarlar', 'ayar']] as const
 export type AnaSayfa = (typeof SAYFALAR)[number][0]
 
-export function KenarMenu({ veri, sayfa, dersId, git, dersAc, cikis }: {
-  veri: Veri; sayfa?: AnaSayfa; dersId?: string; git: (hedef: AnaSayfa) => void; dersAc: (id: string) => void; cikis: () => void
+export function KenarMenu({ veri, sayfa, dersId, git, dersAc, cikis, kapat }: {
+  veri: Veri; sayfa?: AnaSayfa; dersId?: string; git: (hedef: AnaSayfa) => void; dersAc: (id: string) => void; cikis: () => void; kapat?: () => void
 }) {
   const { ogretmen, okul } = veri.ayarlar
   const koyu = useGorunum().tema === 'koyu'
@@ -71,6 +71,7 @@ export function KenarMenu({ veri, sayfa, dersId, git, dersAc, cikis }: {
         <span className="etiket">● Deneme Sürümü</span>
         <button onClick={() => gorunumSec({ tema: koyu ? 'acik' : 'koyu' })}><Simge ad={koyu ? 'gunes' : 'ay'} /> {koyu ? 'Aydınlık mod' : 'Karanlık mod'}</button>
         <button onClick={cikis}><Simge ad="cikis" /> Çıkış</button>
+        {kapat && <button onClick={kapat}><Simge ad="kapat" /> Uygulamayı kapat</button>}
       </footer>
     </aside>
     </>

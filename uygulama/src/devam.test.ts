@@ -5,6 +5,9 @@ import { denemeVerisi } from './deneme'
 const veri = () => {
   const v = denemeVerisi()
   v.devamKodlari = [{ harf: 'Ö', ad: 'Önlük getirmedi' }]
+  // Bu testler temizlik tanımı ve kaydı olmayan dersle başlar
+  delete v.temizlikKodlari
+  delete v.dersler[0].temizlik
   v.dersler[0].devam = { '2026-10-09': { o0: ['D', 'Ö'] }, '2026-10-02': { o0: ['Ö'], o1: ['G'] }, '2026-10-16': {} }
   return v
 }

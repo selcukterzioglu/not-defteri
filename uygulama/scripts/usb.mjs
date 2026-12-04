@@ -1,69 +1,84 @@
-// Kurulum istemeyen sürüm: tüm uygulama tek bir HTML dosyasında toplanır ve çift tıklayınca açılır.
-// Çıktı: ../dagitim/Not Defteri/
-import { execSync } from 'node:child_process'
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+// USB sürümü: uygulama derlenip başlatıcı programın içine gömülür.
+// Çıktı: ../dagitim/Not Defteri/ (oradaki "veri" klasörüne dokunulmaz).
+// Go gerekir (https://go.dev/dl); PATH'te değilse GO=/yol/go npm run usb
+import { execFileSync, execSync } from 'node:child_process'
+import { chmodSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { build } from 'vite'
 
 const yol = p => fileURLToPath(new URL(p, import.meta.url))
-const gecici = yol('../dist-usb')
+const baslatici = yol('../baslatici')
 const hedef = yol('../../dagitim/Not Defteri')
+const go = process.env.GO ?? 'go'
 
-await build({
-  root: yol('..'),
-  base: './',
-  resolve: { alias: [{ find: /^\.\/pdfYukle$/, replacement: yol('../src/pdfYukle.usb.ts') }] },
-  build: {
-    outDir: gecici,
-    emptyOutDir: true,
-    assetsInlineLimit: () => true,
-    cssCodeSplit: false,
-    modulePreload: false,
-    chunkSizeWarningLimit: 10000,
-    rolldownOptions: { output: { codeSplitting: false } },
-  },
-})
+try {
+  execFileSync(go, ['version'], { stdio: 'pipe' })
+} catch {
+  console.error('Go bulunamadı. https://go.dev/dl adresinden kurun ya da GO=/yol/go npm run usb yazın.')
+  process.exit(1)
+}
 
-const oku = p => readFileSync(`${gecici}/${p.replace(/^\.\//, '')}`, 'utf8')
-let html = readFileSync(`${gecici}/index.html`, 'utf8')
-let betik = ''
-html = html.replace(/<script[^>]*\ssrc="([^"]+)"[^>]*><\/script>/g, (_, kaynak) => {
-  // Kodun içindeki metinler HTML ayrıştırıcısının etiketi erken kapatmasına yol açmasın
-  betik += `<script type="module">${oku(kaynak).replace(/<\/script/gi, '<\\/script').replace(/<!--/g, '<\\!--')}</script>\n`
-  return ''
-})
-html = html.replace(/<link[^>]*rel="stylesheet"[^>]*href="([^"]+)"[^>]*>/g, (_, kaynak) => `<style>${oku(kaynak)}</style>`)
-if (!betik || /\s(src|href)="\.\//.test(html)) throw new Error('Tek dosyaya toplanamayan bağlantı kaldı.')
-html = html.replace('</body>', () => `${betik}</body>`)
+await build({ root: yol('..'), build: { outDir: `${baslatici}/web`, emptyOutDir: true, chunkSizeWarningLimit: 2000 } })
+execFileSync(go, ['test', './...'], { cwd: baslatici, stdio: 'inherit' })
+
+mkdirSync(`${hedef}/program`, { recursive: true })
+// Önceki tek dosyalık sürümün sayfası kalmasın
+rmSync(`${hedef}/Not Defteri.html`, { force: true })
+for (const [GOOS, cikti] of [['windows', 'Not Defteri.exe'], ['linux', 'program/not-defteri-linux']]) {
+  // Windows'ta uygulama penceresinin yanında siyah konsol açılmaz
+  execFileSync(go, ['build', '-trimpath', '-ldflags', `-s -w${GOOS === 'windows' ? ' -H=windowsgui' : ''}`, '-o', `${hedef}/${cikti}`, '.'],
+    { cwd: baslatici, stdio: 'inherit', env: { ...process.env, GOOS, GOARCH: 'amd64', CGO_ENABLED: '0' } })
+}
+
+// USB bellekte (FAT32) dosyaya çalıştırma izni verilemez; program geçici klasöre kopyalanır
+writeFileSync(`${hedef}/Baslat-Linux.sh`, `#!/bin/sh
+klasor=$(cd "$(dirname "$0")" && pwd)
+gecici=$(mktemp) || exit 1
+trap 'rm -f "$gecici"' EXIT
+cp "$klasor/program/not-defteri-linux" "$gecici" && chmod 700 "$gecici" && "$gecici" -klasor "$klasor"
+`)
+chmodSync(`${hedef}/Baslat-Linux.sh`, 0o755)
 
 const surum = execSync('git log -1 --format=%h', { cwd: yol('..') }).toString().trim()
 const tarih = new Date().toLocaleDateString('tr-TR')
-rmSync(hedef, { recursive: true, force: true })
-mkdirSync(hedef, { recursive: true })
-writeFileSync(`${hedef}/Not Defteri.html`, html)
-writeFileSync(`${hedef}/OKU BENİ.txt`, `NOT DEFTERİ - DENEME SÜRÜMÜ (${tarih}, ${surum})
+writeFileSync(`${hedef}/OKU BENİ.txt`, `NOT DEFTERİ - USB DENEME SÜRÜMÜ (${tarih}, ${surum})
+
+KURULUM
+  Bu klasörün tamamını USB belleğe kopyalayın. Kurulum ve internet gerekmez.
 
 NASIL AÇILIR
-  "Not Defteri.html" dosyasına çift tıklayın. Kurulum ve internet gerekmez.
-  Güncel bir Chrome, Edge, Brave ya da Firefox yeterlidir.
-  İlk açılışta adınızı yazıp giriş yapın.
-  Denemek için: Ayarlar > Deneme verisi yükle (uydurma örnek sınıf ve ders).
+  Windows : "Not Defteri.exe" dosyasına çift tıklayın.
+            "Windows bilgisayarınızı korudu" uyarısı çıkarsa:
+            Ek bilgi > Yine de çalıştır.
+  Linux / Pardus : bu klasörde uçbirim açıp şunu yazın:
+            sh Baslat-Linux.sh
+  Uygulama kendi penceresinde açılır. Bunun için bilgisayardaki Edge, Chrome,
+  Chromium ya da Brave kullanılır (Windows'ta Edge hazır gelir). Hiçbiri
+  yoksa varsayılan tarayıcının bir sekmesinde açılır.
+
+NASIL KAPATILIR
+  Pencereyi kapatın ya da "Uygulamayı kapat" düğmesine basın. Birkaç saniye
+  sonra USB belleği "güvenle kaldır" ile çıkarın.
 
 VERİLER NEREDE DURUR
-  Girdikleriniz bu dosyaya ya da USB belleğe DEĞİL, açtığınız bilgisayarın
-  tarayıcısına kaydedilir. USB belleği başka bilgisayara takınca veriler gelmez.
-  Taşımak ya da saklamak için: Ayarlar > Yedeği indir; diğer bilgisayarda
+  Bu klasördeki "veri" klasöründe. Her kullanıcının dosyası ayrıdır.
+  "veri/yedekler" içinde her dosyanın son günlere ait kopyaları tutulur.
+  Buluta yedek: Ayarlar > Yedeği indir; inen dosyayı istediğiniz yere yükleyin.
+  Yeni sürüme geçerken "veri" klasörünü SİLMEYİN.
+
+ŞİFRELEME
+  Kullanıcı eklerken "Parolalı (şifreli)" ya da "Parolasız" seçilir.
+  Parolalı kullanıcıya bir kez kurtarma anahtarı gösterilir. Parola ve anahtar
+  birlikte kaybolursa veriler açılamaz.
+  Parolasız kullanıcının verisini USB belleği eline geçiren herkes okuyabilir.
+  Kullanıcı adları ve okul adı parolalı kullanıcıda da şifresizdir.
+  İndirilen Excel ve PDF çıktıları şifrelenmez.
+
+ESKİ (TEK DOSYALIK) SÜRÜMDEN GEÇİŞ
+  Eski sürümde Ayarlar > Yedeği indir; yeni sürümde kullanıcı oluşturup
   Ayarlar > Yedek dosyası seç.
-  Tarayıcı verileri temizlenirse girilenler silinir. Gizli pencerede açmayın.
-  Dosyayı başka klasöre taşırsanız ya da adını değiştirirseniz bazı tarayıcılar
-  eski verileri göstermeyebilir; önce yedek alın.
 
 DİKKAT
-  Bu bir deneme sürümüdür. Gerçek öğrenci bilgisi girmeyin.
-  Şifre yoktur: aynı bilgisayarı kullanan herkes profilleri açabilir.
-
-GÖRÜŞ BİLDİRİRKEN
-  Ne yaptığınızı, ne beklediğinizi, ne olduğunu yazın; ekran görüntüsü ekleyin.
+  Bu bir deneme sürümüdür.
 `.replace(/\n/g, '\r\n'))
-rmSync(gecici, { recursive: true, force: true })
 console.log(`Hazır: ${hedef}`)

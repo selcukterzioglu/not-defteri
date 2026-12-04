@@ -1,5 +1,6 @@
-// Aydınlık / karanlık tema ve ana renk. Seçim bu tarayıcıda saklanır; giriş ekranında da geçerlidir.
+// Aydınlık / karanlık tema ve ana renk. Seçim verilerle aynı yerde saklanır; giriş ekranında da geçerlidir.
 import { useSyncExternalStore } from 'react'
+import { kasa } from './kasa'
 
 export type Tema = 'acik' | 'koyu'
 /** [anahtar, ad, örnek renk]; renk tonları stil.css'tedir. */
@@ -10,7 +11,6 @@ export const VURGULAR = [
 export type Vurgu = (typeof VURGULAR)[number][0]
 export interface Gorunum { tema: Tema; vurgu: Vurgu }
 
-const ANAHTAR = 'not-defteri-gorunum'
 export const VARSAYILAN: Gorunum = { tema: 'acik', vurgu: 'mavi' }
 
 /** Bozuk ya da eski kayıtta tanınmayan alanlar varsayılana döner. */
@@ -36,13 +36,17 @@ function uygula(g: Gorunum) {
   dinleyenler.forEach(d => d())
 }
 
-/** Uygulama çizilmeden önce çağrılır. */
-export const gorunumBaslat = () => uygula(gorunumCoz(localStorage.getItem(ANAHTAR)))
+/** Uygulama çizilmeden önce çağrılır; kayıtlı seçim okununca uygulanır. */
+export function gorunumBaslat() {
+  uygula(VARSAYILAN)
+  kasa.oku('gorunum').then(m => uygula(gorunumCoz(m)), () => {})
+}
 
 export function gorunumSec(degisen: Partial<Gorunum>) {
   const yeni = { ...simdiki, ...degisen }
-  localStorage.setItem(ANAHTAR, JSON.stringify(yeni))
   uygula(yeni)
+  // Yazılamazsa seçim yalnız bu oturumda geçerli olur
+  kasa.yaz('gorunum', JSON.stringify(yeni)).catch(() => {})
 }
 
 export const useGorunum = () => useSyncExternalStore(

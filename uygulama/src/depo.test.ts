@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { cikisYap, girisYap, oku, oturum, profilEkle, profiller, profilSil, yaz } from './depo'
+import { adGuncelle, cikisYap, girisYap, kurtarmaylaGir, oturumuSurdur, parolaylaGir, profilEkle, profiller, profilSil, veriYaz } from './depo'
 import { bosVeri } from './model'
 
-function bellek() {
-  const m = new Map<string, string>()
+let depo: Map<string, string>
+function bellek(m = new Map<string, string>()) {
   return {
     getItem: (k: string) => m.get(k) ?? null,
     setItem: (k: string, v: string) => void m.set(k, v),
@@ -11,7 +11,8 @@ function bellek() {
   } as Storage
 }
 beforeEach(() => {
-  globalThis.localStorage = bellek()
+  depo = new Map()
+  globalThis.localStorage = bellek(depo)
   globalThis.sessionStorage = bellek()
 })
 
@@ -22,37 +23,86 @@ const eski = () => {
 }
 
 describe('profiller', () => {
-  it('ilk kullanımda liste boştur', () => {
-    expect(profiller()).toEqual([])
-    expect(oturum()).toBeUndefined()
+  it('ilk kullanımda liste boştur', async () => {
+    expect(await profiller()).toEqual([])
+    expect(await oturumuSurdur()).toBeUndefined()
   })
-  it('girişten önceki veri ilk profil olarak korunur', () => {
+  it('girişten önceki veri ilk profil olarak korunur', async () => {
     eski()
-    expect(profiller().map(p => p.id)).toEqual(['ilk'])
-    profilEkle('Yeni Öğretmen', '')
-    expect(profiller()).toHaveLength(2)
-    expect(oku('ilk').siniflar).toHaveLength(1)
+    expect((await profiller()).map(p => p.id)).toEqual(['ilk'])
+    await profilEkle('Yeni Öğretmen', '')
+    expect(await profiller()).toHaveLength(2)
+    expect((await girisYap('ilk')).veri.siniflar).toHaveLength(1)
   })
-  it('her profilin verisi ayrıdır', () => {
-    const a = profilEkle('A', 'Okul'), b = profilEkle('B', '')
-    const v = oku(a)
-    v.siniflar.push({ id: 's', yil: '2026-2027', ad: '9-A', ogrenciler: [] })
-    yaz(a, v)
-    expect(oku(a).ayarlar.ogretmen).toBe('A')
-    expect(oku(b).siniflar).toEqual([])
+  it('adı olmayan eski liste verinin içinden tamamlanır', async () => {
+    const v = bosVeri()
+    v.ayarlar.ogretmen = 'Eski Öğretmen'
+    await veriYaz('abc', v)
+    localStorage.setItem('not-defteri-profiller', JSON.stringify([{ id: 'abc', sonGiris: 1 }]))
+    expect(await profiller()).toMatchObject([{ id: 'abc', ad: 'Eski Öğretmen' }])
   })
-  it('çıkış oturumu kapatır, profil listede kalır', () => {
-    const a = profilEkle('A', '')
-    expect(oturum()).toBe(a)
+  it('her profilin verisi ayrıdır', async () => {
+    const a = (await profilEkle('A', 'Okul')).oturum, b = (await profilEkle('B', '')).oturum
+    a.veri.siniflar.push({ id: 's', yil: '2026-2027', ad: '9-A', ogrenciler: [] })
+    await veriYaz(a.id, a.veri)
+    expect((await girisYap(a.id)).veri.siniflar).toHaveLength(1)
+    expect((await girisYap(b.id)).veri.siniflar).toEqual([])
+  })
+  it('çıkış oturumu kapatır, profil listede kalır; adı ayarlardan güncellenir', async () => {
+    const a = (await profilEkle('A', '')).oturum
+    expect((await oturumuSurdur())?.id).toBe(a.id)
     cikisYap()
-    expect(oturum()).toBeUndefined()
-    girisYap(a)
-    expect(oturum()).toBe(a)
+    expect(await oturumuSurdur()).toBeUndefined()
+    a.veri.ayarlar.ogretmen = 'Yeni Ad'
+    await adGuncelle(a)
+    expect((await profiller())[0].ad).toBe('Yeni Ad')
   })
-  it('silinen profilin verisi de silinir ve geri gelmez', () => {
-    eski()
-    profilSil('ilk')
-    expect(profiller()).toEqual([])
-    expect(oku('ilk').siniflar).toEqual([])
+  it('silinen profilin verisi de silinir', async () => {
+    const a = (await profilEkle('A', '')).oturum
+    await profilSil(a.id)
+    expect(await profiller()).toEqual([])
+    expect(depo.has(`not-defteri-veri-${a.id}`)).toBe(false)
   })
+  it('bozuk liste ya da veri boş sayılıp üzerine yazılmaz', async () => {
+    localStorage.setItem('not-defteri-profiller', 'yarım [')
+    await expect(profiller()).rejects.toThrow()
+    await expect(profilEkle('A', '')).rejects.toThrow()
+    expect(depo.get('not-defteri-profiller')).toBe('yarım [')
+  })
+  it('yazılamazsa hata verir ve yarım profil bırakmaz', async () => {
+    localStorage.setItem = () => { throw new Error('dolu') }
+    await expect(profilEkle('A', '')).rejects.toThrow('dolu')
+    expect(await profiller()).toEqual([])
+  })
+})
+
+describe('parolalı profil', () => {
+  it('yalnız parolası ya da kurtarma anahtarıyla silinir', async () => {
+    const a = await profilEkle('A', '', 'dogru-parola'), b = await profilEkle('B', '', 'baska-parola')
+    expect(await profilSil(a.oturum.id)).toBe(false)
+    expect(await profilSil(a.oturum.id, 'baska-parola')).toBe(false)
+    expect(await profiller()).toHaveLength(2)
+    expect(await profilSil(a.oturum.id, 'dogru-parola')).toBe(true)
+    expect(await profilSil(b.oturum.id, b.kurtarma)).toBe(true)
+    expect(await profiller()).toEqual([])
+  }, 30_000)
+  it('veri şifreli yazılır; parola ya da kurtarma anahtarıyla açılır', async () => {
+    const { oturum, kurtarma } = await profilEkle('Gizli Öğretmen', '', 'dogru-parola')
+    oturum.veri.siniflar.push({ id: 's', yil: '2026-2027', ad: 'GIZLI-SINIF', ogrenciler: [] })
+    await veriYaz(oturum.id, oturum.veri, oturum.kilit)
+    const dosya = () => depo.get(`not-defteri-veri-${oturum.id}`)!
+    expect(dosya()).not.toContain('GIZLI-SINIF')
+    expect(dosya()).not.toContain('dogru-parola')
+    expect(dosya()).not.toContain(kurtarma!)
+    expect(await oturumuSurdur()).toBeUndefined()
+    await expect(girisYap(oturum.id)).rejects.toThrow()
+    expect(await parolaylaGir(oturum.id, 'yanlis-parola')).toBeUndefined()
+    expect((await parolaylaGir(oturum.id, 'dogru-parola'))!.veri.siniflar[0].ad).toBe('GIZLI-SINIF')
+
+    expect(await kurtarmaylaGir(oturum.id, 'AAAA-AAAA-AAAA-AAAA-AAAA', 'yeni-parola')).toBeUndefined()
+    const kurtarilan = await kurtarmaylaGir(oturum.id, kurtarma!.toLowerCase().replaceAll('-', ' '), 'yeni-parola')
+    expect(kurtarilan!.veri.siniflar).toHaveLength(1)
+    expect(await parolaylaGir(oturum.id, 'dogru-parola')).toBeUndefined()
+    expect(await parolaylaGir(oturum.id, 'yeni-parola')).toBeDefined()
+  }, 30_000)
 })

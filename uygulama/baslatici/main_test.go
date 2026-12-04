@@ -1,0 +1,125 @@
+package main
+
+import (
+	"context"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"testing/fstest"
+	"time"
+)
+
+func yeni(t *testing.T) *sunucu {
+	return &sunucu{veri: filepath.Join(t.TempDir(), "veri"), anahtar: "gizli", adres: "127.0.0.1:1",
+		web: fstest.MapFS{"index.html": {Data: []byte("<html><head></head></html>")}}, kapat: func() {},
+		veda: 50 * time.Millisecond}
+}
+
+func iste(s *sunucu, yontem, yol, govde, anahtar, host string) *httptest.ResponseRecorder {
+	r := httptest.NewRequest(yontem, yol, strings.NewReader(govde))
+	r.Host = host
+	r.Header.Set("X-Anahtar", anahtar)
+	w := httptest.NewRecorder()
+	s.ServeHTTP(w, r)
+	return w
+}
+
+func TestDosyaIslemleri(t *testing.T) {
+	s := yeni(t)
+	api := func(yontem, ad, govde string) *httptest.ResponseRecorder {
+		return iste(s, yontem, "/api/dosya/"+ad, govde, "gizli", s.adres)
+	}
+	if k := api("GET", "abc", "").Code; k != http.StatusNoContent {
+		t.Fatal("olmayan dosya:", k)
+	}
+	for _, govde := range []string{`{"a":1}`, `{"a":2}`, `{"a":3}`} {
+		if k := api("PUT", "abc", govde).Code; k != http.StatusNoContent {
+			t.Fatal("yazma:", k)
+		}
+	}
+	if g := api("GET", "abc", "").Body.String(); g != `{"a":3}` {
+		t.Fatal("okuma:", g)
+	}
+	yedek := s.yedekler("abc")
+	if len(yedek) != 1 {
+		t.Fatal("günde bir yedek olmalı:", yedek)
+	}
+	if g, _ := os.ReadFile(yedek[0]); string(g) != `{"a":1}` {
+		t.Fatal("yedek günün ilk hâli olmalı:", string(g))
+	}
+	if k := api("PUT", "abc", "yarım {").Code; k != http.StatusBadRequest || api("GET", "abc", "").Body.String() != `{"a":3}` {
+		t.Fatal("bozuk içerik veriyi değiştirmemeli:", k)
+	}
+	if k := api("DELETE", "abc", "").Code; k != http.StatusNoContent || len(s.yedekler("abc")) != 0 {
+		t.Fatal("silme yedekleri de silmeli:", k)
+	}
+}
+
+func TestErisim(t *testing.T) {
+	s := yeni(t)
+	durum := []struct {
+		ad, yol, anahtar, host string
+		kod                    int
+	}{
+		{"anahtarsız", "/api/dosya/abc", "", s.adres, 403},
+		{"yanlış anahtar", "/api/dosya/abc", "x", s.adres, 403},
+		{"başka alan adı", "/api/dosya/abc", "gizli", "kotu.example:1", 403},
+		{"klasör dışı", "/api/dosya/..%2F..%2Fx", "gizli", s.adres, 400},
+		{"gizli dosya", "/api/dosya/.calisiyor", "gizli", s.adres, 400},
+	}
+	for _, d := range durum {
+		if k := iste(s, "GET", d.yol, "", d.anahtar, d.host).Code; k != d.kod {
+			t.Error(d.ad, k)
+		}
+	}
+	if g := iste(s, "GET", "/", "", "", s.adres).Body.String(); !strings.Contains(g, "nd-baslatici") || strings.Contains(g, "gizli") {
+		t.Error("sayfa:", g)
+	}
+}
+
+func TestPencereKapaninca(t *testing.T) {
+	s := yeni(t)
+	kapandi := make(chan bool, 8)
+	s.kapat = func() { kapandi <- true }
+	ag := httptest.NewServer(s)
+	defer ag.Close()
+	s.adres = ag.Listener.Addr().String()
+	ac := func() (kapa func()) {
+		ctx, iptal := context.WithCancel(context.Background())
+		r, _ := http.NewRequestWithContext(ctx, "GET", ag.URL+"/api/pencere", nil)
+		r.Header.Set("X-Anahtar", s.anahtar)
+		yanit, err := http.DefaultClient.Do(r)
+		if err != nil || yanit.StatusCode != 200 {
+			t.Fatal("bağlanamadı:", err)
+		}
+		return func() { iptal(); yanit.Body.Close() }
+	}
+	bekle := func() bool {
+		select {
+		case <-kapandi:
+			return true
+		case <-time.After(300 * time.Millisecond):
+			return false
+		}
+	}
+	a, b := ac(), ac()
+	b()
+	if bekle() {
+		t.Fatal("başka pencere açıkken kapanmamalı")
+	}
+	if s.bosSure() != 0 {
+		t.Fatal("açık pencere varken boş sayılmamalı")
+	}
+	a()
+	c := ac() // yenilenen sayfa
+	if bekle() {
+		t.Fatal("yenilemede kapanmamalı")
+	}
+	c()
+	if !bekle() {
+		t.Fatal("son pencere kapanınca kapanmalı")
+	}
+}

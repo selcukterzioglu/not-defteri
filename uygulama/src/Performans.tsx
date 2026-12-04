@@ -1,3 +1,4 @@
+import { SabitTablo } from './SabitTablo'
 import { useState } from 'react'
 import { OlcutDuzenle, PuanCipi } from './OlcutDuzenle'
 import { yeniId, type Ders, type Kod, type PerfCizelge, type PerfTuru, type Sinif, type Veri } from './model'
@@ -141,11 +142,11 @@ function Cizelge({ tur, sekmeler, kilitli, veri, ders, sinif, degistir }: Ozelli
         </div>
       </details>
       {!yuzMu(olcutler) && <p className="uyari">Ölçüt puanlarının toplamı {sinir}; 100 olmalı.</p>}
-      <div className="kaydir kart">
+      <SabitTablo>
         <table className="tablo sik">
           <thead>
             <tr>
-              <th>No</th><th className="ad ayrac">Ad Soyad</th>
+              <th className="sabit-no">No</th><th className="ad ayrac">Ad Soyad</th>
               {olcutler.map(o => <th key={o.id} className="olcut ayrac" title={o.ad}><span>{o.ad}</span><small>{o.puan}</small></th>)}
               <th className="vurgu ayrac">Toplam<br /><small>{sinir}</small></th>
               <th className="ayrac">Kod</th><th className="sonuc">Sonuç</th>
@@ -157,7 +158,7 @@ function Cizelge({ tur, sekmeler, kilitli, veri, ders, sinif, degistir }: Ozelli
               const kapali = katilmaz(kod) || !!o.ayrildi
               return (
               <tr className={o.ayrildi ? 'ayrilan' : ''} hidden={arama.gizli(o)}>
-                <td className="soluk">{o.no}</td><OgrenciAdi o={o} />
+                <td className="soluk sabit-no">{o.no}</td><OgrenciAdi o={o} />
                 {olcutler.map(ol => (
                   <td key={ol.id} className="ayrac">
                     <Hucre sutun={ol.id} etiket={`${o.ad} ${ol.ad}`} enFazla={ol.puan} kodlar={false} kapali={kapali} deger={puanlar[o.id]?.[ol.id]}
@@ -190,7 +191,7 @@ function Cizelge({ tur, sekmeler, kilitli, veri, ders, sinif, degistir }: Ozelli
             }} />
           </tbody>
         </table>
-      </div>
+      </SabitTablo>
       </fieldset>
       <KodKarti />
     </div>

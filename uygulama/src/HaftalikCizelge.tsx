@@ -3,6 +3,7 @@ import { Araclar, OgrenciAdi, useArama } from './arayuz'
 import { cizelgeKodlari, harfDuzelt, isaretle, isaretToplami, KOD_ALANI, kodHatasi, kodKullaniliyor, STANDART_KODLAR, VARSAYILAN_GOREVLER, type Tur } from './devam'
 import type { Ders, DevamKodu, Ogrenci, Sinif, Veri } from './model'
 import type { Degistir } from './ortak'
+import { SabitTablo } from './SabitTablo'
 import { Simge } from './Simge'
 import { ayrilabilir, useTaslak } from './taslak'
 import { CizelgeOnizleme, OGRENCI_SUTUNLARI, ogrenciHucreleri } from './Yazdirma'
@@ -155,7 +156,7 @@ export function HaftalikCizelge({ tur, kilitli, veri, ders, sinif, degistir }: O
       {!ders.gun && !kilitli && <p className="uyari">Haftaların listelenmesi için "Ders ayarları" penceresinden ders gününü seçin.</p>}
       {/* Temizlikte önce görev tanımlanır; bölüm ekleme sırasında yer değiştirmez */}
       {tur === 'temizlik' && <IsaretTanimlari key="tanimlar" tur={tur} renk={renk} veri={veri} degistir={degistir} />}
-      <div className="kaydir kart" ref={kaydirma}>
+      <SabitTablo kutu={kaydirma}>
         <table className="tablo devam-tablo">
           <thead>
             <tr>
@@ -181,7 +182,7 @@ export function HaftalikCizelge({ tur, kilitli, veri, ders, sinif, degistir }: O
             {ayrilan.map(satir)}
           </tbody>
         </table>
-      </div>
+      </SabitTablo>
       {kodlar.length > 0 && <section className="kart dolgu"><KodListesi kodlar={kodlar} renk={renk} /></section>}
       {tur === 'devam' && <IsaretTanimlari key="tanimlar" tur={tur} renk={renk} veri={veri} degistir={degistir} />}
 

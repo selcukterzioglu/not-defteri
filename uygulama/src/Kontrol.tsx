@@ -1,3 +1,4 @@
+import { SabitTablo } from './SabitTablo'
 import { useState } from 'react'
 import { Araclar, OgrenciAdi, OgrenciSatirlari, useArama } from './arayuz'
 import { degerMetni, degerYaz, doluSayisi, KONTROL_TURLERI } from './kontrol'
@@ -119,11 +120,11 @@ function CizelgeDuzenle({ ilk, kilitli, veri, ders, sinif, dersiDegistir, kapat 
           </label>
         </fieldset>
       </section>
-      <div className="kaydir kart">
+      <SabitTablo>
         <table className="tablo kontrol-tablo">
           <thead>
             <tr>
-              <th>No</th><th className="ad ayrac">Ad Soyad</th>
+              <th className="sabit-no">No</th><th className="ad ayrac">Ad Soyad</th>
               <th className={c.tur === 'metin' ? 'sol deger' : 'deger'}>{c.tur === 'onay' ? 'Onay' : 'Açıklama'}</th>
             </tr>
           </thead>
@@ -132,7 +133,7 @@ function CizelgeDuzenle({ ilk, kilitli, veri, ders, sinif, dersiDegistir, kapat 
               const kapali = kilitli || !!o.ayrildi
               return (
                 <tr className={o.ayrildi ? 'ayrilan' : ''} hidden={arama.gizli(o)}>
-                  <td className="soluk">{o.no}</td><OgrenciAdi o={o} />
+                  <td className="soluk sabit-no">{o.no}</td><OgrenciAdi o={o} />
                   <td className="deger">
                     {c.tur === 'onay' ? (
                       <input type="checkbox" className="onay" aria-label={`${o.ad} onay`} disabled={kapali} checked={c.degerler[o.id] === true}
@@ -154,7 +155,7 @@ function CizelgeDuzenle({ ilk, kilitli, veri, ders, sinif, dersiDegistir, kapat 
             }} />
           </tbody>
         </table>
-      </div>
+      </SabitTablo>
     </div>
   )
 }

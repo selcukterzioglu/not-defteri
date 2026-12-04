@@ -8,12 +8,14 @@ import { denemeVerisi } from './deneme'
 import { bosVeri, type Veri } from './model'
 import type { Degistir } from './ortak'
 import { ayrilabilir, useTaslak } from './taslak'
-import { yedekAdi, yedekCoz, yedekMetni } from './yedek'
+import { sifreCoz, sifreliMi, type Kilit } from './sifre'
+import { yedekCoz } from './yedek'
+import { yedekIndir } from './yedekIndir'
 import { tarihMetni } from './yil'
 
 const ALANLAR = [['okul', 'Okul adı'], ['ogretmen', 'Öğretmen adı'], ['mudur', 'Müdür adı']] as const
 
-export function Ayarlar({ veri, degistir, yukle }: { veri: Veri; degistir: Degistir; yukle: (v: Veri) => void }) {
+export function Ayarlar({ veri, degistir, yukle, kilit }: { veri: Veri; degistir: Degistir; yukle: (v: Veri) => void; kilit?: Kilit }) {
   const t = useTaslak(veri.ayarlar, ayarlar => degistir(v => void (v.ayarlar = ayarlar)))
   const [durum, setDurum] = useState<HTMLElement | null>(null)
   const [araclar, setAraclar] = useState<HTMLElement | null>(null)
@@ -23,26 +25,39 @@ export function Ayarlar({ veri, degistir, yukle }: { veri: Veri; degistir: Degis
   })
   const [sonuc, setSonuc] = useState<{ tamam: boolean; metin: string }>()
 
-  function yedekle() {
+  const [sifreli, setSifreli] = useState<string>()
+  const [parola, setParola] = useState('')
+
+  async function yedekle() {
     if (t.degisti) return alert('Yedeklemeden önce ayarları kaydedin ya da değişiklikleri geri alın.')
-    const adres = URL.createObjectURL(new Blob([yedekMetni(veri)], { type: 'application/json' }))
-    const bag = document.createElement('a')
-    bag.href = adres
-    bag.download = yedekAdi(veri)
-    bag.click()
-    // İndirme başlamadan adres geri alınmasın
-    setTimeout(() => URL.revokeObjectURL(adres), 1000)
-    setSonuc({ tamam: true, metin: `✓ Yedek indirildi: ${bag.download}` })
+    setSonuc({ tamam: true, metin: `✓ Yedek indirildi: ${await yedekIndir(veri, kilit)}` })
   }
 
   async function geriYukle(dosya: File) {
     setSonuc(undefined)
-    const yedek = yedekCoz(await dosya.text())
+    setSifreli(undefined)
+    const metin = await dosya.text()
+    if (!sifreliMi(metin)) return uygula(metin)
+    setParola('')
+    setSifreli(metin)
+  }
+
+  /** Şifreli yedek, alındığı sıradaki parola ya da kurtarma anahtarıyla açılır. */
+  async function sifreliYukle() {
+    const acilan = await sifreCoz(sifreli!, 'parola', parola) ?? await sifreCoz(sifreli!, 'kurtarma', parola)
+    if (!acilan) return setSonuc({ tamam: false, metin: 'Parola ya da kurtarma anahtarı yanlış. Veriler değiştirilmedi.' })
+    setSonuc(undefined)
+    setSifreli(undefined)
+    uygula(acilan.metin)
+  }
+
+  function uygula(metin: string) {
+    const yedek = yedekCoz(metin)
     if (!yedek) return setSonuc({ tamam: false, metin: 'Bu dosya geçerli bir Not Defteri yedeği değil. Veriler değiştirilmedi.' })
     const { ayarlar, siniflar, dersler } = yedek.veri
     if (!ayrilabilir() || !confirm(
       `Yedek: ${ayarlar.ogretmen || 'Adsız öğretmen'}${yedek.tarih && `, ${tarihMetni(yedek.tarih)}`}, ${siniflar.length} sınıf, ${dersler.length} ders.\n\n` +
-      'Bu profildeki mevcut tüm veriler silinip yedek yüklensin mi?')) return
+      'Bu kullanıcının mevcut tüm verileri silinip yedek yüklensin mi?')) return
     yukle(yedek.veri)
     setSonuc({ tamam: true, metin: '✓ Yedek yüklendi.' })
   }
@@ -72,8 +87,8 @@ export function Ayarlar({ veri, degistir, yukle }: { veri: Veri; degistir: Degis
       <IdariTatiller veri={veri} degistir={degistir} />
       <section className="kart dolgu">
         <div className="satir ara">
-          <div><strong>Yedekle</strong><p className="ipucu">Tüm sınıflar, dersler ve notlar bir dosyaya indirilir.</p></div>
-          <button className="kaydet" onClick={yedekle}><Simge ad="indir" /> Yedeği indir</button>
+          <div><strong>Yedekle</strong><p className="ipucu">Tüm sınıflar, dersler ve notlar bir dosyaya indirilir. İsterseniz bu dosyayı kendi bulut alanınıza yükleyin.</p></div>
+          <button className="kaydet" onClick={() => void yedekle()}><Simge ad="indir" /> Yedeği indir</button>
         </div>
         <div className="satir ara cizgili">
           <div><strong>Geri yükle</strong><p className="ipucu">Yedek dosyasındaki veriler bu profildekilerin yerine geçer.</p></div>
@@ -86,8 +101,15 @@ export function Ayarlar({ veri, degistir, yukle }: { veri: Veri; degistir: Degis
             }} />
           </label>
         </div>
+        {sifreli && (
+          <form className="satir" onSubmit={e => { e.preventDefault(); void sifreliYukle() }}>
+            <label className="alan">Yedek şifreli: parolası ya da kurtarma anahtarı <input type="password" value={parola} onChange={e => setParola(e.target.value)} required autoFocus autoComplete="off" /></label>
+            <button className="kaydet">Yedeği aç</button>
+            <button type="button" onClick={() => setSifreli(undefined)}>Vazgeç</button>
+          </form>
+        )}
         {sonuc && <p role="status" className={sonuc.tamam ? 'tamam' : 'uyari'}>{sonuc.metin}</p>}
-        <p className="ipucu">Yedek dosyası şifresizdir ve öğrenci bilgisi içerir; ortak bilgisayarda bırakmayın.</p>
+        <p className="ipucu">{kilit ? 'Yedek dosyası parolanızla şifrelidir; o yedeği açarken alındığı sıradaki parola istenir.' : 'Yedek dosyası şifresizdir ve öğrenci bilgisi içerir; ortak bilgisayarda ve korumasız bulut alanında bırakmayın.'}</p>
       </section>
       <section className="kart dolgu">
         <div className="satir ara">
@@ -97,7 +119,7 @@ export function Ayarlar({ veri, degistir, yukle }: { veri: Veri; degistir: Degis
           </button>
         </div>
         <div className="satir ara cizgili">
-          <div><strong>Tarayıcı verilerini sil</strong><p className="ipucu">Tüm dersler, sınıflar ve notlar silinir.</p></div>
+          <div><strong>Tüm verileri sil</strong><p className="ipucu">Tüm dersler, sınıflar ve notlar silinir.</p></div>
           <button className="tehlike" onClick={() => ayrilabilir() && confirm('Tüm veriler silinsin mi?') && yukle({ ...bosVeri(), ayarlar: veri.ayarlar })}>Tümünü sil</button>
         </div>
       </section>

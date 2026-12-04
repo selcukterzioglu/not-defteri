@@ -4,6 +4,7 @@ import { Hucre, type Degistir } from './ortak'
 import { ayrilabilir, useTaslak } from './taslak'
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
+import { SabitTablo } from './SabitTablo'
 import { KazanimSimgesi, Simge } from './Simge'
 import { SinavGiris } from './SinavGiris'
 import { SinavRapor } from './SinavRapor'
@@ -109,11 +110,11 @@ export function Notlar({ ozetYeri, kilitli, ayarlar, ders: kayitliDers, birinciD
       </p>
     )}
     {ders.mesem && <p className="ipucu">MESEM: dönem notu için 1. yazılı, 2. yazılı ve 1. performans girilmelidir. 2. performans girilirse ortalama 4'e, girilmezse 3'e bölünür.</p>}
-    <div className="kaydir kart" key={t.surum}>
+    <SabitTablo key={t.surum}>
       <table className="tablo">
         <thead>
           <tr>
-            <th className="sira">Sıra</th><th>No</th><th className="ad ayrac">Ad Soyad</th>
+            <th className="sira">Sıra</th><th className="sabit-no">No</th><th className="ad ayrac">Ad Soyad</th>
             {YAZILILAR.map(([alan, baslik]) => (
               <th key={alan} className="yazili ayrac">
                 <span className="yazili-baslik">
@@ -154,7 +155,7 @@ export function Notlar({ ozetYeri, kilitli, ayarlar, ders: kayitliDers, birinciD
             const yilSonu = seneSonu(kayittan ?? n.birinciDonem, toplam)
             return (
               <tr className={o.ayrildi ? 'ayrilan' : ''} hidden={arama.gizli(o)}>
-                <td className="soluk sira">{i + 1}</td><td className="soluk">{o.no}</td>
+                <td className="soluk sira">{i + 1}</td><td className="soluk sabit-no">{o.no}</td>
                 <OgrenciAdi o={o} />
                 {YAZILILAR.map(([alan, baslik]) => ders.sinavlar?.[alan]
                   ? <td key={alan} className="ayrac"><Salt metin={cizelgeMetni(ders.sinavlar[alan], o.id)} kaynak="Kazanım girişinden gelir" /></td>
@@ -199,7 +200,7 @@ export function Notlar({ ozetYeri, kilitli, ayarlar, ders: kayitliDers, birinciD
           }} />
         </tbody>
       </table>
-    </div>
+    </SabitTablo>
     <KodKarti girmedi />
     </>
   )

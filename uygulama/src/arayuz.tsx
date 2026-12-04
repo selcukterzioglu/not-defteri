@@ -66,7 +66,7 @@ export function OgrenciSatirlari({ sinif, sutun, satir }: { sinif: Sinif; sutun:
   const liste = ogrenciSirasi(sinif)
   return liste.map((o, i) => (
     <Fragment key={o.id}>
-      {o.ayrildi && !liste[i - 1]?.ayrildi && <tr className="ayrilan-basligi"><th colSpan={sutun}>Ayrılan öğrenciler</th></tr>}
+      {o.ayrildi && !liste[i - 1]?.ayrildi && <tr className="ayrilan-basligi"><th colSpan={sutun}><span>Ayrılan öğrenciler</span></th></tr>}
       {satir(o, i)}
     </Fragment>
   ))

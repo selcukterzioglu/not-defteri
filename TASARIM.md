@@ -3,14 +3,13 @@
 Durum: `uygulama/` çalışıyor, veriler tarayıcıda (ayrıntı: INCELEME.md). Rehber: 2026-2027 1. dönem (güncel) ve 2025-2026 2. dönem ders dosyaları (Excel).
 
 ## 1. Yapı
-- Çoklu platform web uygulaması (bilgisayar, tablet, telefon tarayıcısı).
-- Veri sunucusu yok. Her öğretmen Google hesabıyla girer, veriler kendi Drive'ındaki "Not Defteri" klasöründe durur.
-- Uygulamanın kendi dosyaları (kod) ücretsiz bir statik sayfa barındırma hizmetinde yayınlanır. Oraya öğrenci verisi gitmez.
-- Uygulama yalnız kendi oluşturduğu Drive dosyalarına erişir (`drive.file` izni).
-- İnternet olmadan giriş yapılamaz (çevrimdışı çalışma yok).
-- Her öğretmen kendi Google hesabını kullanır.
-- Ortak bilgisayar: veri bilgisayarda saklanmaz, "Çıkış" düğmesi ve hareketsizlikte otomatik kapanma bulunur.
-- Teknik: TypeScript, React, Vite.
+- İnternetsiz çalışır; USB bellekten kullanılır (Windows ve Linux/Pardus).
+- USB'deki başlatıcı program (`uygulama/baslatici`, Go) uygulamayı yalnız o bilgisayara açık bir adreste (127.0.0.1) kendi penceresinde (kurulu Edge, Chrome, Chromium ya da Brave'in adres çubuksuz uygulama penceresi; yoksa tarayıcı sekmesi) sunar, son pencere kapanınca kapanır ve verileri kendi yanındaki `veri` klasörüne yazar. İstekler her çalıştırmada değişen gizli anahtar ister.
+- Her kullanıcının verisi ayrı dosyadadır; `veri/yedekler` altında günlük kopyalar tutulur.
+- Kullanıcı eklenirken giriş biçimi seçilir: parolalı (veri AES-256-GCM ile şifreli, bir kerelik kurtarma anahtarı) ya da parolasız (şifresiz). Kullanıcı adı ve okul adı şifrelenmez.
+- Bulut yedeği elle yapılır: Ayarlar'dan inen yedek dosyası istenen yere yüklenir. Parolalı kullanıcının yedeği şifrelidir.
+- Google girişi ve Drive eşitlemesi kullanılmayacak (4.12.2026 kararı).
+- Teknik: TypeScript, React, Vite; başlatıcı Go.
 
 ## 2. Veriler (öğretmen girer)
 - **Ayarlar:** okul adı, öğretmen adı, müdür adı, işaret listeleri.
@@ -19,7 +18,7 @@ Durum: `uygulama/` çalışıyor, veriler tarayıcıda (ayrıntı: INCELEME.md).
 - **Temrin:** ad, tarih, grup (ders için 2. uygulama notu açılırsa Uygulama 1 / Uygulama 2; kapalıysa tek uygulama), ölçütler ve puanları. Ölçütsüz, doğrudan puanlı da olabilir; ikisi aynı grupta karışabilir. Başka derse kopyalanır. PDF'ten toplu aktarılabilir (toplamı 100 olmayan temrinin ölçütleri önizlemede düzeltilir; her temrin için "Temrin adı" ve "Ölçütler  AD:puan, …, TOPLAM:100"; "Temrin No" ayrı satır ya da birleşik sol sütun olabilir, ölçütler arasında virgül isteğe bağlı).
 - **Notlar:** 1. ve 2. yazılı, proje (görev adıyla).
 
-Drive'da bir ayar ve sınıf listesi dosyası ile her ders için bir dosya (JSON) tutulur. Aynı dosya iki cihazda değiştirilirse üzerine yazmadan önce uyarılır.
+Her kullanıcı için tek JSON dosyası tutulur. Uygulama aynı anda tek sekmede çalışır; kayıt yazılamazsa uyarılır.
 
 ## 3. Hesaplama
 | Durum | Sonuç |
@@ -60,17 +59,19 @@ Akış: eğitim öğretim yılı açılır → o yılın sınıfları açılır 
 Öğrenciler okul numarasına göre sıralanır. Ayrılan öğrenci "Ayrıldı" ile tarihlenir: notları saklanır, girişi kapanır, çizelgelerde altta ayrı bölümde görünür, sınıf özetine girmez; "Geri geldi" ile döner.
 Proje yalnız 2. dönemde görünür ve yalnız "Proje aldı" işaretli öğrenciye girilir; yalnız 2. dönem notuna katılır.
 Takvim: yıl açılırken 1. ve 2. dönem başlangıç/bitiş tarihleri zorunlu, dönem ara tatilleri isteğe bağlıdır; sonradan düzeltilebilir. Ders açılırken haftalık günü seçilir; program değişirse Ders ayarları penceresindeki "Ders gününü değiştir" ile istenen tarihten itibaren yeni gün geçerli olur. Devamsızlık çizelgesi dönemin tüm ders haftalarını gösterir; ara tatil ve resmi tatile gelen günler kendiliğinden kapanır; idari tatil Ayarlar sayfasından gün ve isteğe bağlı açıklama ile eklenir (güncel yılın tüm derslerinde devamsızlık ve temizlik girişi kapanır; girilmiş işaretler saklanır ama sayılmaz). Dini bayramlar 2025-2028 için tanımlıdır; arife ve 28 Ekim yarım gün olduğundan kapatılmaz.
-Giriş ekranı (deneme sürümü): solda daha önce giriş yapanlar listesi, sağda ad ve okul ile yeni giriş. Profiller tarayıcıda, şifresiz; oturum sekme kapanınca biter; sol menüde Çıkış. 2. aşamada Google girişi bunun yerini alır.
-Giriş (2. aşama) → Derslerim → Ders (sekmeler: Devamsızlık, Notlar, Temrinler, Performans, Temizlik; ileride Kontrol) ; Sınıflar ; Ayarlar. Kazanım girişi (yazılı başlığındaki çerçeveli "Kazanım Gir" düğmesi) ve sınav analizi Notlar sekmesinden açılır.
+Giriş ekranı: solda kayıtlı kullanıcılar, sağda yeni kullanıcı (ad, okul, giriş biçimi) ya da parola girişi; oturum sekme kapanınca biter; sol menüde Çıkış ve (USB sürümünde) Uygulamayı kapat.
+Giriş → Derslerim → Ders (sekmeler: Devamsızlık, Notlar, Temrinler, Performans, Temizlik; ileride Kontrol) ; Sınıflar ; Ayarlar. Kazanım girişi (yazılı başlığındaki çerçeveli "Kazanım Gir" düğmesi) ve sınav analizi Notlar sekmesinden açılır.
 Temrinler sekmesi tüm temrin notlarını tek listede gösterir; sütun başındaki "Düzenle" ayrıntıyı, "Temrin ekle" boş giriş ekranını açar.
 Giriş ekranlarında değişiklikler "Kaydet"e basılana kadar kalıcı olmaz; kaydetmeden ayrılırken uyarılır.
 Telefonda tablo yerine öğrenci öğrenci veya hafta hafta giriş görünümü.
 
-Ayarlar'da yedekle ve geri yükle: profilin tüm verisi şifresiz JSON dosyasına iner; geri yükleme onay ister ve mevcut verinin yerine geçer.
+Ayarlar'da yedekle ve geri yükle: profilin tüm verisi JSON dosyasına iner (parolalı kullanıcıda şifreli); geri yükleme onay ister ve mevcut verinin yerine geçer.
 
 Ders ayarları (ders başlığının yanındaki düğmeyle açılan pencere): Devamsızlık, Temrinler, Temizlik ve Kontrol Çizelgesi sekmeleri derse göre açılıp kapatılır; Notlar ve Performans her derste vardır. Temrin kapalıysa uygulama notu yoktur (kayıtlar saklanır). MESEM seçeneği (yeni ders formunda da var): yalnız 1. ve 2. yazılı, 1. ve 2. performans; temrin ve proje yoktur. 1. yazılı, 2. yazılı ve 1. performans girilmeden dönem notu oluşmaz ("Eksik"); 2. performans girilirse 4'e, girilmezse 3'e bölünür. Ayarlar 2. döneme taşınır. Kültür dersi seçeneğinde Temrinler ve Temizlik kapalıdır. Ders türü (MESEM, kültür) ve kullanılacak sekmeler hem yeni ders formunda hem ders ayarlarında seçilir. MESEM'de henüz kaydedilmemiş "Ders içi" çizelgesi 1. performansa yazar.
 
 Görünüm: Apple tarzı renk ve stiller. Aydınlık ve karanlık mod (Ayarlar'da ve sol menü altında), ana renk seçimi (mavi, indigo, mor, sarı, turuncu, yeşil, turkuaz). Seçim tarayıcıda saklanır; çıktılar her zaman açık renklidir. Ayar niteliğindeki seçenekler aç/kapa anahtarıdır ve açıkken ana rengi alır; öğrenci satırlarındaki işaretler onay kutusudur.
+
+Öğrenci tablolarında başlık satırı üstte, No ve Ad Soyad solda sabittir; tablo yana sığmıyorsa ekranın altında kaydırma çubuğu durur. Giriş ekranında parolalı kullanıcı yalnız parolası ya da kurtarma anahtarıyla silinir.
 
 ## 6. Yazdırma
 Yapıldı: not çizelgesi, temrin listesi, tek temrin, performans çizelgeleri, yazılı soru puanları, sınıf listesi, sınav analizi. Önizlemede dikey/yatay seçilir; kaydedilmemiş değişiklik varken yazdırılmaz.
@@ -78,7 +79,7 @@ Her çizelge A4 (dikey/yatay) çıktı verir veya PDF kaydedilir: okul adı baş
 
 ## 7. Aşamalar
 1. Yapıldı: sınıf, ders, temrin, performans, yazılı, hesaplama, sınav analizi, yazdırma.
-2. Google girişi ve Drive kaydı.
+2. Yapıldı: USB sürümü, klasöre kayıt, parolalı kullanıcılar.
 3. Devam, temizlik, kontrol çizelgeleri.
 4. Telefon görünümü.
 

@@ -7,6 +7,7 @@ import { TemrinAktar } from './TemrinAktar'
 import { CizelgeOnizleme, OGRENCI_SUTUNLARI, ogrenciHucreleri } from './Yazdirma'
 import { KodAciklamasi, KodKarti } from './KodAciklamasi'
 import { Araclar, OgrenciAdi, OgrenciSatirlari, Rozet, useArama } from './arayuz'
+import { SabitTablo } from './SabitTablo'
 import { Simge } from './Simge'
 import { katilmaz } from './deger'
 import { OlcutDuzenle, PuanCipi } from './OlcutDuzenle'
@@ -108,11 +109,11 @@ export function Temrinler({ kilitli, veri, ders, sinif, degistir }: Ozellik) {
         {!kilitli && <TemrinAktar ders={ders} ikili={ikili} ekle={yeni => dersiDegistir(d => void d.temrinler.push(...yeni))} />}
       </section>
       {ders.temrinler.length === 0 && <p className="ipucu">Henüz temrin yok.</p>}
-      <div className="kaydir kart">
+      <SabitTablo>
         <table className="tablo">
           <thead>
             <tr>
-              <th>No</th><th className="ad ayrac">Ad Soyad</th>
+              <th className="sabit-no">No</th><th className="ad ayrac">Ad Soyad</th>
               {gruplar.map(grup => (
                 <Fragment key={grup}>
                   {grupta(grup).map(t => (
@@ -130,7 +131,7 @@ export function Temrinler({ kilitli, veri, ders, sinif, degistir }: Ozellik) {
           <tbody>
             <OgrenciSatirlari sinif={sinif} sutun={2 + gruplar.reduce((a, g) => a + grupta(g).length + 1, 0)} satir={o => (
               <tr className={o.ayrildi ? 'ayrilan' : ''} hidden={arama.gizli(o)}>
-                <td className="soluk">{o.no}</td><OgrenciAdi o={o} />
+                <td className="soluk sabit-no">{o.no}</td><OgrenciAdi o={o} />
                 {gruplar.map(grup => (
                   <Fragment key={grup}>
                     {grupta(grup).map(t => <td key={t.id} className="ayrac">{hucre(t, o.id)}</td>)}
@@ -141,7 +142,7 @@ export function Temrinler({ kilitli, veri, ders, sinif, degistir }: Ozellik) {
             )} />
           </tbody>
         </table>
-      </div>
+      </SabitTablo>
       <KodKarti />
     </>
   )
@@ -256,11 +257,11 @@ function TemrinDuzenle({ kilitli, ayarlar, ilk, ikili, ders, sinif, dersiDegisti
       </details>
       {olcutlu && !yuzMu(temrin.olcutler) && <p className="uyari">Ölçüt puanlarının toplamı {toplamPuan}; 100 olmalı.</p>}
 
-      <div className="kaydir kart">
+      <SabitTablo>
         <table className="tablo sik">
           <thead>
             <tr>
-              <th>No</th><th className="ad ayrac">Ad Soyad</th>
+              <th className="sabit-no">No</th><th className="ad ayrac">Ad Soyad</th>
               {temrin.olcutler.map(o => <th key={o.id} className="olcut ayrac" title={o.ad}><span>{o.ad}</span><small>{o.puan}</small></th>)}
               {!olcutlu && <th className="ayrac">Puan</th>}
               <th className="ayrac">Kod</th>
@@ -273,7 +274,7 @@ function TemrinDuzenle({ kilitli, ayarlar, ilk, ikili, ders, sinif, dersiDegisti
               const kapali = katilmaz(k?.kod) || !!o.ayrildi
               return (
                 <tr className={o.ayrildi ? 'ayrilan' : ''} hidden={arama.gizli(o)}>
-                  <td className="soluk">{o.no}</td><OgrenciAdi o={o} />
+                  <td className="soluk sabit-no">{o.no}</td><OgrenciAdi o={o} />
                   {temrin.olcutler.map(ol => (
                     <td key={ol.id} className="ayrac">
                       <Hucre sutun={ol.id} etiket={`${o.ad} ${ol.ad}`} enFazla={ol.puan} kodlar={false} kapali={kapali}
@@ -310,7 +311,7 @@ function TemrinDuzenle({ kilitli, ayarlar, ilk, ikili, ders, sinif, dersiDegisti
             }} />
           </tbody>
         </table>
-      </div>
+      </SabitTablo>
       </fieldset>
       <KodKarti />
     </div>

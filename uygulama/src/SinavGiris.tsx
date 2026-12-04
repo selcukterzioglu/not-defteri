@@ -1,3 +1,4 @@
+import { SabitTablo } from './SabitTablo'
 import { useState } from 'react'
 import { CizelgeOnizleme, OGRENCI_SUTUNLARI, ogrenciHucreleri } from './Yazdirma'
 import { yeniId, type Ayarlar, type Cizelge, type Ders, type Sinif, type Yazili } from './model'
@@ -146,11 +147,11 @@ export function SinavGiris({ kilitli, ayarlar, yazili, ders, sinif, degistir, ka
 
       <h3>Öğrenci puanları</h3>
       {sorular.length === 0 ? <p className="ipucu">Önce soruları ekleyin.</p> : (
-        <div className="kaydir kart">
+        <SabitTablo>
           <table className="tablo sik">
             <thead>
               <tr>
-                <th>No</th><th className="ad ayrac">Ad Soyad</th>
+                <th className="sabit-no">No</th><th className="ad ayrac">Ad Soyad</th>
                 {sorular.map((s, i) => <th key={s.id} className="olcut ayrac" title={s.ad}><span>{i + 1}. soru</span><small>{s.puan}</small></th>)}
                 <th className="sonuc">Toplam</th>
               </tr>
@@ -160,7 +161,7 @@ export function SinavGiris({ kilitli, ayarlar, yazili, ders, sinif, degistir, ka
                 const girmedi = kodlar?.[o.id] === 'G'
                 return (
                   <tr className={o.ayrildi ? 'ayrilan' : ''} hidden={arama.gizli(o)}>
-                    <td className="soluk">{o.no}</td><OgrenciAdi o={o} />
+                    <td className="soluk sabit-no">{o.no}</td><OgrenciAdi o={o} />
                     {sorular.map((s, i) => (
                       <td key={s.id} className="ayrac">
                         <Hucre kapali={!!o.ayrildi} sutun={s.id} etiket={`${o.ad} ${i + 1}. soru`} enFazla={s.puan} kodlar={false}
@@ -181,7 +182,7 @@ export function SinavGiris({ kilitli, ayarlar, yazili, ders, sinif, degistir, ka
               }} />
             </tbody>
           </table>
-        </div>
+        </SabitTablo>
       )}
       </fieldset>
       <KodKarti girmedi />

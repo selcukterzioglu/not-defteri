@@ -9,6 +9,7 @@ const CIZIMLER = {
   yukle: 'M12 16V5M8 9l4-4 4 4M5 20h14',
   arsiv: 'M3 4h18v4H3zM5 8v12h14V8M10 12h4',
   cikis: 'M10 4H5v16h5M15 8l4 4-4 4M19 12H9',
+  kapat: 'M12 3v9M7 6a8 8 0 1 0 10 0',
   sinif: 'M9 5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zM3 20c0-4 2.500-6 6-6s6 2 6 6M16 5.500a3 3 0 0 1 0 6M17 14c2.500.500 4 2.500 4 6',
   ayar: 'M4 7h9M17 7h3M15 5v4M4 17h3M11 17h9M9 15v4',
   arti: 'M12 5v14M5 12h14',

@@ -1,15 +1,39 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { App } from './App'
-import { cikisYap, oturum } from './depo'
+import { cikisYap, oturumuSurdur, type Oturum } from './depo'
 import { Giris } from './Giris'
-import { ayrilabilir } from './taslak'
+import { kasa, programiKapat } from './kasa'
 
 export function Kok() {
-  const [profil, setProfil] = useState(oturum)
-  if (!profil) return <Giris gir={setProfil} />
-  return <App key={profil} profil={profil} cikis={() => {
-    if (!ayrilabilir()) return
-    cikisYap()
-    setProfil(undefined)
-  }} />
+  // null: sürdürülecek oturum aranıyor
+  const [oturum, setOturum] = useState<Oturum | null | undefined>(null)
+  const [kapandi, setKapandi] = useState(false)
+  // Okuma hatasını giriş ekranı gösterir
+  useEffect(() => void oturumuSurdur().then(setOturum, () => setOturum(undefined)), [])
+
+  async function programdanCik() {
+    try {
+      await programiKapat()
+      cikisYap()
+      setKapandi(true)
+      // Uygulama penceresi kendini kapatabilir; tarayıcı sekmesinde ileti kalır
+      window.close()
+    } catch {
+      alert('Program zaten kapanmış olabilir.')
+    }
+  }
+  const kapat = kasa.dosyada ? programdanCik : undefined
+
+  if (kapandi) {
+    return (
+      <main className="baska-sekme">
+        <section className="kart dolgu"><h1>Not Defteri kapandı</h1><p>Bu pencereyi kapatabilir, USB belleği "güvenle kaldır" ile çıkarabilirsiniz.</p></section>
+      </main>
+    )
+  }
+  if (oturum === null) return null
+  if (!oturum) return <Giris gir={setOturum} kapat={kapat} />
+  return <App key={oturum.id} oturum={oturum}
+    cikis={() => { cikisYap(); setOturum(undefined) }}
+    kapat={kapat} />
 }
