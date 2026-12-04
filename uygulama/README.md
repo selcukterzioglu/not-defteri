@@ -6,6 +6,7 @@ Gereken: Node.js 24 (Arch/CachyOS: `sudo pacman -S nodejs npm`).
     npm run dev     # ekranda yazan adresi tarayıcıda açın
     npm test        # hesaplama testleri
     npm run build
+    npm run usb     # kurulum istemeyen tek dosyalık sürüm: ../dagitim/Not Defteri/
 
 Yedek alma ve geri yükleme: Ayarlar.
 Açılışta giriş ekranı gelir; her öğretmen profilinin verisi ayrıdır (şifre yoktur).

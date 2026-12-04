@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import sablonAdresi from './temrin-sablonu.docx?url'
 import { yeniId, type Ders, type Grup, type Olcut, type Temrin } from './model'
 import { OlcutDuzenle } from './OlcutDuzenle'
 import { Simge } from './Simge'
@@ -82,7 +83,7 @@ export function TemrinAktar({ ders, ikili, ekle }: { ders: Ders; ikili: boolean;
       <details>
         <summary>PDF nasıl hazırlanır?</summary>
         <ol>
-          <li><a href={`${import.meta.env.BASE_URL}temrin-sablonu.docx`} download>Boş şablonu indirin</a> (Word ya da LibreOffice ile açılır).</li>
+          <li><a href={sablonAdresi} download="temrin-sablonu.docx">Boş şablonu indirin</a> (Word ya da LibreOffice ile açılır).</li>
           <li>Her temrin için "Temrin adı" ve "Ölçütler" satırlarını doldurun. Daha çok temrin için bu iki satırı kopyalayıp alta yapıştırın.</li>
           <li>Ölçütleri her satıra bir tane, <code>AD:puan</code> biçiminde yazın (ör. <code>ÖNLÜK:5</code>). Puanların toplamı 100 olmalı.</li>
           <li>Ölçüt adında <code>:</code> ve <code>,</code> kullanmayın. Tablonun dışına yazı eklemeyin.</li>

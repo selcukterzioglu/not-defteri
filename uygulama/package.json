@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "usb": "tsc --noEmit && node scripts/usb.mjs",
     "test": "vitest run"
   },
   "dependencies": {
