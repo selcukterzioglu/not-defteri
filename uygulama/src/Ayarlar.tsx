@@ -58,6 +58,16 @@ export function Ayarlar({ veri, degistir, yukle }: { veri: Veri; degistir: Degis
           <label key={alan} className="alan">{etiket} <input value={t.taslak[alan]} onChange={e => t.degistir(a => void (a[alan] = e.target.value))} /></label>
         ))}
       </section>
+      <section className="kart dolgu">
+        <div className="satir ara">
+          <div><strong>Koordinatörlük</strong><p className="ipucu">Göreviniz yoksa kapatın: menüden kalkar, girdikleriniz saklanır.</p></div>
+          <label className="secim-satiri">
+            <input type="checkbox" role="switch" checked={!veri.koordinatorluk?.gorevYok}
+              onChange={e => { const gorevli = e.target.checked; degistir(v => void (v.koordinatorluk = { ...v.koordinatorluk, gorevYok: !gorevli || undefined })) }} />
+            Koordinatörlük görevim var
+          </label>
+        </div>
+      </section>
       <GorunumAyari />
       <IdariTatiller veri={veri} degistir={degistir} />
       <section className="kart dolgu">

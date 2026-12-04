@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { aylikForm, eskiyenDuzeltmeler, planAnahtari, yilAylari, ziyaretHatasi } from './koordinator'
-import { HAZIR_PLAN } from './koordinatorPlani'
 import { bosVeri, type Yil, type Ziyaret } from './model'
+
+/** Uydurma plan: her haftanın işi kendi adını taşır. */
+const PLAN: Record<string, string> = Object.fromEntries(
+  ([[9, [3, 4, 5]], [10, [1, 2, 3, 4]], [11, [1, 2, 3, 4]], [1, [1, 2, 3, 4]], [2, [1, 2, 3, 4]], [3, [1, 2, 3, 4, 5]]] as const)
+    .flatMap(([ay, haftalar]) => haftalar.map(h => [`${ay}-${h}`, `İş ${ay}-${h}`])))
+Object.assign(PLAN, { '11-3': 'ARA TATİL', '1-4': 'YARIYIL TATİLİ', '2-1': 'YARIYIL TATİLİ', '3-2': 'ARA TATİL' })
+const K = { plan: PLAN }
 
 const z = (id: string, gun: number, bas: string, bit: string): Ziyaret => ({ id, isletme: `İşletme ${id}`, gun, bas, bit })
 const yil: Yil = {
@@ -26,19 +32,19 @@ describe('yıllık plandaki hafta', () => {
 
 describe('aylık görev formu', () => {
   it('haftaları tarih ve saat sırasıyla, plandaki işle verir', () => {
-    const form = aylikForm(yil, undefined, '2026-11')
+    const form = aylikForm(yil, K, '2026-11')
     expect(form.map(b => b.anahtar)).toEqual(['2026-11-03', '2026-11-10', '2026-11-17', '2026-11-24'])
     expect(form[0].satirlar.map(s => `${s.tarih} ${s.ziyaret.id}`)).toEqual(['2026-11-03 a', '2026-11-03 b', '2026-11-04 c'])
-    expect(form[0].yazi).toBe(HAZIR_PLAN['11-1'])
+    expect(form[0].yazi).toBe(PLAN['11-1'])
     expect(form[2].yazi).toBe('ARA TATİL')
   })
   it('tatil günü haftanın bloğunu böler', () => {
-    const form = aylikForm({ ...yil, idari: [{ tarih: '2026-11-04' }] }, undefined, '2026-11')
-    expect(form.slice(0, 2).map(b => [b.anahtar, b.yazi])).toEqual([['2026-11-03', HAZIR_PLAN['11-1']], ['2026-11-04', 'İDARİ TATİL']])
+    const form = aylikForm({ ...yil, idari: [{ tarih: '2026-11-04' }] }, K, '2026-11')
+    expect(form.slice(0, 2).map(b => [b.anahtar, b.yazi])).toEqual([['2026-11-03', PLAN['11-1']], ['2026-11-04', 'İDARİ TATİL']])
   })
   it('ders yılı dışındaki günler yazılmaz, yarıyıl tatili belirtilir', () => {
-    expect(aylikForm(yil, undefined, '2026-09')[0].anahtar).toBe('2026-09-15')
-    expect(aylikForm(yil, undefined, '2027-01').at(-1)!.yazi).toBe('YARIYIL TATİLİ')
+    expect(aylikForm(yil, K, '2026-09')[0].anahtar).toBe('2026-09-15')
+    expect(aylikForm(yil, K, '2027-01').at(-1)!.yazi).toBe('YARIYIL TATİLİ')
   })
   it('değiştirilen plan ve elle düzeltme kullanılır', () => {
     const form = aylikForm(yil, { plan: { '11-1': 'Yeni iş' }, duzeltmeler: { '2026-11-10': 'Elle' } }, '2026-11')
@@ -48,8 +54,8 @@ describe('aylık görev formu', () => {
 
 describe('takvim değişince', () => {
   const tk = yil.takvim!
-  const yazilar = (y: Yil, ay: string) => aylikForm(y, undefined, ay).map(b => b.yazi)
-  const P = (a: string) => HAZIR_PLAN[a]
+  const yazilar = (y: Yil, ay: string) => aylikForm(y, K, ay).map(b => b.yazi)
+  const P = (a: string) => PLAN[a]
 
   it('ara tatil başka haftaya alınınca faaliyetler kayar', () => {
     const y = { ...yil, takvim: { ...tk, ara1: { bas: '2026-11-09', bit: '2026-11-13' } } }
@@ -69,7 +75,7 @@ describe('takvim değişince', () => {
       .toEqual([P('3-1'), 'ARA TATİL', P('3-3'), P('3-4'), P('3-5')])
   })
   it('yazısı değişen haftaların elle düzeltmesini bildirir', () => {
-    const veri = { ...bosVeri(), yillar: [yil], koordinatorluk: { duzeltmeler: { '2026-11-03': 'a', '2026-11-10': 'b' } } }
+    const veri = { ...bosVeri(), yillar: [yil], koordinatorluk: { ...K, duzeltmeler: { '2026-11-03': 'a', '2026-11-10': 'b' } } }
     expect(eskiyenDuzeltmeler(veri, yil.ad, { ...tk, ara1: { bas: '2026-11-09', bit: '2026-11-13' } })).toEqual(['2026-11-10'])
     expect(eskiyenDuzeltmeler(veri, yil.ad, tk)).toEqual([])
   })

@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { AylikGorevFormu } from './AylikGorevFormu'
 import { Araclar, SayfaBasligi } from './arayuz'
 import { AYLAR, ayAdi, bosZiyaret, planYazisi, yilAylari, ziyaretHatasi, ziyaretSirasi } from './koordinator'
-import { HAZIR_PLAN } from './koordinatorPlani'
 import { planOku } from './planAktar'
 import { yeniId, type Veri, type Yil, type Ziyaret } from './model'
 import type { Degistir } from './ortak'
@@ -46,9 +45,9 @@ function YilSayfasi({ veri, yil, degistir }: { veri: Veri; yil: Yil; degistir: D
     const yeni = await dosya.arrayBuffer().then(b => planOku(new Uint8Array(b))).catch(() => undefined)
     const sayi = Object.keys(yeni ?? {}).length
     if (!yeni || !sayi) {
-      return setAktarma({ tamam: false, metin: `"${dosya.name}" içinde yıllık plan okunamadı. Excel dosyasında AY, HAFTA ve Planlanan Faaliyetler ilk üç sütunda olmalı. Plan değiştirilmedi.` })
+      return setAktarma({ tamam: false, metin: `"${dosya.name}" içinde yıllık plan okunamadı. Dosyada AY, HAFTA ve Planlanan Faaliyetler sütunlu bir tablo olmalı; PDF'te tablo çizgileri bulunmalı (taranmış belge okunamaz). Plan değiştirilmedi.` })
     }
-    if (!confirm(`"${dosya.name}" dosyasından ${sayi} haftalık plan okundu. Mevcut planın yerine geçsin mi?`)) return
+    if (!confirm(`"${dosya.name}" dosyasından ${sayi} haftalık plan okundu. ${plan ? 'Mevcut planın yerine geçsin mi?' : 'Plan yüklensin mi?'}`)) return
     t.degistir(x => void (x.plan = yeni))
     setAktarma({ tamam: true, metin: `✓ ${sayi} hafta okundu. Aşağıdan kontrol edip Kaydet'e basın.` })
   }
@@ -81,7 +80,7 @@ function YilSayfasi({ veri, yil, degistir }: { veri: Veri; yil: Yil; degistir: D
         </div>
       </SayfaBasligi>
       <YerlerBaglami.Provider value={{ durum, araclar }}><Araclar taslak={{ ...t, vazgec: () => { setAktarma(undefined); t.vazgec() } }} kaydet={kaydet} /></YerlerBaglami.Provider>
-      {aySecimi && <AySecimi yil={yil} sec={a => { setAySecimi(false); setAy(a) }} kapat={() => setAySecimi(false)} />}
+      {aySecimi && <AySecimi planVar={!!veri.koordinatorluk?.plan} yil={yil} sec={a => { setAySecimi(false); setAy(a) }} kapat={() => setAySecimi(false)} />}
 
       <section className="kart dolgu">
         <strong>Haftalık işletme ziyaretleri</strong>
@@ -122,24 +121,25 @@ function YilSayfasi({ veri, yil, degistir }: { veri: Veri; yil: Yil; degistir: D
 
       <section className="kart dolgu">
         <div className="satir ara">
-          <div><strong>Yıllık planı yenile</strong><p className="ipucu">Plan değiştiğinde yeni Excel dosyasını (.xlsx, .xlsm) seçin.</p></div>
+          <div><strong>{plan ? 'Yıllık planı yenile' : 'Yıllık planı yükle'}</strong><p className="ipucu">Okulunuzun koordinatörlük yıllık planını Excel (.xlsx, .xlsm) ya da PDF olarak seçin.</p></div>
           <label className="dosya-dugmesi">
             <Simge ad="yukle" /> Plan dosyası seç
-            <input type="file" accept=".xlsx,.xlsm" onChange={e => {
+            <input type="file" accept=".xlsx,.xlsm,.pdf,application/pdf" onChange={e => {
               const dosya = e.target.files?.[0]
               e.target.value = ''
               if (dosya) void planYenile(dosya)
             }} />
           </label>
         </div>
+        {!plan && <p className="uyari">Henüz plan yok: aylık formda "Yaptığı İş" sütununa yalnız tatiller yazılır.</p>}
         {aktarma && (t.degisti || !aktarma.tamam) && <p role="status" className={aktarma.tamam ? 'tamam' : 'uyari'}>{aktarma.metin}</p>}
       </section>
 
       <details className="kart katlanir">
-        <summary>Yıllık çalışma planı {plan && <span className="cip">değiştirildi</span>}</summary>
+        <summary>Yıllık çalışma planı {!plan && <span className="cip sari">yüklenmedi</span>}</summary>
         <div className="govde">
           <p className="ipucu">Formdaki "Yaptığı İş" sütunu bu plandan doldurulur. Ayın faaliyetleri sırayla o ayın ders haftalarına dağıtılır; Derslerim'deki dönem tarihleri değişince formlar da buna göre kayar.</p>
-          {plan && <div className="satir"><button onClick={() => confirm('Plandaki değişiklikleriniz silinip hazır plana dönülsün mü?') && t.degistir(x => void (x.plan = null))}><Simge ad="gerial" /> Hazır plana dön</button></div>}
+          {plan && <div className="satir"><button className="tehlike" onClick={() => confirm('Yıllık plan silinsin mi?') && t.degistir(x => void (x.plan = null))}><Simge ad="sil" /> Planı sil</button></div>}
           {[9, 10, 11, 12, 1, 2, 3, 4, 5, 6].map(a => (
             <fieldset key={a} className="plan-ayi">
               <legend>{AYLAR[a - 1]}</legend>
@@ -148,7 +148,7 @@ function YilSayfasi({ veri, yil, degistir }: { veri: Veri; yil: Yil; degistir: D
                 return (
                   <label key={hafta} className="alan">{hafta}. hafta
                     <textarea rows={2} value={planYazisi({ plan: plan ?? undefined }, anahtar)}
-                      onChange={e => t.degistir(x => void (x.plan = { ...(x.plan ?? HAZIR_PLAN), [anahtar]: e.target.value }))} />
+                      onChange={e => t.degistir(x => void (x.plan = { ...x.plan, [anahtar]: e.target.value }))} />
                   </label>
                 )
               })}
@@ -160,7 +160,7 @@ function YilSayfasi({ veri, yil, degistir }: { veri: Veri; yil: Yil; degistir: D
   )
 }
 
-function AySecimi({ yil, sec, kapat }: { yil: Yil; sec: (ay: string) => void; kapat: () => void }) {
+function AySecimi({ planVar, yil, sec, kapat }: { planVar: boolean; yil: Yil; sec: (ay: string) => void; kapat: () => void }) {
   const pencere = useRef<HTMLDialogElement>(null)
   const aylar = yilAylari(yil.ad)
   const simdi = bugun().slice(0, 7)
@@ -176,6 +176,7 @@ function AySecimi({ yil, sec, kapat }: { yil: Yil; sec: (ay: string) => void; ka
               {aylar.map(a => <option key={a} value={a}>{ayAdi(a)}</option>)}
             </select>
           </label>
+          {!planVar && <p className="uyari">Yıllık plan yüklenmedi; "Yaptığı İş" sütunu boş kalır.</p>}
           {!yil.takvim && <p className="uyari">Dönem tarihleri girilmediği için tatiller ve ders yılı sınırları dikkate alınmaz.</p>}
         </div>
         <footer><button className="kaydet">Raporu hazırla</button></footer>

@@ -18,8 +18,10 @@ export interface Yil {
 /** gun: 1 Pazartesi … 7 Pazar; saatler ss:dd. */
 export interface Ziyaret { id: string; isletme: string; gun: number; bas: string; bit: string }
 export interface Koordinatorluk {
+  /** Öğretmenin koordinatörlük görevi yok: menü gizlenir, girilenler saklanır. */
+  gorevYok?: boolean
   mudurYrd?: string
-  /** "ay-hafta" (ör. "11-1") → yapılacak iş; yoksa hazır yıllık plan kullanılır. */
+  /** "ay-hafta" (ör. "11-1") → yapılacak iş; okulun yıllık planından yüklenir. */
   plan?: Record<string, string>
   /** Aylık formda elle değiştirilen "Yaptığı İş" yazıları: bloğun ilk tarihi → yazı. */
   duzeltmeler?: Record<string, string>

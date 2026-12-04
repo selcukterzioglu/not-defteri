@@ -1,5 +1,4 @@
 // İşletmelerde meslek eğitimi: haftalık ziyaretlerden aylık görev formu.
-import { HAZIR_PLAN } from './koordinatorPlani'
 import type { Aralik, Koordinatorluk, Takvim, Veri, Yil, Ziyaret } from './model'
 import { gunEkle, haftaninGunu, kapanma } from './takvim'
 
@@ -23,7 +22,7 @@ export function planAnahtari(t: string) {
   return `${Number(sali.slice(5, 7))}-${Math.ceil(Number(sali.slice(8)) / 7)}`
 }
 
-export const planYazisi = (k: Koordinatorluk | undefined, anahtar: string) => (k?.plan ?? HAZIR_PLAN)[anahtar] ?? ''
+export const planYazisi = (k: Koordinatorluk | undefined, anahtar: string) => k?.plan?.[anahtar] ?? ''
 
 const icinde = (t: string, a: Aralik | undefined) => !!a && t >= a.bas && t <= a.bit
 const tatilYazisi = (s: string) => /^(ARA|YARIYIL) TATİLİ?$/.test(s.trim().toLocaleUpperCase('tr'))

@@ -17,7 +17,7 @@ export function KenarMenu({ veri, sayfa, dersId, git, dersAc, cikis }: {
     <aside className="kenar">
       <strong className="marka"><span><Simge ad="defter" /></span>Not Defteri</strong>
       <nav aria-label="Ana menü">
-        {SAYFALAR.map(([hedef, ad, simge]) => (
+        {SAYFALAR.filter(([hedef]) => hedef !== 'koordinatorluk' || !veri.koordinatorluk?.gorevYok).map(([hedef, ad, simge]) => (
           <button key={hedef} aria-current={sayfa === hedef ? 'page' : undefined} onClick={() => git(hedef)}><Simge ad={simge} /> {ad}</button>
         ))}
       </nav>

@@ -4,4 +4,4 @@ import isci from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url'
 
 GlobalWorkerOptions.workerSrc = isci
 
-export { pdfSatirlari } from './pdfOku'
+export { pdfSatirlari, pdfTablo } from './pdfOku'
