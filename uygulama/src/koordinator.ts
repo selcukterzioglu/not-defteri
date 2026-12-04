@@ -2,6 +2,9 @@
 import type { Aralik, Koordinatorluk, Takvim, Veri, Yil, Ziyaret } from './model'
 import { gunEkle, haftaninGunu, kapanma } from './takvim'
 
+export const FORM_ADI = 'İşletmelerde Meslek Eğitimi Uygulamasında Görevli Koordinatör Öğretmenin Aylık Görev Formu'
+export const ACIKLAMA = 'AÇIKLAMALAR : Bu form her koordinatör öğretmen tarafından aylık olarak tutulur. Her görev için en geç görev bitimini takip eden mesai günü başlangıcında koordinatör müdür yardımcısına imzalatılır. Bu form ay sonunda okul müdürüne teslim edilir. Koordinatör öğretmen, kontrol esnasında öğrencilerin; başarı, devam ve disiplin konularında acilen bildirilmesi gerekli görülen hususlarla ilgili olarak ayrıca bir rapor hazırlayarak zamanında okul müdürlüğüne verir. (Yön. Mad. 22/f)'
+
 export const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık']
 
 /** Eğitim yılının form hazırlanan ayları (Eylül – Haziran), yyyy-aa. */

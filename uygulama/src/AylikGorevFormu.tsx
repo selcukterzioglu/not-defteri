@@ -1,11 +1,10 @@
 // Koordinatör öğretmenin aylık görev formu: A4 dikey çıktı.
-import { AYLAR, aylikForm } from './koordinator'
+import { gorevFormuAdi, gorevFormuXlsx } from './gorevFormuXlsx'
+import { ACIKLAMA, AYLAR, aylikForm, FORM_ADI } from './koordinator'
 import type { Veri, Yil } from './model'
 import type { Degistir } from './ortak'
 import { Simge } from './Simge'
 import { tarihMetni } from './yil'
-
-const ACIKLAMA = 'AÇIKLAMALAR : Bu form her koordinatör öğretmen tarafından aylık olarak tutulur. Her görev için en geç görev bitimini takip eden mesai günü başlangıcında koordinatör müdür yardımcısına imzalatılır. Bu form ay sonunda okul müdürüne teslim edilir. Koordinatör öğretmen, kontrol esnasında öğrencilerin; başarı, devam ve disiplin konularında acilen bildirilmesi gerekli görülen hususlarla ilgili olarak ayrıca bir rapor hazırlayarak zamanında okul müdürlüğüne verir. (Yön. Mad. 22/f)'
 
 export function AylikGorevFormu({ veri, yil, ay, degistir, kapat }: { veri: Veri; yil: Yil; ay: string; degistir: Degistir; kapat: () => void }) {
   const { okul, ogretmen, mudur } = veri.ayarlar
@@ -13,6 +12,16 @@ export function AylikGorevFormu({ veri, yil, ay, degistir, kapat }: { veri: Veri
   const satirSayisi = bloklar.reduce((n, b) => n + b.satirlar.length, 0)
   const duzeltilen = bloklar.filter(b => b.yazi !== b.hazir)
   const eksik = [!okul && 'okul adı', !ogretmen && 'öğretmen adı', !mudur && 'müdür adı'].filter(Boolean)
+
+  function excelIndir() {
+    const adres = URL.createObjectURL(new Blob([gorevFormuXlsx(veri, yil, ay)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }))
+    const bag = document.createElement('a')
+    bag.href = adres
+    bag.download = gorevFormuAdi(ay)
+    bag.click()
+    // İndirme başlamadan adres geri alınmasın
+    setTimeout(() => URL.revokeObjectURL(adres), 1000)
+  }
 
   function yaziDegistir(anahtar: string, yazi: string | undefined) {
     degistir(v => {
@@ -34,13 +43,14 @@ export function AylikGorevFormu({ veri, yil, ay, degistir, kapat }: { veri: Veri
           </button>
         )}
         <button className="kaydet" disabled={!satirSayisi} onClick={() => window.print()}><Simge ad="yazdir" /> Yazdır / PDF kaydet</button>
+        <button disabled={!satirSayisi} onClick={excelIndir}><Simge ad="indir" /> Excel olarak indir</button>
       </div>
       <p className="ipucu yazdirma-disi">"Yaptığı İş" yazılarını burada değiştirebilirsiniz; değişiklik kendiliğinden saklanır.</p>
       {eksik.length > 0 && <p className="uyari yazdirma-disi">Ayarlar'da boş: {eksik.join(', ')}.</p>}
 
       <div className="form-baslik">
         <div>{okul.toLocaleUpperCase('tr')}</div>
-        <div>İşletmelerde Meslek Eğitimi Uygulamasında Görevli Koordinatör Öğretmenin Aylık Görev Formu</div>
+        <div>{FORM_ADI}</div>
       </div>
       <div className="form-kimlik">
         <span>Öğretmenin Adı ve Soyadı : {ogretmen}</span>
