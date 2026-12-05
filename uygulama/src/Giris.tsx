@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { anahtarlaGir, girisYap, kurtarmaylaGir, parolaylaGir, profilEkle, profiller, profilSil, profilYukle, type Oturum, type Profil } from './depo'
 import { kasa } from './kasa'
+import logoAcik from './logo-acik.svg'
 import logo from './logo.svg'
 import { Pencere } from './Pencere'
 import { ParolaOlcutleri } from './ParolaOlcutleri'
@@ -108,7 +109,10 @@ export function Giris({ gir, kapat }: { gir: (o: Oturum) => void; kapat?: () => 
         {kapat && <button onClick={kapat}><Simge ad="kapat" /> Uygulamayı kapat</button>}
       </div>
 
-      <img className="giris-logo" src={logo} width={255} height={63} alt="Selçuk Terzioğlu — Elektronik Öğretmeni" />
+      {/* Temaya uyan sürüm görünür */}
+      {([['acik', logoAcik], ['koyu', logo]] as const).map(([tema, kaynak]) => (
+        <img key={tema} className={`giris-logo ${tema}-logo`} src={kaynak} width={255} height={63} alt="Selçuk Terzioğlu — Elektronik Öğretmeni" />
+      ))}
 
       {acik && (
         <Pencere key={'profil' in acik ? acik.tur + acik.profil.id : acik.tur} alt={false} kapat={kapatPencere}

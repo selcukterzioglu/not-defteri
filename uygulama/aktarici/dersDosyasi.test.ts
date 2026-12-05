@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { donemNotu, temrinSonucu } from '../src/hesap'
 import { yaziliNotu } from '../src/performans'
-import { yeniKilit } from '../src/sifre'
+import { kurtarmaUret, yeniKilit } from '../src/sifre'
 import { yedekAc, yedekPaketle } from '../src/yedek'
 import type { Sayfa } from '../src/xlsxOku'
 import { dersDosyasiCoz, isaretler, tarihCoz, veriOlustur } from './dersDosyasi'
@@ -95,6 +95,13 @@ describe('Excel ders dosyası', () => {
     const { kilit } = await yeniKilit('Deneme-Parola')
     const acilan = await yedekAc(await yedekPaketle(veri, kilit), ['Deneme-Parola'])
     expect(acilan).toMatchObject({ parolali: true, parola: 'Deneme-Parola', veri })
+  }, 30_000)
+  it('parolasız dosya üretilen anahtarla açılır', async () => {
+    const { veri } = hazirla()
+    const { kilit, kurtarma } = await yeniKilit(undefined, kurtarmaUret())
+    const dosyasi = await yedekPaketle(veri, kilit)
+    expect(await yedekAc(dosyasi)).toBe('sir')
+    expect(await yedekAc(dosyasi, [kurtarma])).toMatchObject({ parolali: false, kurtarma, veri })
   }, 30_000)
   it('başka bir Excel dosyasını reddeder', () => {
     expect(() => dersDosyasiCoz([sayfa('Sayfa1', { A1: 'x' })])).toThrow()

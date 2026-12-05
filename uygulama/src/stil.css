@@ -475,6 +475,7 @@ th.yazili button, .tablo th.temrin button { border-color: transparent; backgroun
 .deneme-notu { display: flex; align-items: center; gap: .5rem; margin: 1.6rem 0 0; padding: .55rem 1.1rem; border: 1px solid var(--sari-kenar); border-radius: 2rem; background: var(--sari-soft); color: var(--turuncu); font-size: .78rem; line-height: 1.45; }
 .giris-alt { justify-content: center; margin-top: 1.2rem; }
 .giris-logo { position: fixed; right: 1.25rem; bottom: 1.25rem; }
+:root:not([data-tema=koyu]) .koyu-logo, :root[data-tema=koyu] .acik-logo { display: none; }
 /* Küçük ekranda içeriğin üstüne binmesin diye akışta, en altta durur */
 @media (max-width: 52rem), (max-height: 44rem) { .giris-logo { position: static; align-self: flex-end; width: 12.75rem; height: auto; margin-top: 1.5rem; } }
 .giris-kutu { display: flex; flex-direction: column; gap: .9rem; width: min(26rem, 100%); padding: 1.8rem; text-align: left; }

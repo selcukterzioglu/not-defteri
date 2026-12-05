@@ -1,7 +1,7 @@
 import { StrictMode, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ParolaOlcutleri } from '../src/ParolaOlcutleri'
-import { parolaKurali, yeniKilit } from '../src/sifre'
+import { kurtarmaUret, parolaKurali, yeniKilit } from '../src/sifre'
 import { TakvimAlanlari, useTakvim } from '../src/TakvimAlanlari'
 import { xlsxOku } from '../src/xlsxOku'
 import { yedekAdi, yedekPaketle } from '../src/yedek'
@@ -71,25 +71,29 @@ function Onizleme({ cozum }: { cozum: Cozum }) {
     const ilk = (tur: Cizelgeler) => Object.fromEntries(listeler[tur].map(i => [i.yazi, i.oneri]))
     return { devam: ilk('devam'), temizlik: ilk('temizlik') }
   })
+  const [parolali, setParolali] = useState<boolean>()
+  // Parolasız dosyanın anahtarı; yeniden indirilince değişmez
+  const [anahtar] = useState(kurtarmaUret)
   const [parola, setParola] = useState('')
   const [tekrar, setTekrar] = useState('')
-  const [durum, setDurum] = useState<{ tamam: boolean; metin: string }>()
+  const [durum, setDurum] = useState<{ tamam: boolean; metin: string; anahtar?: string }>()
   const [suruyor, setSuruyor] = useState(false)
-  const eksik = !ogretmen.trim() ? 'Öğretmen adını yazın.' : t.hata || (parolaKurali(parola) ? 'Parola belirleyin.' : parola !== tekrar ? 'Parolalar aynı değil.' : '')
+  const parolaEksigi = parolali === undefined ? 'Giriş biçimini seçin.' : !parolali ? '' : parolaKurali(parola) ? 'Parola belirleyin.' : parola !== tekrar ? 'Parolalar aynı değil.' : ''
+  const eksik = !ogretmen.trim() ? 'Öğretmen adını yazın.' : t.hata || parolaEksigi
 
   async function indir() {
     setSuruyor(true)
     setDurum(undefined)
     try {
       const veri = veriOlustur(cozum, { ogretmen, okul, takvim: t.takvim, dersAdlari: adlar, esleme })
-      const { kilit } = await yeniKilit(parola)
+      const { kilit } = parolali ? await yeniKilit(parola) : await yeniKilit(undefined, anahtar)
       const adres = URL.createObjectURL(new Blob([await yedekPaketle(veri, kilit)], { type: 'application/zip' }))
       const bag = document.createElement('a')
       bag.href = adres
       bag.download = yedekAdi(veri)
       bag.click()
       setTimeout(() => URL.revokeObjectURL(adres), 1000)
-      setDurum({ tamam: true, metin: `✓ ${bag.download} indirildi. Not Defteri'nin giriş ekranında "Yedekten oturum aç / kurtar" deyip bu dosyayı seçin ve parolanızı yazın. Yükledikten sonra indirilen dosyayı silin.` })
+      setDurum({ tamam: true, metin: `✓ ${bag.download} indirildi. Not Defteri'nin giriş ekranında "Yedekten oturum aç / kurtar" deyip bu dosyayı seçin ve ${parolali ? 'parolanızı' : 'aşağıdaki dosya anahtarını'} yazın. Yükledikten sonra indirilen dosyayı silin.`, anahtar: parolali ? undefined : anahtar })
     } catch (e) {
       setDurum({ tamam: false, metin: `Dosya hazırlanamadı: ${mesaj(e)}` })
     }
@@ -135,12 +139,33 @@ function Onizleme({ cozum }: { cozum: Cozum }) {
         <label className="alan">Okul adı <input value={okul} onChange={e => setOkul(e.target.value)} /></label>
         <p className="ipucu">Dönem tarihleri: dosyadaki dönemin tarihleri haftalardan alındı, denetleyin; öteki dönemi de girin.</p>
         <TakvimAlanlari deger={t.deger} setDeger={t.setDeger} />
-        <label className="alan">Not Defteri parolanız <input type="password" value={parola} onChange={e => setParola(e.target.value)} autoComplete="new-password" /></label>
-        <label className="alan">Parola (tekrar) <input type="password" value={tekrar} onChange={e => setTekrar(e.target.value)} autoComplete="new-password" /></label>
-        <ParolaOlcutleri parola={parola} tekrar={tekrar} />
+        <fieldset className="giris-bicimi">
+          <legend>Giriş biçimi</legend>
+          <label className="secim-satiri">
+            <input type="radio" name="bicim" checked={parolali === true} onChange={() => { setParolali(true); setDurum(undefined) }} />
+            <span><strong>Parolalı</strong><small>Programa parolayla girilir.</small></span>
+          </label>
+          <label className="secim-satiri">
+            <input type="radio" name="bicim" checked={parolali === false} onChange={() => { setParolali(false); setDurum(undefined) }} />
+            <span><strong>Parolasız</strong><small>Bir dosya anahtarı üretilir; program yüklerken bir kez sorar, sonra tek tıkla girilir.</small></span>
+          </label>
+        </fieldset>
+        {parolali && (
+          <>
+            <label className="alan">Not Defteri parolanız <input type="password" value={parola} onChange={e => setParola(e.target.value)} autoComplete="new-password" /></label>
+            <label className="alan">Parola (tekrar) <input type="password" value={tekrar} onChange={e => setTekrar(e.target.value)} autoComplete="new-password" /></label>
+            <ParolaOlcutleri parola={parola} tekrar={tekrar} />
+          </>
+        )}
         <button className="kaydet" disabled={!!eksik || suruyor} onClick={() => void indir()}>{suruyor ? 'Hazırlanıyor…' : 'Program dosyasını indir'}</button>
         {eksik && <p className="ipucu">{eksik}</p>}
         {durum && <p role="status" className={durum.tamam ? 'tamam' : 'uyari'}>{durum.metin}</p>}
+        {durum?.anahtar && (
+          <>
+            <p className="kurtarma-anahtari">{durum.anahtar}</p>
+            <p className="uyari">Bu anahtarı şimdi yazın: sayfa kapanınca bir daha gösterilmez ve anahtar olmadan indirilen dosya açılamaz.</p>
+          </>
+        )}
       </section>
     </>
   )
