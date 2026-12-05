@@ -6,6 +6,7 @@ import type { Degistir } from './ortak'
 import { SayfaBasligi } from './arayuz'
 import { Simge } from './Simge'
 import { SekmeSecimi } from './SekmeSecimi'
+import { PlanSecimi } from './DersSecimi'
 import { TakvimAlanlari, useTakvim } from './TakvimAlanlari'
 import { GUNLER, sonDersGunu } from './takvim'
 import { arsivde, guncelYil, ikinciDonemiAc, siniftakiler, yilSil } from './yil'
@@ -59,7 +60,7 @@ export function Arsiv({ veri, degistir, ac }: Ozellik) {
   )
 }
 
-export function Dersler({ veri, degistir, ac, siniflaraGit }: Ozellik & { siniflaraGit: () => void }) {
+export function Dersler({ veri, degistir, ac, siniflaraGit, planaGit }: Ozellik & { siniflaraGit: () => void; planaGit: () => void }) {
   const yil = guncelYil(veri)
 
   if (!yil) {
@@ -84,6 +85,9 @@ export function Dersler({ veri, degistir, ac, siniflaraGit }: Ozellik & { sinifl
       <SayfaBasligi baslik="Derslerim" aciklama={`${yil.ad} Eğitim Öğretim Yılı`} />
       {yil.donem === 0 && (
         <section className="kart dolgu">
+          <p>Yıllık planlar ders dağıtımı beklenmeden hazırlanabilir; derslere sonra bağlanır.{' '}
+            <button onClick={planaGit}><Simge ad="takvim" /> Yıllık Plan</button>
+          </p>
           <ol className="adimlar">
             <li className="tamam">✓ {yil.ad} yılı açıldı</li>
             <li className={siniflar.length ? 'tamam' : ''}>
@@ -189,6 +193,7 @@ function YeniDers({ veri, yil, degistir, ac }: Ozellik & { yil: Yil }) {
   const [sinifId, setSinifId] = useState('')
   const [ad, setAd] = useState('')
   const [gun, setGun] = useState(0)
+  const [planId, setPlanId] = useState<string>()
   const [secenek, setSecenek] = useState<SekmeSecenekleri>({})
   const siniflar = veri.siniflar.filter(s => s.yil === yil.ad)
   const donem = yil.donem as 1 | 2
@@ -203,7 +208,7 @@ function YeniDers({ veri, yil, degistir, ac }: Ozellik & { yil: Yil }) {
         <form className="alanlar" onSubmit={e => {
           e.preventDefault()
           const id = yeniId()
-          degistir(v => void v.dersler.push({ id, yil: yil.ad, donem, sinifId: secili, ad: ad.trim(), gun, ...secenek, temrinler: [], notlar: {}, kayitlar: {} }))
+          degistir(v => void v.dersler.push({ id, yil: yil.ad, donem, sinifId: secili, ad: ad.trim(), gun, planId, ...secenek, temrinler: [], notlar: {}, kayitlar: {} }))
           ac(id)
         }}>
           <label className="alan">Sınıf
@@ -218,6 +223,7 @@ function YeniDers({ veri, yil, degistir, ac }: Ozellik & { yil: Yil }) {
               {GUNLER.map((g, i) => <option key={g} value={i + 1}>{g}</option>)}
             </select>
           </label>
+          <PlanSecimi veri={veri} yil={yil.ad} deger={planId} degistir={setPlanId} />
           <SekmeSecimi ders={secenek}
             turSec={(tur, acik) => setSecenek(s => ({ ...s, [tur]: acik || undefined }))}
             sekmeSec={(sekme, acik) => setSecenek(s => {

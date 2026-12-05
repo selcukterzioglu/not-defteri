@@ -8,11 +8,11 @@ export interface Sayfa {
   birlesik: string[]
 }
 
-async function zipAc(veri: Uint8Array) {
+export async function zipAc(veri: Uint8Array) {
   const g = new DataView(veri.buffer, veri.byteOffset, veri.byteLength)
   let son = veri.length - 22
   while (son >= 0 && g.getUint32(son, true) !== 0x06054b50) son--
-  if (son < 0) throw new Error('Excel dosyası değil')
+  if (son < 0) throw new Error('Excel ya da Word dosyası değil')
   const parcalar = new Map<string, { yontem: number; bas: number; boy: number }>()
   let p = g.getUint32(son + 16, true)
   for (let i = 0; i < g.getUint16(son + 10, true); i++) {
@@ -34,7 +34,7 @@ async function zipAc(veri: Uint8Array) {
 }
 
 const VARLIK: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" }
-const coz = (s: string) => s.replace(/&(#x?[0-9a-f]+|\w+);/gi, (hepsi, x: string) =>
+export const coz = (s: string) => s.replace(/&(#x?[0-9a-f]+|\w+);/gi, (hepsi, x: string) =>
   x[0] !== '#' ? VARLIK[x] ?? hepsi : String.fromCodePoint(x[1] === 'x' ? parseInt(x.slice(2), 16) : Number(x.slice(1))))
 const nitelik = (s: string, ad: string) => coz(new RegExp(`(?:^|\\s)${ad}="([^"]*)"`).exec(s)?.[1] ?? '')
 /** Öğedeki tüm <t> metinleri birleşik. */

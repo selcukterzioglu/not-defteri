@@ -89,6 +89,8 @@ export interface Ders {
   sinavlar?: Partial<Record<Yazili, Cizelge>>
   /** Ders öğretmenden alınmış: geri verilene kadar tüm girişler kilitli. */
   bendeDegil?: boolean
+  /** Bu derste izlenen yıllık plan. */
+  planId?: string
   /** Dersin haftalık günü: 1 Pazartesi … 7 Pazar. */
   gun?: number
   /** Ders programı değişiklikleri: tarihten itibaren yeni gün. */
@@ -112,8 +114,69 @@ export interface Ders {
   kayitlar: Record<string, Record<string, TemrinKaydi>>
 }
 
+/** tarih: haftanın pazartesisi. h: her sütunun yazısı, planın metinler listesindeki sırasıyla. */
+/** birim: ders bilgi formundan hazırlanan planda satırın öğrenme birimi. */
+export interface PlanSatiri { tarih?: string; tatil?: string; saat?: string; h: number[]; birim?: number }
+export interface Kazanim { ad: string; alt: string[] }
+export interface OgrenmeBirimi {
+  /** Süre tablosunda yazan kazanım sayısı (eski tip form). */
+  kazanimSayisi?: number
+  ad: string
+  /** Ders saati (yüz yüze); haftalara bu dağıtılır. */
+  saat: number
+  /** Öğrencinin kendi çalışmasıyla birlikte toplam süre. */
+  toplamSaat: number
+  cikti: string
+  /** Süreç bileşenleri ve altlarındaki açıklamalar. */
+  kazanimlar: Kazanim[]
+  icerik: string[]
+  uygulama: string
+  temrinler: string[]
+  bilesenler: string[]
+}
+/** MEB ders bilgi formundan okunanlar. */
+export interface DersBilgi {
+  /** TYMM uygulanmayan derslerin eski tip formu: kazanım ve konu listesi. */
+  klasik?: boolean
+  /** Süre tablosunun TOPLAM satırında yazan ders saati. */
+  formToplami?: number
+  /** Eski tip formda planda ve günlük planda kullanılan öğretim yöntemleri ve araç gereç. */
+  yontem?: string
+  arac?: string
+  ad: string
+  sinif: string
+  haftalikSaat: number
+  amac: string
+  egilimler: string[]
+  sdb: string[]
+  degerler: string[]
+  okuryazarlik: string[]
+  disiplinler: string
+  beceriler: string[]
+  olcme: string
+  kabuller: string
+  onDegerlendirme: string
+  kopru: string
+  ortam: string
+  birimler: OgrenmeBirimi[]
+}
+/** Dosyadan yüklenen ünitelendirilmiş yıllık plan. */
+export interface YillikPlan {
+  id: string
+  yil: string
+  ad: string
+  dosya: string
+  /** Dosyadaki sütun başlıkları. */
+  sutunlar: string[]
+  /** Haftalarda yinelenen yazılar bir kez saklanır. */
+  metinler: string[]
+  satirlar: PlanSatiri[]
+  /** Ders bilgi formundan hazırlanan planlarda; günlük plan bundan çıkar. */
+  kaynak?: { bilgi: DersBilgi; alan: string; kod: string; dal?: string }
+}
+
 export interface Ayarlar { okul: string; ogretmen: string; mudur: string }
-export interface Veri { koordinatorluk?: Koordinatorluk; temizlikKodlari?: DevamKodu[]; devamKodlari?: DevamKodu[]; ayarlar: Ayarlar; yillar: Yil[]; siniflar: Sinif[]; dersler: Ders[] }
+export interface Veri { planlar?: YillikPlan[]; koordinatorluk?: Koordinatorluk; temizlikKodlari?: DevamKodu[]; devamKodlari?: DevamKodu[]; ayarlar: Ayarlar; yillar: Yil[]; siniflar: Sinif[]; dersler: Ders[] }
 
 export const bosVeri = (): Veri => ({ ayarlar: { okul: '', ogretmen: '', mudur: '' }, yillar: [], siniflar: [], dersler: [] })
 export const yeniId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8)

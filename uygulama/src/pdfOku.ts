@@ -18,7 +18,7 @@ export function satirMetni(parcalar: { x: number; en: number; s: string }[]) {
   return metin.replace(/\s+/g, ' ').trim()
 }
 
-export interface Parca { x: number; y: number; en: number; s: string }
+export interface Parca { x: number; y: number; en: number; s: string; kalin?: boolean }
 /** Satırlar oluşturulmadan önce istenmeyen parçaları (ör. bir sütunu) ayıklar. */
 export type Ayikla = (sayfalar: Parca[][]) => Parca[][]
 
@@ -99,15 +99,20 @@ function cizgiler(islemler: { fnArray: number[]; argsArray: any[] }) {
 
 /** Tablo çözümü için sayfaların yazıları ve çizgileri. */
 export async function pdfTablo(veri: Uint8Array): Promise<TabloSayfasi[]> {
-  const gorev = pdfjs.getDocument({ data: veri })
+  // fontExtraProperties: kalın yazıyı yazı tipinin adından anlamak için
+  const gorev = pdfjs.getDocument({ data: veri, fontExtraProperties: true })
   const belge = await gorev.promise
   const sayfalar: TabloSayfasi[] = []
   for (let n = 1; n <= belge.numPages; n++) {
     const sayfa = await belge.getPage(n)
     const { items } = await sayfa.getTextContent()
+    // Yazı tipleri ancak sayfanın işlemleri okunduktan sonra bilinir
+    const islemler = await sayfa.getOperatorList()
+    const kalin = (ad: string) => sayfa.commonObjs.has(ad) && /bold|black|heavy/i.test(sayfa.commonObjs.get(ad)?.name ?? '')
     sayfalar.push({
-      parcalar: items.flatMap(i => 'str' in i && i.str ? [{ x: i.transform[4], y: i.transform[5], en: i.width, s: i.str }] : []),
-      ...cizgiler(await sayfa.getOperatorList()),
+      parcalar: items.flatMap(i => 'str' in i && i.str
+        ? [{ x: i.transform[4], y: i.transform[5], en: i.width, s: i.str, ...(kalin(i.fontName) && { kalin: true }) }] : []),
+      ...cizgiler(islemler),
     })
   }
   await gorev.destroy()

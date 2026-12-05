@@ -22,7 +22,7 @@ function ikinciDonemKopyasi(d: Ders): Ders {
   const performans = Object.fromEntries(Object.entries(d.performans ?? {}).map(([tur, c]) =>
     [tur, { hedef: c.hedef, olcutler: structuredClone(c.olcutler), puanlar: {} }]))
   return {
-    id: yeniId(), yil: d.yil, donem: 2, sinifId: d.sinifId, ad: d.ad, gun: sonDersGunu(d), bendeDegil: d.bendeDegil,
+    id: yeniId(), yil: d.yil, donem: 2, sinifId: d.sinifId, ad: d.ad, gun: sonDersGunu(d), planId: d.planId, bendeDegil: d.bendeDegil,
     mesem: d.mesem, kultur: d.kultur, kapali: d.kapali && [...d.kapali],
     ikiUygulama: ikiUygulamaVar(d), performans, temrinler: [], kayitlar: {}, notlar,
   }

@@ -1,0 +1,23 @@
+import { useEffect, useRef } from 'react'
+
+/** alt verilmezse altta yalnız "Tamam" bulunur. */
+export function Pencere({ baslik, altBaslik, kapat, alt, genis, children }: { baslik: string; altBaslik: string; kapat: () => void; alt?: React.ReactNode; genis?: boolean; children: React.ReactNode }) {
+  const pencere = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    if (!pencere.current!.open) pencere.current!.showModal()
+  }, [])
+  return (
+    // Alt düğmesi olmayan pencereyi dışına (arka plana) tıklamak da kapatır
+    <dialog ref={pencere} className={genis ? 'pencere genis-pencere' : 'pencere'} aria-labelledby="pencere-basligi" onClose={kapat}
+      onClick={e => !alt && e.target === e.currentTarget && kapat()}>
+      <div className="pencere-ic">
+        <header>
+          <div><h2 id="pencere-basligi">{baslik}</h2><small>{altBaslik}</small></div>
+          <button aria-label="Pencereyi kapat" onClick={kapat}>✕</button>
+        </header>
+        <div className="pencere-govde">{children}</div>
+        <footer>{alt ?? <button className="koyu" onClick={kapat}>Tamam</button>}</footer>
+      </div>
+    </dialog>
+  )
+}

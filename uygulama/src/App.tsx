@@ -21,6 +21,7 @@ import { Siniflar } from './Siniflar'
 import { Simge } from './Simge'
 import { ayrilabilir } from './taslak'
 import { Temrinler } from './Temrinler'
+import { PlanSeridi, YillikPlan } from './YillikPlan'
 import { yedekIndir } from './yedekIndir'
 
 type Sekme = (typeof SEKMELER)[number][0]
@@ -31,6 +32,7 @@ export function App({ oturum, cikis, kapat }: { oturum: Oturum; cikis: () => voi
   const [veri, setVeri] = useState<Veri>(oturum.veri)
   const [sayfa, setSayfa] = useState<Sayfa>('dersler')
   const [secilenSekme, setSekme] = useState<Sekme>('notlar')
+  const [planId, setPlanId] = useState<string>()
   const [uyari, setUyari] = useState(true)
   const [durumYeri, setDurumYeri] = useState<HTMLElement | null>(null)
   const [ozetYeri, setOzetYeri] = useState<HTMLElement | null>(null)
@@ -70,6 +72,8 @@ export function App({ oturum, cikis, kapat }: { oturum: Oturum; cikis: () => voi
   // Seçili sekme bu derste kapalıysa Notlar gösterilir; diğer derse geçince seçim geri gelir
   const sekme = gorunur(secilenSekme) ? secilenSekme : 'notlar'
   const sekmeAc = (hedef: Sekme) => hedef !== sekme && ayrilabilir() && setSekme(hedef)
+  const dersPlani = ders && veri.planlar?.find(p => p.id === ders.planId)
+  const planAc = () => { if (ayrilabilir()) { setPlanId(dersPlani!.id); setSayfa('plan') } }
   const arsivDersi = !!ders && arsivde(veri, ders)
   function bendeDegilIsaretle(isaretli: boolean) {
     if (ders && ayrilabilir()) degistir(v => void (v.dersler.find(x => x.id === ders.id)!.bendeDegil = isaretli || undefined))
@@ -106,7 +110,7 @@ export function App({ oturum, cikis, kapat }: { oturum: Oturum; cikis: () => voi
                 </p>
                 <div className="baslik"><h1>{ders.ad}</h1><div ref={setDurumYeri} /></div>
               </div>
-              <DersAyarlari key={ders.id} ders={ders} kilitli={kilitli} degistir={islem => {
+              <DersAyarlari key={ders.id} veri={veri} ders={ders} kilitli={kilitli} degistir={islem => {
                 // Kapatılan sekme sonradan açılınca ekran kendiliğinden oraya atlamasın
                 setSekme(sekme)
                 degistir(v => islem(v.dersler.find(x => x.id === ders.id)!))
@@ -132,6 +136,7 @@ export function App({ oturum, cikis, kapat }: { oturum: Oturum; cikis: () => voi
                 🔒 {ders.bendeDegil ? 'Bu ders sizde değil olarak işaretli: tüm girişler kilitli. Dersi geri alırsanız işareti kaldırın.' : 'Bu dersin 2. dönemi açıldığı için 1. dönem kayıtları salt okunur.'} Görüntüleyebilir ve yazdırabilirsiniz.
               </p>
             )}
+            {dersPlani && <PlanSeridi plan={dersPlani} ac={planAc} />}
             <YerlerBaglami.Provider value={{ durum: durumYeri, araclar: aracYeri }}>
             {sekme === 'devam' || sekme === 'temizlik'
               ? <HaftalikCizelge key={`${sekme}${ders.id}${kilitli}`} tur={sekme} kilitli={kilitli} veri={veri} ders={ders} sinif={sinif} degistir={degistir} />
@@ -146,6 +151,8 @@ export function App({ oturum, cikis, kapat }: { oturum: Oturum; cikis: () => voi
           </>
         ) : sayfa === 'siniflar' ? (
           <Siniflar veri={veri} degistir={degistir} />
+        ) : sayfa === 'plan' ? (
+          <YillikPlan veri={veri} degistir={degistir} secili={planId} sec={setPlanId} derslereGit={() => git('dersler')} />
         ) : sayfa === 'koordinatorluk' ? (
           <Koordinatorluk veri={veri} degistir={degistir} />
         ) : sayfa === 'ayarlar' ? (
@@ -153,7 +160,7 @@ export function App({ oturum, cikis, kapat }: { oturum: Oturum; cikis: () => voi
         ) : sayfa === 'arsiv' ? (
           <Arsiv veri={veri} degistir={degistir} ac={dersiAc} />
         ) : (
-          <Dersler veri={veri} degistir={degistir} ac={dersiAc} siniflaraGit={() => git('siniflar')} />
+          <Dersler veri={veri} degistir={degistir} ac={dersiAc} siniflaraGit={() => git('siniflar')} planaGit={() => git('plan')} />
         )}
       </main>
       </div>

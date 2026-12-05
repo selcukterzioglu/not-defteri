@@ -549,6 +549,87 @@ label:has(> input[role=switch]) { cursor: pointer; }
   .rapor.gorev-formu tbody { break-inside: avoid; }
 }
 
+/* Yıllık plan */
+.plan-secimi { max-width: 32rem; margin-bottom: 1rem; }
+.pencere-govde .ozet { font-size: .875rem; }
+.plan-uyarilari { max-height: 9rem; overflow-y: auto; margin: .8rem 0; padding: .6rem .8rem; border: 1px solid var(--sari-kenar); border-radius: .7rem; background: var(--sari-soft); font-size: .8rem; }
+.plan-uyarilari ul { margin: .4rem 0 0; padding-left: 1.1rem; }
+.plan-dersleri { display: flex; flex-direction: column; gap: .6rem; margin: .8rem 0; padding: .6rem .8rem .8rem; font-size: .875rem; }
+.plan-dersleri legend { font-weight: 600; font-size: .8rem; }
+.bu-hafta { border-color: var(--vurgu-kenar); }
+.plan-ayrintisi { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: .9rem 1.4rem; margin: 0; font-size: .875rem; }
+.plan-ayrintisi + .plan-ayrintisi { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--cizgi); }
+.plan-ayrintisi dt { margin-bottom: .25rem; color: var(--soluk); font-size: .72rem; font-weight: 600; }
+.plan-ayrintisi dd { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.plan-araclari .arama { flex: 1; max-width: 24rem; }
+.plan-araclari .arama input { width: 100%; }
+.plan-ay-basligi { margin: 1.2rem 0 .5rem; font-size: 1rem; }
+.plan-haftasi { margin-bottom: .5rem; }
+.plan-haftasi.guncel { border-color: var(--vurgu); }
+.plan-haftasi > summary { display: flex; align-items: center; gap: 1rem; padding: .7rem 1rem; font-size: .875rem; cursor: pointer; }
+.plan-haftasi[open] > summary { border-bottom: 1px solid var(--cizgi); }
+.plan-haftasi > .plan-ayrintisi { padding: 1rem; }
+.plan-no { flex: none; display: flex; flex-direction: column; min-width: 10rem; }
+.plan-no small { color: var(--soluk); font-size: .75rem; }
+.plan-ozeti { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.plan-tatil { margin: 0 0 .5rem; padding: .6rem 1rem; border: 1px solid var(--sari-kenar); border-radius: .7rem; background: var(--sari-soft); color: var(--turuncu); font-size: .875rem; font-weight: 600; }
+.plan-seridi { display: flex; align-items: center; gap: .8rem; margin: .8rem 0; padding: .6rem 1rem; font-size: .875rem; }
+.plan-seridi > .simge { flex: none; color: var(--vurgu-yazi); }
+.plan-seridi p { flex: 1; min-width: 0; margin: 0; }
+.plan-seridi p strong { margin-right: .6rem; }
+.plan-seridi p span { overflow-wrap: anywhere; }
+.plan-seridi button { flex: none; }
+.pencere-ic > footer { gap: .6rem; }
+@media screen and (max-width: 40rem) {
+  .plan-ayrintisi { grid-template-columns: 1fr; }
+  .plan-haftasi > summary { flex-direction: column; align-items: flex-start; gap: .3rem; }
+}
+
+/* Ders bilgi formundan plan */
+.plan-hafta-dugmeleri { padding: 0 1rem; }
+.pencere.genis-pencere { width: min(52rem, calc(100vw - 2rem)); max-width: none; }
+.dbf-izgara { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .7rem 1rem; }
+.dbf-birimi > * + .alan, .dbf-birimi > * + .dbf-izgara { margin-top: .7rem; }
+.dbf-baslik { margin: 1rem 0 .5rem; font-size: .95rem; }
+.dbf-birimi { margin-bottom: .5rem; padding: 0 .8rem; }
+.dbf-birimi > summary { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; padding: .7rem 0; font-size: .875rem; cursor: pointer; }
+.dbf-birimi > summary small { color: var(--soluk); }
+.dbf-birimi[open] { padding-bottom: .6rem; }
+.pencere-govde textarea { box-sizing: border-box; width: 100%; font: inherit; font-size: .85rem; resize: vertical; }
+.rapor .rapor-baslik > strong { display: block; }
+.plan-tablosu { min-width: 62rem; table-layout: fixed; font-size: .72rem; }
+.plan-tablosu th { max-width: none; overflow-wrap: anywhere; font-size: .68rem; }
+.plan-tablosu td.metin { white-space: pre-line; vertical-align: top; overflow-wrap: anywhere; }
+.plan-tablosu td.orta-hucre { white-space: pre-line; vertical-align: middle; }
+.plan-tablosu th.ay { vertical-align: middle; }
+.plan-tablosu tr.tatil td { background: var(--dolgu); font-weight: 700; }
+.gunluk-tablosu th { width: 9rem; }
+.gunluk-bolum { margin-top: .6rem; padding: .4rem .6rem; border: 1px solid var(--cizgi-2); font-size: .85rem; }
+.rapor .gunluk-bolum h4 { margin: 0 0 .3rem; font-size: .85rem; }
+.duzenlenir { white-space: pre-line; overflow-wrap: anywhere; }
+/* TYMM uygulanmayan derslerin günlük planı: tek çerçeve, renkli bölüm başlıkları */
+.klasik-gunluk { border: 1px solid #000; background: #fff; color: #000; font-size: .85rem; }
+.klasik-gunluk header { display: flex; flex-direction: column; align-items: center; gap: .15rem; padding: .8rem; text-align: center; }
+.klasik-gunluk .kunye { display: grid; grid-template-columns: 9rem 1fr; border-top: 1px solid #000; }
+.klasik-gunluk .kunye > strong { padding: .25rem .5rem; border-right: 1px solid #000; background: #eef0ef; }
+.klasik-gunluk .kunye > div { padding: .25rem .5rem; }
+.klasik-gunluk section { border-top: 1px solid #000; }
+.rapor .klasik-gunluk h4 { margin: 0; padding: .2rem .5rem; font-size: .85rem; }
+.klasik-gunluk .kazanim h4 { background: #fbe4d5; }
+.klasik-gunluk .islenis h4 { background: #d9e2f3; }
+.klasik-gunluk .asama h4 { background: #e2efd9; }
+.klasik-gunluk .arac h4 { background: #fff2cc; }
+.klasik-gunluk .olcme h4 { background: #d6dce4; }
+.klasik-gunluk ul { margin: 0; padding: .25rem .5rem .35rem 2rem; border-top: 1px solid #000; white-space: pre-line; overflow-wrap: anywhere; }
+@media print { .klasik-gunluk { font-size: 9.5pt; } }
+@media print {
+  .plan-tablosu { min-width: 0; font-size: 6.5pt; }
+  .plan-tablosu th { font-size: 6pt; }
+  /* Birleşik hücreli satırlar sayfa sınırında bölünebilmeli */
+  .plan-tablosu tr { break-inside: auto; }
+  .gunluk-bolum { font-size: 9pt; }
+}
+
 /* ───── Tablet ve telefon ───── */
 .ust-cubuk, .perde, .menu-kapat { display: none; }
 .marka-satiri { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }

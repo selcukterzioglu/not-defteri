@@ -23,6 +23,7 @@ export function yedekCoz(metin: string): { veri: Veri; tarih: string } | undefin
     if (veri.yillar !== undefined && !liste(veri.yillar, y => typeof y.ad === 'string')) return
     if (!liste(veri.siniflar, s => typeof s.id === 'string' && liste(s.ogrenciler, o => typeof o.id === 'string'))) return
     if (!liste(veri.dersler, d => typeof d.id === 'string' && typeof d.yil === 'string' && Array.isArray(d.temrinler) && nesne(d.notlar) && nesne(d.kayitlar))) return
+    if (veri.planlar !== undefined && !liste(veri.planlar, p => typeof p.id === 'string' && Array.isArray(p.sutunlar) && Array.isArray(p.metinler) && liste(p.satirlar, s => Array.isArray(s.h)))) return
     return { veri: eskiKodlariTasi(veri as unknown as Veri), tarih: String(tarih ?? '') }
   } catch {
     return

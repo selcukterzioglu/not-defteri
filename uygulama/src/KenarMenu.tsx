@@ -5,7 +5,7 @@ import { gorunumSec, useGorunum } from './gorunum'
 import { Simge } from './Simge'
 import { arsivde } from './yil'
 
-const SAYFALAR = [['dersler', 'Derslerim', 'ders'], ['siniflar', 'Sınıflar', 'sinif'], ['koordinatorluk', 'Koordinatörlük', 'isletme'], ['arsiv', 'Arşiv', 'arsiv'], ['ayarlar', 'Ayarlar', 'ayar']] as const
+const SAYFALAR = [['dersler', 'Derslerim', 'ders'], ['siniflar', 'Sınıflar', 'sinif'], ['plan', 'Yıllık Plan', 'takvim'], ['koordinatorluk', 'Koordinatörlük', 'isletme'], ['arsiv', 'Arşiv', 'arsiv'], ['ayarlar', 'Ayarlar', 'ayar']] as const
 export type AnaSayfa = (typeof SAYFALAR)[number][0]
 
 export function KenarMenu({ veri, sayfa, dersId, git, dersAc, cikis, kapat }: {

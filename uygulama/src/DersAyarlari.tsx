@@ -1,13 +1,15 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
+import { Pencere } from './Pencere'
 import { sekmeIsaretle } from './hesap'
 import { SekmeSecimi, type DersTuru } from './SekmeSecimi'
-import type { Ders, SecmeliSekme } from './model'
+import { PlanSecimi } from './DersSecimi'
+import type { Ders, SecmeliSekme, Veri } from './model'
 import { Simge } from './Simge'
 import { dersGunuNe, GUNLER, gunDegistir, sonDersGunu } from './takvim'
 import { bugun, tarihMetni } from './yil'
 import { ayrilabilir } from './taslak'
 
-export function DersAyarlari({ ders, kilitli, degistir }: { ders: Ders; kilitli: boolean; degistir: (islem: (d: Ders) => void) => void }) {
+export function DersAyarlari({ veri, ders, kilitli, degistir }: { veri: Veri; ders: Ders; kilitli: boolean; degistir: (islem: (d: Ders) => void) => void }) {
   const temrinVerisi = ders.temrinler.length > 0
   const projeVerisi = Object.values(ders.notlar).some(n => n.projeAldi)
 
@@ -38,32 +40,12 @@ export function DersAyarlari({ ders, kilitli, degistir }: { ders: Ders; kilitli:
           <fieldset className="kilit" disabled={kilitli}>
             <SekmeSecimi ders={ders} turSec={turSec} sekmeSec={sekmeSec} />
             <DersGunu ders={ders} degistir={degistir} />
+            <div className="ders-gunu"><PlanSecimi veri={veri} yil={ders.yil} deger={ders.planId} degistir={id => degistir(d => void (d.planId = id))} /></div>
           </fieldset>
           <p className="ipucu">Seçimler hemen uygulanır.</p>
         </Pencere>
       )}
     </>
-  )
-}
-
-function Pencere({ baslik, altBaslik, kapat, children }: { baslik: string; altBaslik: string; kapat: () => void; children: React.ReactNode }) {
-  const pencere = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
-    if (!pencere.current!.open) pencere.current!.showModal()
-  }, [])
-  return (
-    // Pencerenin dışına (arka plana) tıklamak da kapatır
-    <dialog ref={pencere} className="pencere" aria-labelledby="pencere-basligi" onClose={kapat}
-      onClick={e => e.target === e.currentTarget && kapat()}>
-      <div className="pencere-ic">
-        <header>
-          <div><h2 id="pencere-basligi">{baslik}</h2><small>{altBaslik}</small></div>
-          <button aria-label="Pencereyi kapat" onClick={kapat}>✕</button>
-        </header>
-        <div className="pencere-govde">{children}</div>
-        <footer><button className="koyu" onClick={kapat}>Tamam</button></footer>
-      </div>
-    </dialog>
   )
 }
 
