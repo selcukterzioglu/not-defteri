@@ -6,6 +6,9 @@ export interface Sayfa {
   satirlar: Map<number, Record<string, string>>
   /** Birleştirilmiş hücreler, ör. "B6:B8". */
   birlesik: string[]
+  /** Formüllü hücreler: "B5" → formül (paylaşılan formülün devamında boş). */
+  formuller: Map<string, string>
+  gizli: boolean
 }
 
 export async function zipAc(veri: Uint8Array) {
@@ -50,8 +53,11 @@ export async function xlsxOku(veri: Uint8Array): Promise<Sayfa[]> {
     const hedef = (baglar.get(nitelik(bilgi, 'r:id')) ?? '').replace(/^\//, '')
     const xml = await parca(hedef.startsWith('xl/') ? hedef : `xl/${hedef}`)
     const satirlar: Sayfa['satirlar'] = new Map()
+    const formuller: Sayfa['formuller'] = new Map()
     for (const [, n, ic = ''] of xml.matchAll(/<c\s([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
       const yer = /^([A-Z]+)(\d+)$/.exec(nitelik(n, 'r'))
+      const formul = /<f(?=[\s/>])[^>]*?(?:\/>|>([^<]*)<\/f>)/.exec(ic)
+      if (yer && formul) formuller.set(yer[0], coz(formul[1] ?? ''))
       const deger = /<v>([^<]*)<\/v>/.exec(ic)?.[1]
       const tur = nitelik(n, 't')
       const metin = tur === 's' ? ortak[Number(deger)] : tur === 'inlineStr' ? metinler(ic) : deger && coz(deger)
@@ -59,7 +65,7 @@ export async function xlsxOku(veri: Uint8Array): Promise<Sayfa[]> {
       const satir = Number(yer[2])
       satirlar.set(satir, { ...satirlar.get(satir), [yer[1]]: metin })
     }
-    sayfalar.push({ ad: nitelik(bilgi, 'name'), satirlar, birlesik: [...xml.matchAll(/<mergeCell\s+ref="([^"]+)"/g)].map(m => m[1]) })
+    sayfalar.push({ ad: nitelik(bilgi, 'name'), gizli: /Hidden/i.test(nitelik(bilgi, 'state')), satirlar, formuller, birlesik: [...xml.matchAll(/<mergeCell\s+ref="([^"]+)"/g)].map(m => m[1]) })
   }
   return sayfalar
 }

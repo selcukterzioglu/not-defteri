@@ -6,6 +6,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "usb": "tsc --noEmit && node scripts/usb.mjs",
+    "aktarici": "tsc --noEmit && node scripts/aktarici.mjs",
     "test": "vitest run"
   },
   "dependencies": {

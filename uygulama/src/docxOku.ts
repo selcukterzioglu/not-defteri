@@ -38,7 +38,7 @@ function tablo(xml: string, ad: string): Sayfa {
     satirlar.set(no, satir)
   })
   for (const sutun of [...dikey.keys()]) kapat(sutun)
-  return { ad, satirlar, birlesik }
+  return { ad, satirlar, birlesik, formuller: new Map(), gizli: false }
 }
 
 /** Tablolar ve tabloların dışındaki yazılar (başlık, eğitim yılı). */
