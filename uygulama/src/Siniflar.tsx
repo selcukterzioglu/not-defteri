@@ -31,7 +31,7 @@ export function Siniflar({ veri, degistir }: { veri: Veri; degistir: Degistir })
 
   return (
     <>
-      <SayfaBasligi baslik="Sınıflar" aciklama={`${yil} Eğitim Öğretim Yılı sınıfları. e-Okul PDF'inden veya Excel'den öğrenci aktarabilirsiniz.`}>
+      <SayfaBasligi baslik="Sınıflar" aciklama={`${yil} Eğitim Öğretim Yılı sınıfları. PDF'den sınıf listesi aktarabilirsiniz.`}>
         <div className="satir"><div ref={setDurum} /><div className="satir" ref={setAraclar} /></div>
       </SayfaBasligi>
       <div className="satir yazdirma-disi">
@@ -187,7 +187,7 @@ function SinifDuzenle({ veri, sinif: kayitli, degistir }: { veri: Veri; sinif: S
       </p>
       <section className="kart dolgu">
       <h3 className="kart-basligi">Öğrenci ekle</h3>
-      <p className="ipucu">Her satıra okul numarası ve ad soyad yazın ya da Excel'den yapıştırın.</p>
+      <p className="ipucu">Her satıra okul numarası ve ad soyad yazın ya da listeyi yapıştırın.</p>
       <textarea className="yapistir" rows={5} value={metin} onChange={e => setMetin(e.target.value)} placeholder={'101 Ali Örnek\n102 Ayşe Deneme'} />
       <div><button onClick={ekle} disabled={!metin.trim()}>Listeye ekle</button></div>
       {atlanan.length > 0 && <div className="uyari">Eklenemeyen satırlar:<ul>{atlanan.map(a => <li key={a}>{a}</li>)}</ul></div>}

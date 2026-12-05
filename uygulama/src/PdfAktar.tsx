@@ -18,7 +18,7 @@ export function PdfAktar({ yil, veri, degistir, sec }: { yil: string; veri: Veri
       const { pdfSatirlari } = await import('./pdfYukle')
       const siniflar = pdfListeCoz(await pdfSatirlari(new Uint8Array(await dosya.arrayBuffer()))).filter(s => s.ogrenciler.length)
       setBulunan(siniflar)
-      setDurum(siniflar.length ? '' : 'Bu dosyada sınıf listesi bulunamadı. e-Okul\'dan alınan "Sınıf Listesi" PDF\'i seçin.')
+      setDurum(siniflar.length ? '' : 'Bu dosyada sınıf listesi bulunamadı. "Sınıf Listesi" PDF\'i seçin.')
     } catch (e) {
       console.error(e)
       setDurum('PDF okunamadı.')
@@ -32,7 +32,7 @@ export function PdfAktar({ yil, veri, degistir, sec }: { yil: string; veri: Veri
   return (
     <div>
       <p>
-        <label>e-Okul sınıf listesi PDF'inden aktar:{' '}
+        <label>PDF'den sınıf listesi aktar:{' '}
           <input type="file" accept=".pdf,application/pdf" onChange={e => {
             const dosya = e.target.files?.[0]
             e.target.value = ''

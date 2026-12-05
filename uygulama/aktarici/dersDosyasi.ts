@@ -116,7 +116,7 @@ export function dersDosyasiCoz(sayfalar: Sayfa[]): Cozum {
           takma.set(diger, gecerli)
           ogrenciler.delete(diger)
           ogrenciler.set(gecerli, o.ad)
-          uyar(`aynı öğrenci iki numarayla yazılmış (${gecerli} ve ${diger}); ${gecerli} alındı. e-Okul listesinden denetleyin.`)
+          uyar(`aynı öğrenci iki numarayla yazılmış (${gecerli} ve ${diger}); ${gecerli} alındı. Sınıf listesinden denetleyin.`)
           return { ...o, no: gecerli }
         }
         ogrenciler.set(no, o.ad)
