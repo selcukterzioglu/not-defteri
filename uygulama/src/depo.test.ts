@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { adGuncelle, cikisYap, girisYap, kurtarmaylaGir, oturumuSurdur, parolaylaGir, profilEkle, profiller, profilSil, veriYaz } from './depo'
+import { adGuncelle, anahtarlaGir, cikisYap, girisYap, kurtarmaylaGir, oturumuSurdur, parolaylaGir, profilEkle, profiller, profilSil, profilYukle, veriYaz } from './depo'
 import { bosVeri } from './model'
+import { parolaKurali, sifrele, yeniKilit } from './sifre'
+import { yedekAc, yedekMetni, yedekPaketle } from './yedek'
 
 let depo: Map<string, string>
 function bellek(m = new Map<string, string>()) {
@@ -32,7 +34,13 @@ describe('profiller', () => {
     expect((await profiller()).map(p => p.id)).toEqual(['ilk'])
     await profilEkle('Yeni Öğretmen', '')
     expect(await profiller()).toHaveLength(2)
-    expect((await girisYap('ilk')).veri.siniflar).toHaveLength(1)
+    const ilk = (await girisYap('ilk'))!
+    expect(ilk.veri.siniflar).toHaveLength(1)
+    // Eski düz veri ilk girişte şifrelenir ve anahtarı bir kez gösterilir
+    expect(ilk.yeniAnahtar).toMatch(/^(\w{4}-){4}\w{4}$/)
+    expect(depo.get('not-defteri-deneme')).not.toContain('11-X')
+    expect((await girisYap('ilk'))!.yeniAnahtar).toBeUndefined()
+    expect((await profiller()).map(p => p.id)).toContain('ilk')
   })
   it('adı olmayan eski liste verinin içinden tamamlanır', async () => {
     const v = bosVeri()
@@ -44,9 +52,9 @@ describe('profiller', () => {
   it('her profilin verisi ayrıdır', async () => {
     const a = (await profilEkle('A', 'Okul')).oturum, b = (await profilEkle('B', '')).oturum
     a.veri.siniflar.push({ id: 's', yil: '2026-2027', ad: '9-A', ogrenciler: [] })
-    await veriYaz(a.id, a.veri)
-    expect((await girisYap(a.id)).veri.siniflar).toHaveLength(1)
-    expect((await girisYap(b.id)).veri.siniflar).toEqual([])
+    await veriYaz(a.id, a.veri, a.kilit)
+    expect((await girisYap(a.id))!.veri.siniflar).toHaveLength(1)
+    expect((await girisYap(b.id))!.veri.siniflar).toEqual([])
   })
   it('çıkış oturumu kapatır, profil listede kalır; adı ayarlardan güncellenir', async () => {
     const a = (await profilEkle('A', '')).oturum
@@ -76,7 +84,65 @@ describe('profiller', () => {
   })
 })
 
+describe('parolasız profil', () => {
+  const sinifli = async () => {
+    const { oturum, kurtarma } = await profilEkle('Açık Öğretmen', '')
+    oturum.veri.siniflar.push({ id: 's', yil: '2026-2027', ad: 'GIZLI-SINIF', ogrenciler: [] })
+    await veriYaz(oturum.id, oturum.veri, oturum.kilit)
+    return { oturum, kurtarma }
+  }
+  it('dosyalar şifreli yazılır; anahtar dosyasıyla sorulmadan açılır', async () => {
+    const { oturum, kurtarma } = await sinifli()
+    for (const m of depo.values()) expect(m.includes('GIZLI-SINIF') || m.includes(kurtarma)).toBe(false)
+    expect((await girisYap(oturum.id))!.veri.siniflar).toHaveLength(1)
+    expect((await oturumuSurdur())!.veri.siniflar).toHaveLength(1)
+  }, 30_000)
+  it('anahtar dosyası kaybolursa anahtar bir kez istenir', async () => {
+    const { oturum, kurtarma } = await sinifli()
+    depo.delete('not-defteri-veri-anahtarlar')
+    expect(await girisYap(oturum.id)).toBeUndefined()
+    expect(await anahtarlaGir(oturum.id, 'AAAA-AAAA-AAAA-AAAA-AAAA')).toBeUndefined()
+    expect(await anahtarlaGir(oturum.id, kurtarma.toLowerCase())).toBeDefined()
+    expect(await girisYap(oturum.id)).toBeDefined()
+  }, 30_000)
+  it('zip yedeği boş programda anahtarla açılır', async () => {
+    const { oturum, kurtarma } = await sinifli()
+    const zip = await yedekPaketle(oturum.veri, oturum.kilit)
+    expect(new TextDecoder().decode(zip)).not.toContain('GIZLI-SINIF')
+    depo.clear()
+    expect(await yedekAc(zip)).toBe('sir')
+    expect(await yedekAc(zip, ['yanlis'])).toBe('sir')
+    const yedek = await yedekAc(zip, [kurtarma.toLowerCase().replaceAll('-', '')])
+    if (typeof yedek === 'string') throw new Error(yedek)
+    expect(yedek.parolali).toBe(false)
+    const yeni = await profilYukle(yedek)
+    expect(yeni.kurtarma).toBe(kurtarma)
+    expect((await girisYap(yeni.oturum.id))!.veri.siniflar[0].ad).toBe('GIZLI-SINIF')
+  }, 30_000)
+  it('eski .json yedekleri de açılır', async () => {
+    const v = bosVeri()
+    const metin = (m: string) => new TextEncoder().encode(m)
+    expect(await yedekAc(metin(yedekMetni(v)))).toMatchObject({ parolali: false })
+    const { kilit } = await yeniKilit('Eski-Parola1')
+    expect(await yedekAc(metin(await sifrele(kilit, yedekMetni(v))), ['Eski-Parola1'])).toMatchObject({ parolali: true, parola: 'Eski-Parola1' })
+    expect(await yedekAc(metin('bozuk'))).toBe('gecersiz')
+  }, 30_000)
+})
+
+describe('parola kuralı', () => {
+  it.each(['Ab1!x', 'kucukharf!1', 'BUYUKHARF!1', 'OzelYok123'])('reddeder: %s', p => expect(parolaKurali(p)).not.toBe(''))
+  it.each(['Şifre-iyi', 'Abcdef!g'])('kabul eder: %s', p => expect(parolaKurali(p)).toBe(''))
+})
+
 describe('parolalı profil', () => {
+  it('zip yedeği parola ya da anahtarla açılır', async () => {
+    const { oturum, kurtarma } = await profilEkle('A', '', 'Dogru-Parola')
+    const zip = await yedekPaketle(oturum.veri, oturum.kilit)
+    expect(await yedekAc(zip, ['Dogru-Parola'])).toMatchObject({ parolali: true, parola: 'Dogru-Parola', kurtarma })
+    expect(await yedekAc(zip, [kurtarma])).toMatchObject({ parolali: true, kurtarma })
+    expect(await yedekAc(zip, ['Yanlis-Parola'])).toBe('sir')
+    expect(depo.get('not-defteri-veri-anahtarlar') ?? '').toBe('')
+  }, 30_000)
   it('yalnız parolası ya da kurtarma anahtarıyla silinir', async () => {
     const a = await profilEkle('A', '', 'dogru-parola'), b = await profilEkle('B', '', 'baska-parola')
     expect(await profilSil(a.oturum.id)).toBe(false)
@@ -95,7 +161,7 @@ describe('parolalı profil', () => {
     expect(dosya()).not.toContain('dogru-parola')
     expect(dosya()).not.toContain(kurtarma!)
     expect(await oturumuSurdur()).toBeUndefined()
-    await expect(girisYap(oturum.id)).rejects.toThrow()
+    expect(await girisYap(oturum.id)).toBeUndefined()
     expect(await parolaylaGir(oturum.id, 'yanlis-parola')).toBeUndefined()
     expect((await parolaylaGir(oturum.id, 'dogru-parola'))!.veri.siniflar[0].ad).toBe('GIZLI-SINIF')
 

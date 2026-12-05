@@ -19,6 +19,7 @@ const CIZIMLER = {
   geri: 'M19 12H5M11 6l-6 6 6 6',
   dosya: 'M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6',
   kilit: 'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3',
+  kilitAcik: 'M6 11h12v9H6zM8 11V8a4 4 0 0 1 7.5-2',
   defter: 'M4 5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 1-2-2zM4 18a2 2 0 0 1 2-2h13M9 8h6M9 12h6',
   ders: 'M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5M22 9v6',
   uyari: 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM12 8v5M12 16v.5',

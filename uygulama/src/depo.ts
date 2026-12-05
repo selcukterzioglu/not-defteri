@@ -2,14 +2,15 @@
 // parolayla açılan profillerinki şifrelidir.
 import { kasa } from './kasa'
 import { bosVeri, yeniId, type Veri } from './model'
-import { parolaDegistir, sifreCoz, sifrele, sifreliMi, yeniKilit, type Kilit } from './sifre'
+import { anahtarKaydet, gomuluCoz, gomuluSifrele, kurtarmaUret, parolaDegistir, sifreCoz, sifrele, sifreliMi, yeniKilit, type Kilit } from './sifre'
 import { eskiKodlariTasi } from './tasima'
+import type { AcilanYedek } from './yedek'
 
 const OTURUM = 'not-defteri-oturum'
 
 export interface Profil { id: string; sonGiris: number; ad: string; okul: string; sifreli?: boolean }
-/** Giriş yapmış kullanıcı; kilit yalnız şifreli profillerde vardır. */
-export interface Oturum { id: string; veri: Veri; kilit?: Kilit }
+/** Giriş yapmış kullanıcı. yeniAnahtar: kullanıcıya gösterilip saklatılacak dosya anahtarı. */
+export interface Oturum { id: string; veri: Veri; kilit: Kilit; yeniAnahtar?: string }
 
 async function veriOku(id: string): Promise<Veri | undefined> {
   const m = await kasa.oku(id)
@@ -36,9 +37,31 @@ export async function profiller(): Promise<Profil[]> {
 
 const listeYaz = (liste: Profil[]) => kasa.yaz('kullanicilar', JSON.stringify(liste))
 
-export const veriMetni = async (veri: Veri, kilit?: Kilit) => (kilit ? sifrele(kilit, JSON.stringify(veri)) : JSON.stringify(veri))
+export const veriYaz = async (id: string, veri: Veri, kilit?: Kilit) =>
+  kasa.yaz(id, kilit ? await sifrele(kilit, JSON.stringify(veri)) : JSON.stringify(veri))
 
-export const veriYaz = async (id: string, veri: Veri, kilit?: Kilit) => kasa.yaz(id, await veriMetni(veri, kilit))
+// Parolasız kullanıcıların dosya anahtarları: profil kimliği → ad ve anahtar.
+type Anahtarlar = Record<string, { ad: string; anahtar: string }>
+const ANAHTARLAR = 'anahtarlar'
+
+/** Dosya bozuksa boş döner; kullanıcılar sakladıkları anahtarla girip yeniden yazdırır. */
+async function anahtarlar(): Promise<Anahtarlar> {
+  const m = await kasa.oku(ANAHTARLAR)
+  if (m === null) return {}
+  try {
+    return JSON.parse(await gomuluCoz(m)) as Anahtarlar
+  } catch (e) {
+    console.error(e)
+    return {}
+  }
+}
+
+async function anahtarYaz(id: string, kayit?: Anahtarlar[string]) {
+  const hepsi = await anahtarlar()
+  if (kayit) hepsi[id] = kayit
+  else delete hepsi[id]
+  await kasa.yaz(ANAHTARLAR, await gomuluSifrele(JSON.stringify(hepsi)))
+}
 
 /** Listedeki ad, okul ve son giriş güncellenir. Yazılamaması girişe engel değildir. */
 async function listeyiGuncelle({ id, veri }: Oturum, sonGiris?: number) {
@@ -63,21 +86,35 @@ async function oturumBaslat(oturum: Oturum) {
   return oturum
 }
 
-/** parola verilirse profil şifreli olur ve bir kerelik kurtarma anahtarı döner. Yazılamazsa hata fırlatır. */
-export async function profilEkle(ad: string, okul: string, parola?: string) {
+/** Yeni profil; veri her zaman şifreli yazılır. Yazılamazsa hata fırlatır. */
+async function profilKur(veri: Veri, parola?: string, anahtar?: string) {
   const id = yeniId()
-  const veri = bosVeri()
-  veri.ayarlar = { ...veri.ayarlar, ogretmen: ad, okul }
-  const yeni = parola ? await yeniKilit(parola) : undefined
+  const { ogretmen: ad, okul } = veri.ayarlar
+  const { kilit, kurtarma } = await yeniKilit(parola, anahtar)
   const liste = await profiller()
-  await veriYaz(id, veri, yeni?.kilit)
   try {
+    if (!parola) await anahtarYaz(id, { ad, anahtar: kurtarma })
+    await veriYaz(id, veri, kilit)
     await listeYaz([...liste, { id, sonGiris: Date.now(), ad, okul, sifreli: parola ? true : undefined }])
   } catch (e) {
     await kasa.sil(id).catch(() => {})
+    if (!parola) await anahtarYaz(id).catch(() => {})
     throw e
   }
-  return { oturum: await oturumBaslat({ id, veri, kilit: yeni?.kilit }), kurtarma: yeni?.kurtarma }
+  return { oturum: await oturumBaslat({ id, veri, kilit }), kurtarma }
+}
+
+export function profilEkle(ad: string, okul: string, parola?: string) {
+  const veri = bosVeri()
+  veri.ayarlar = { ...veri.ayarlar, ogretmen: ad, okul }
+  return profilKur(veri, parola)
+}
+
+/** Yedekten yeni bir kullanıcı açar; yedeğin anahtarı varsa aynı anahtar kullanılmaya devam eder. */
+export function profilYukle(yedek: AcilanYedek, parola?: string) {
+  const veri = structuredClone(yedek.veri)
+  veri.ayarlar.ogretmen ||= 'Adsız öğretmen'
+  return profilKur(veri, parola, yedek.kurtarma)
 }
 
 async function ham(id: string) {
@@ -86,51 +123,92 @@ async function ham(id: string) {
   return m
 }
 
-/** Şifresiz profil. Veri okunamazsa hata fırlatır. */
+const veriCoz = (metin: string) => eskiKodlariTasi(JSON.parse(metin) as Veri)
+
+/** Şifreleme öncesinden kalan düz dosya şifrelenir. Eski günlük kopyalar silinmez; yenileri geldikçe düşer. */
+async function duzVeriyiSifrele(id: string, metin: string): Promise<Oturum> {
+  const veri = veriCoz(metin)
+  const { kilit, kurtarma } = await yeniKilit()
+  // 'ilk' profil listede yoksa şifrelenince bulunamaz; önce liste yazılır
+  await listeYaz(await profiller())
+  await anahtarYaz(id, { ad: veri.ayarlar.ogretmen, anahtar: kurtarma })
+  await veriYaz(id, veri, kilit)
+  return { id, veri, kilit, yeniAnahtar: kurtarma }
+}
+
+async function anahtarlaAc(id: string, metin: string, anahtar: string): Promise<Oturum | undefined> {
+  const acilan = await sifreCoz(metin, 'kurtarma', anahtar)
+  return acilan && { id, veri: veriCoz(acilan.metin), kilit: acilan.kilit }
+}
+
+/** Parolasız kullanıcı. undefined: saklı anahtar yok ya da uymuyor, kullanıcıdan istenmeli. */
 export async function girisYap(id: string) {
-  const veri = await veriOku(id)
-  if (!veri) throw new Error('Bu kullanıcının verisi okunamadı.')
-  return oturumBaslat({ id, veri })
+  const metin = await ham(id)
+  if (!sifreliMi(metin)) return oturumBaslat(await duzVeriyiSifrele(id, metin))
+  const kayit = (await anahtarlar())[id]
+  const oturum = kayit && await anahtarlaAc(id, metin, kayit.anahtar)
+  return oturum && oturumBaslat(oturum)
+}
+
+/** Parolasız kullanıcının anahtarı elle verilir ve saklanır. Yanlışsa undefined. */
+export async function anahtarlaGir(id: string, anahtar: string) {
+  const oturum = await anahtarlaAc(id, await ham(id), anahtar)
+  if (!oturum) return undefined
+  await anahtarYaz(id, { ad: oturum.veri.ayarlar.ogretmen, anahtar: oturum.kilit.kurtarma! })
+  return oturumBaslat(oturum)
 }
 
 /** Parola yanlışsa undefined. */
 export async function parolaylaGir(id: string, parola: string) {
   const acilan = await sifreCoz(await ham(id), 'parola', parola)
   if (!acilan) return undefined
-  return oturumBaslat({ id, veri: eskiKodlariTasi(JSON.parse(acilan.metin) as Veri), kilit: acilan.kilit })
+  const oturum: Oturum = { id, veri: veriCoz(acilan.metin), kilit: acilan.kilit }
+  // Eski sürümün kullanıcısında anahtar saklı değildi; yedekler için yenisi verilir
+  if (!oturum.kilit.kurtarma) {
+    const yeni = kurtarmaUret()
+    oturum.kilit = await anahtarKaydet(oturum.kilit, yeni)
+    oturum.yeniAnahtar = yeni
+    await veriYaz(id, oturum.veri, oturum.kilit)
+  }
+  return oturumBaslat(oturum)
 }
 
 /** Unutulan parolanın yerine yenisi konur. Kurtarma anahtarı yanlışsa undefined. */
 export async function kurtarmaylaGir(id: string, kurtarma: string, yeniParola: string) {
   const acilan = await sifreCoz(await ham(id), 'kurtarma', kurtarma)
   if (!acilan) return undefined
-  const veri = eskiKodlariTasi(JSON.parse(acilan.metin) as Veri)
-  const kilit = await parolaDegistir(acilan.kilit, yeniParola)
+  const veri = veriCoz(acilan.metin)
+  let kilit = await parolaDegistir(acilan.kilit, yeniParola)
+  if (!kilit.baslik.anahtarKaydi) kilit = await anahtarKaydet(kilit, kurtarma)
   await veriYaz(id, veri, kilit)
   return oturumBaslat({ id, veri, kilit })
 }
 
 /**
- * Şifreli profil yalnız parolası ya da kurtarma anahtarı verilirse silinir; yanlışsa false döner.
+ * Parolalı profil yalnız parolası ya da kurtarma anahtarı verilirse silinir; yanlışsa false döner.
  * Veri dosyası kayıpsa korunacak bir şey olmadığından parola aranmaz.
  */
 export async function profilSil(id: string, sir = '') {
+  const liste = await profiller()
   const m = await kasa.oku(id)
-  if (m !== null && sifreliMi(m) && !await sifreCoz(m, 'parola', sir) && !await sifreCoz(m, 'kurtarma', sir)) return false
-  const kalan = (await profiller()).filter(p => p.id !== id)
+  if (liste.find(p => p.id === id)?.sifreli && m !== null && sifreliMi(m) &&
+    !await sifreCoz(m, 'parola', sir) && !await sifreCoz(m, 'kurtarma', sir)) return false
   // Önce veri silinir: depolama doluyken liste yazılabilsin
   await kasa.sil(id)
-  await listeYaz(kalan)
+  await listeYaz(liste.filter(p => p.id !== id))
+  await anahtarYaz(id)
   return true
 }
 
-/** Sayfa yenilenince şifresiz profil açık kalır; şifrelide parola yeniden istenir. */
+/** Sayfa yenilenince parolasız profil açık kalır; parolalıda parola yeniden istenir. */
 export async function oturumuSurdur(): Promise<Oturum | undefined> {
   const id = sessionStorage.getItem(OTURUM)
   const p = id ? (await profiller()).find(p => p.id === id) : undefined
   if (!p || p.sifreli) return undefined
-  const veri = await veriOku(p.id)
-  return veri && { id: p.id, veri }
+  const metin = await kasa.oku(p.id)
+  const kayit = (await anahtarlar())[p.id]
+  // Henüz şifrelenmemiş ya da anahtarı kayıp profil listeden tıklanarak açılır
+  return metin !== null && kayit && sifreliMi(metin) ? anahtarlaAc(p.id, metin, kayit.anahtar) : undefined
 }
 
 export const cikisYap = () => sessionStorage.removeItem(OTURUM)

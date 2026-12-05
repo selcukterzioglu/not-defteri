@@ -8,14 +8,14 @@ import { denemeVerisi } from './deneme'
 import { bosVeri, type Veri } from './model'
 import type { Degistir } from './ortak'
 import { ayrilabilir, useTaslak } from './taslak'
-import { sifreCoz, sifreliMi, type Kilit } from './sifre'
-import { yedekCoz } from './yedek'
+import type { Kilit } from './sifre'
+import { yedekAc, type AcilanYedek } from './yedek'
 import { yedekIndir } from './yedekIndir'
 import { tarihMetni } from './yil'
 
 const ALANLAR = [['okul', 'Okul adı'], ['ogretmen', 'Öğretmen adı'], ['mudur', 'Müdür adı']] as const
 
-export function Ayarlar({ veri, degistir, yukle, kilit }: { veri: Veri; degistir: Degistir; yukle: (v: Veri) => void; kilit?: Kilit }) {
+export function Ayarlar({ veri, degistir, yukle, kilit }: { veri: Veri; degistir: Degistir; yukle: (v: Veri) => void; kilit: Kilit }) {
   const t = useTaslak(veri.ayarlar, ayarlar => degistir(v => void (v.ayarlar = ayarlar)))
   const [durum, setDurum] = useState<HTMLElement | null>(null)
   const [araclar, setAraclar] = useState<HTMLElement | null>(null)
@@ -25,8 +25,9 @@ export function Ayarlar({ veri, degistir, yukle, kilit }: { veri: Veri; degistir
   })
   const [sonuc, setSonuc] = useState<{ tamam: boolean; metin: string }>()
 
-  const [sifreli, setSifreli] = useState<string>()
+  const [sifreli, setSifreli] = useState<Uint8Array<ArrayBuffer>>()
   const [parola, setParola] = useState('')
+  const [anahtarGorunur, setAnahtarGorunur] = useState(false)
 
   async function yedekle() {
     if (t.degisti) return alert('Yedeklemeden önce ayarları kaydedin ya da değişiklikleri geri alın.')
@@ -36,24 +37,25 @@ export function Ayarlar({ veri, degistir, yukle, kilit }: { veri: Veri; degistir
   async function geriYukle(dosya: File) {
     setSonuc(undefined)
     setSifreli(undefined)
-    const metin = await dosya.text()
-    if (!sifreliMi(metin)) return uygula(metin)
+    const icerik = new Uint8Array(await dosya.arrayBuffer())
+    // Bu kullanıcının kendi yedeği anahtar sorulmadan açılır
+    const yedek = await yedekAc(icerik, [kilit.kurtarma ?? ''])
+    if (yedek !== 'sir') return uygula(yedek)
     setParola('')
-    setSifreli(metin)
+    setSifreli(icerik)
   }
 
-  /** Şifreli yedek, alındığı sıradaki parola ya da kurtarma anahtarıyla açılır. */
+  /** Başka anahtarla alınmış yedek, o anahtarla ya da alındığı sıradaki parolayla açılır. */
   async function sifreliYukle() {
-    const acilan = await sifreCoz(sifreli!, 'parola', parola) ?? await sifreCoz(sifreli!, 'kurtarma', parola)
-    if (!acilan) return setSonuc({ tamam: false, metin: 'Parola ya da kurtarma anahtarı yanlış. Veriler değiştirilmedi.' })
+    const yedek = await yedekAc(sifreli!, [parola])
+    if (yedek === 'sir') return setSonuc({ tamam: false, metin: 'Parola ya da anahtar yanlış. Veriler değiştirilmedi.' })
     setSonuc(undefined)
     setSifreli(undefined)
-    uygula(acilan.metin)
+    uygula(yedek)
   }
 
-  function uygula(metin: string) {
-    const yedek = yedekCoz(metin)
-    if (!yedek) return setSonuc({ tamam: false, metin: 'Bu dosya geçerli bir Not Defteri yedeği değil. Veriler değiştirilmedi.' })
+  function uygula(yedek: AcilanYedek | 'gecersiz') {
+    if (yedek === 'gecersiz') return setSonuc({ tamam: false, metin: 'Bu dosya geçerli bir Not Defteri yedeği değil. Veriler değiştirilmedi.' })
     const { ayarlar, siniflar, dersler } = yedek.veri
     if (!ayrilabilir() || !confirm(
       `Yedek: ${ayarlar.ogretmen || 'Adsız öğretmen'}${yedek.tarih && `, ${tarihMetni(yedek.tarih)}`}, ${siniflar.length} sınıf, ${dersler.length} ders.\n\n` +
@@ -87,14 +89,14 @@ export function Ayarlar({ veri, degistir, yukle, kilit }: { veri: Veri; degistir
       <IdariTatiller veri={veri} degistir={degistir} />
       <section className="kart dolgu">
         <div className="satir ara">
-          <div><strong>Yedekle</strong><p className="ipucu">Tüm sınıflar, dersler ve notlar bir dosyaya indirilir. İsterseniz bu dosyayı kendi bulut alanınıza yükleyin.</p></div>
+          <div><strong>Yedekle</strong><p className="ipucu">Tüm sınıflar, dersler ve notlar şifreli bir zip dosyasına indirilir. İsterseniz bu dosyayı kendi bulut alanınıza yükleyin.</p></div>
           <button className="kaydet" onClick={() => void yedekle()}><Simge ad="indir" /> Yedeği indir</button>
         </div>
         <div className="satir ara cizgili">
           <div><strong>Geri yükle</strong><p className="ipucu">Yedek dosyasındaki veriler bu profildekilerin yerine geçer.</p></div>
           <label className="dosya-dugmesi">
             <Simge ad="yukle" /> Yedek dosyası seç
-            <input type="file" accept=".json,application/json" onChange={e => {
+            <input type="file" accept=".zip,.json,application/zip,application/json" onChange={e => {
               const dosya = e.target.files?.[0]
               e.target.value = ''
               if (dosya) void geriYukle(dosya)
@@ -103,13 +105,17 @@ export function Ayarlar({ veri, degistir, yukle, kilit }: { veri: Veri; degistir
         </div>
         {sifreli && (
           <form className="satir" onSubmit={e => { e.preventDefault(); void sifreliYukle() }}>
-            <label className="alan">Yedek şifreli: parolası ya da kurtarma anahtarı <input type="password" value={parola} onChange={e => setParola(e.target.value)} required autoFocus autoComplete="off" /></label>
+            <label className="alan">Yedek şifreli: dosya anahtarı ya da parolası <input type="password" value={parola} onChange={e => setParola(e.target.value)} required autoFocus autoComplete="off" /></label>
             <button className="kaydet">Yedeği aç</button>
             <button type="button" onClick={() => setSifreli(undefined)}>Vazgeç</button>
           </form>
         )}
         {sonuc && <p role="status" className={sonuc.tamam ? 'tamam' : 'uyari'}>{sonuc.metin}</p>}
-        <p className="ipucu">{kilit ? 'Yedek dosyası parolanızla şifrelidir; o yedeği açarken alındığı sıradaki parola istenir.' : 'Yedek dosyası şifresizdir ve öğrenci bilgisi içerir; ortak bilgisayarda ve korumasız bulut alanında bırakmayın.'}</p>
+        <p className="ipucu">Zip dosyasının parolası dosya anahtarınızdır{kilit.baslik.parolasiz ? '' : '; programda parolanızla da geri yüklenir'}.</p>
+        <div className="satir ara cizgili">
+          <div><strong>Dosya anahtarı</strong><p className="ipucu">Yedeği açmak ve verileri kurtarmak için gerekir; bellekten ayrı bir yerde saklayın.</p></div>
+          {anahtarGorunur ? <p className="kurtarma-anahtari">{kilit.kurtarma}</p> : <button onClick={() => setAnahtarGorunur(true)}><Simge ad="kilit" /> Anahtarı göster</button>}
+        </div>
       </section>
       <section className="kart dolgu">
         <div className="satir ara">

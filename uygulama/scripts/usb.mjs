@@ -67,11 +67,14 @@ VERİLER NEREDE DURUR
   Yeni sürüme geçerken "veri" klasörünü SİLMEYİN.
 
 ŞİFRELEME
-  Kullanıcı eklerken "Parolalı (şifreli)" ya da "Parolasız" seçilir.
-  Parolalı kullanıcıya bir kez kurtarma anahtarı gösterilir. Parola ve anahtar
-  birlikte kaybolursa veriler açılamaz.
-  Parolasız kullanıcının verisini USB belleği eline geçiren herkes okuyabilir.
-  Kullanıcı adları ve okul adı parolalı kullanıcıda da şifresizdir.
+  Tüm kullanıcı dosyaları ve yedekler şifrelidir. Kullanıcı eklerken bir dosya
+  (kurtarma) anahtarı verilir; kâğıda yazıp bellekten ayrı saklayın.
+  Parolalı kullanıcı: en az 8 karakter, büyük harf, küçük harf, özel karakter.
+  Parolasız kullanıcının anahtarı programın ayrı bir dosyasında tutulur; USB
+  belleği eline geçiren kişi programı açıp bu kullanıcıya girebilir.
+  Yedek zip dosyasının parolası dosya anahtarıdır.
+  Program silinse de yedekten kurtarma: giriş ekranında "Yedekten oturum aç".
+  Kullanıcı adları ve okul adı şifresizdir.
   İndirilen Excel ve PDF çıktıları şifrelenmez.
 
 ESKİ (TEK DOSYALIK) SÜRÜMDEN GEÇİŞ

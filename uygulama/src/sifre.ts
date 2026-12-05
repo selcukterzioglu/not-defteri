@@ -1,17 +1,36 @@
-// Parolalı kullanıcıların verisi AES-256-GCM ile şifrelenir. Veriyi şifreleyen rastgele anahtar,
-// paroladan ve kurtarma anahtarından türetilen anahtarlarla ayrı ayrı sarılıp dosyada saklanır.
-// Parola da kurtarma anahtarı da hiçbir yere yazılmaz.
+// Kullanıcı verileri AES-256-GCM ile şifrelenir. Veriyi şifreleyen rastgele anahtar, paroladan ve
+// dosya (kurtarma) anahtarından türetilen anahtarlarla ayrı ayrı sarılıp dosyada saklanır. Parolasız
+// kullanıcıda parola yerine de dosya anahtarı kullanılır; o anahtar ayrı bir dosyada tutulur (depo.ts).
 
 const TUR = 'not-defteri-sifreli'
 const TEKRAR = 600_000
 export const EN_KISA_PAROLA = 8
 
+/** Yeni belirlenen parolanın ölçütleri; her biri için sağlanıp sağlanmadığı. */
+export const parolaOlcutleri = (parola: string) => [
+  { tamam: parola.length >= EN_KISA_PAROLA, ad: `en az ${EN_KISA_PAROLA} karakter` },
+  { tamam: /\p{Lu}/u.test(parola), ad: 'bir büyük harf' },
+  { tamam: /\p{Ll}/u.test(parola), ad: 'bir küçük harf' },
+  { tamam: /[^\p{L}\p{N}\s]/u.test(parola), ad: 'bir özel karakter (! ? * . gibi)' },
+]
+
+/** Parolanın eksiği; uygunsa boş. Eski parolalar girişte denetlenmez. */
+export function parolaKurali(parola: string) {
+  const eksik = parolaOlcutleri(parola).filter(o => !o.tamam).map(o => o.ad)
+  return eksik.length ? `Parolada ${eksik.join(', ')} olmalı.` : ''
+}
+
 interface Sarili { tuz: string; iv: string; anahtar: string }
-interface Baslik { tur: typeof TUR; surum: 1; parola: Sarili; kurtarma: Sarili }
+interface Baslik {
+  tur: typeof TUR; surum: 1; parola: Sarili; kurtarma: Sarili
+  /** Dosya anahtarının veri anahtarıyla şifreli kopyası; yedek zip'inin parolası bundan alınır. */
+  anahtarKaydi?: { iv: string; kapali: string }
+  parolasiz?: true
+}
 type Zarf = Baslik & { iv: string; veri: string }
 
 /** Açılmış bir kullanıcının bellekte duran şifreleme bilgisi. */
-export interface Kilit { anahtar: CryptoKey; ham: Uint8Array<ArrayBuffer>; baslik: Baslik }
+export interface Kilit { anahtar: CryptoKey; ham: Uint8Array<ArrayBuffer>; baslik: Baslik; kurtarma?: string }
 export type Yontem = 'parola' | 'kurtarma'
 
 function b64(b: Uint8Array) {
@@ -44,22 +63,34 @@ async function sar(sir: string, ham: Uint8Array<ArrayBuffer>): Promise<Sarili> {
 
 // Karıştırılan I, O, 0 ve 1 kullanılmaz
 const HARFLER = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
-function kurtarmaUret() {
-  const harfler = [...rastgele(20)].map(b => HARFLER[b % 32]).join('')
-  return harfler.match(/.{4}/g)!.join('-')
-}
+const dortlu = (s: string) => s.match(/.{1,4}/g)?.join('-') ?? ''
+export const kurtarmaUret = () => dortlu([...rastgele(20)].map(b => HARFLER[b % 32]).join(''))
 const sadelestir = (yontem: Yontem, sir: string) =>
   yontem === 'kurtarma' ? sir.toUpperCase().replace(/[^A-Z0-9]/g, '') : sir.normalize('NFC')
+/** Elle yazılan anahtarın tireli, büyük harfli biçimi. */
+export const anahtarBicimi = (sir: string) => dortlu(sadelestir('kurtarma', sir))
 
-export async function yeniKilit(parola: string): Promise<{ kilit: Kilit; kurtarma: string }> {
+/** Dosya anahtarını kilide yazar; önceki anahtarın yerini alır. */
+export async function anahtarKaydet(kilit: Kilit, kurtarma: string): Promise<Kilit> {
+  const bicimli = anahtarBicimi(kurtarma)
+  const sarili = await sar(sadelestir('kurtarma', bicimli), kilit.ham)
+  const anahtarKaydi = await kapa(kilit.anahtar, metinBayt(bicimli))
+  return { ...kilit, kurtarma: bicimli, baslik: { ...kilit.baslik, kurtarma: sarili, anahtarKaydi, ...(kilit.baslik.parolasiz && { parola: sarili }) } }
+}
+
+/** Parola verilmezse parolasız kullanıcının kilidi olur. Anahtar verilmezse yenisi üretilir. */
+export async function yeniKilit(parola?: string, anahtar = kurtarmaUret()): Promise<{ kilit: Kilit; kurtarma: string }> {
   const ham = rastgele(32)
-  const kurtarma = kurtarmaUret()
+  const kurtarma = anahtarBicimi(anahtar)
+  const sarili = await sar(sadelestir('kurtarma', kurtarma), ham)
   const baslik: Baslik = {
-    tur: TUR, surum: 1,
-    parola: await sar(sadelestir('parola', parola), ham),
-    kurtarma: await sar(sadelestir('kurtarma', kurtarma), ham),
+    tur: TUR, surum: 1, kurtarma: sarili,
+    parola: parola ? await sar(sadelestir('parola', parola), ham) : sarili,
+    ...(!parola && { parolasiz: true as const }),
   }
-  return { kilit: { anahtar: await aes(ham), ham, baslik }, kurtarma }
+  const veriAnahtari = await aes(ham)
+  baslik.anahtarKaydi = await kapa(veriAnahtari, metinBayt(kurtarma))
+  return { kilit: { anahtar: veriAnahtari, ham, baslik, kurtarma }, kurtarma }
 }
 
 export const parolaDegistir = async (kilit: Kilit, yeni: string): Promise<Kilit> =>
@@ -78,15 +109,28 @@ export function sifreliMi(metin: string) {
   }
 }
 
-/** Parola ya da kurtarma anahtarı yanlışsa (veya dosya bozuksa) undefined. */
+/** Parola ya da anahtar yanlışsa (veya dosya bozuksa) undefined. */
 export async function sifreCoz(metin: string, yontem: Yontem, sir: string) {
   try {
     const { iv, veri, ...baslik } = JSON.parse(metin) as Zarf
     const s = baslik[yontem]
     const ham = await ac(await turet(sadelestir(yontem, sir), coz(s.tuz)), s.iv, s.anahtar)
     const anahtar = await aes(ham)
-    return { kilit: { anahtar, ham, baslik } as Kilit, metin: new TextDecoder().decode(await ac(anahtar, iv, veri)) }
+    const kayit = baslik.anahtarKaydi
+    const kurtarma = kayit ? new TextDecoder().decode(await ac(anahtar, kayit.iv, kayit.kapali))
+      : yontem === 'kurtarma' ? anahtarBicimi(sir) : undefined
+    return { kilit: { anahtar, ham, baslik, kurtarma } as Kilit, metin: new TextDecoder().decode(await ac(anahtar, iv, veri)) }
   } catch {
     return undefined
   }
+}
+
+// Anahtar dosyası programa gömülü sözcükle şifrelenir. Dosyaya tek başına bakanı engeller;
+// programın kendisini çalıştırabilen ya da inceleyen kişiye karşı koruma sağlamaz.
+const GOMULU = 'not-defteri/anahtar-dosyasi/1/q7Wm-2xRk-Lp9c-Ve4t'
+const gomuluAnahtar = async () => aes(new Uint8Array(await crypto.subtle.digest('SHA-256', metinBayt(GOMULU))))
+export const gomuluSifrele = async (metin: string) => JSON.stringify(await kapa(await gomuluAnahtar(), metinBayt(metin)))
+export async function gomuluCoz(dosya: string) {
+  const { iv, kapali } = JSON.parse(dosya)
+  return new TextDecoder().decode(await ac(await gomuluAnahtar(), iv, kapali))
 }

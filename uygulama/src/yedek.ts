@@ -1,5 +1,7 @@
 // Verinin dosyaya yedeklenmesi ve yedekten geri yüklenmesi.
 import type { Veri } from './model'
+import { anahtarBicimi, sifreCoz, sifrele, sifreliMi, type Kilit } from './sifre'
+import { zipMi, zipOku, zipYaz, type ZipGirdisi } from './sifreliZip'
 import { eskiKodlariTasi } from './tasima'
 import { bugun } from './yil'
 
@@ -9,7 +11,7 @@ export const yedekMetni = (veri: Veri) => JSON.stringify({ tur: TUR, tarih: bugu
 
 export function yedekAdi(veri: Veri) {
   const ad = veri.ayarlar.ogretmen.trim().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '')
-  return `${TUR}${ad && `-${ad}`}-${bugun()}.json`
+  return `${TUR}${ad && `-${ad}`}-${bugun()}.zip`
 }
 
 const nesne = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x)
@@ -28,4 +30,54 @@ export function yedekCoz(metin: string): { veri: Veri; tarih: string } | undefin
   } catch {
     return
   }
+}
+
+// Zip'teki iki kopya: biri parolası dosya anahtarı olan zip girdisi, öteki (yalnız parolalı
+// kullanıcıda) kullanıcının parolasıyla da açılan şifreli dosya.
+const ANAHTARLI = 'yedek.json'
+const PAROLALI = 'parolayla-ac.json'
+
+export async function yedekPaketle(veri: Veri, kilit: Kilit) {
+  const metin = yedekMetni(veri)
+  const girdiler: ZipGirdisi[] = [{ ad: ANAHTARLI, metin, parola: kilit.kurtarma! }]
+  if (!kilit.baslik.parolasiz) girdiler.push({ ad: PAROLALI, metin: await sifrele(kilit, metin) })
+  return zipYaz(girdiler)
+}
+
+export interface AcilanYedek { veri: Veri; tarih: string; parolali: boolean; kurtarma?: string; parola?: string }
+
+/**
+ * Zip yedeğini ya da önceki sürümlerin .json yedeğini açar; sirlar parola ya da anahtar adaylarıdır.
+ * 'sir': dosya şifreli ve adayların hiçbiri uymuyor. 'gecersiz': Not Defteri yedeği değil.
+ */
+export async function yedekAc(dosya: Uint8Array<ArrayBuffer>, sirlar: string[] = []): Promise<AcilanYedek | 'sir' | 'gecersiz'> {
+  const sonuc = (metin: string, ek: Omit<AcilanYedek, 'veri' | 'tarih'>) => {
+    const y = yedekCoz(metin)
+    return y ? { ...y, ...ek } : 'gecersiz' as const
+  }
+  const adaylar = sirlar.filter(Boolean)
+  /** Şifreli zarf; önce anahtar, sonra parola olarak denenir. */
+  async function zarf(metin: string, parolali: boolean) {
+    for (const sir of adaylar) {
+      const anahtarla = await sifreCoz(metin, 'kurtarma', sir)
+      if (anahtarla) return sonuc(anahtarla.metin, { parolali, kurtarma: anahtarla.kilit.kurtarma })
+      const parolayla = await sifreCoz(metin, 'parola', sir)
+      if (parolayla) return sonuc(parolayla.metin, { parolali, kurtarma: parolayla.kilit.kurtarma, parola: sir })
+    }
+    return 'sir' as const
+  }
+  if (!zipMi(dosya)) {
+    const metin = new TextDecoder().decode(dosya)
+    return sifreliMi(metin) ? zarf(metin, !metin.includes('"parolasiz":true')) : sonuc(metin, { parolali: false })
+  }
+  const girdiler = zipOku(dosya)
+  const anahtarli = girdiler.find(g => g.ad === ANAHTARLI)
+  const parolayla = await girdiler.find(g => g.ad === PAROLALI)?.ac()
+  if (!anahtarli) return 'gecersiz'
+  for (const sir of adaylar) {
+    const kurtarma = anahtarBicimi(sir)
+    const metin = await anahtarli.ac(kurtarma)
+    if (metin !== undefined) return sonuc(metin, { parolali: !!parolayla, kurtarma })
+  }
+  return parolayla ? zarf(parolayla, true) : 'sir'
 }

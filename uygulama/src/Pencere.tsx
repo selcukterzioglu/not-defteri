@@ -1,10 +1,12 @@
 import { useEffect, useRef } from 'react'
 
-/** alt verilmezse altta yalnız "Tamam" bulunur. */
+/** alt verilmezse altta yalnız "Tamam" bulunur; alt={false} alt bölümü kaldırır. */
 export function Pencere({ baslik, altBaslik, kapat, alt, genis, children }: { baslik: string; altBaslik: string; kapat: () => void; alt?: React.ReactNode; genis?: boolean; children: React.ReactNode }) {
   const pencere = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     if (!pencere.current!.open) pencere.current!.showModal()
+    // autoFocus pencere henüz kapalıyken çalıştığından imleç açıldıktan sonra konur
+    pencere.current!.querySelector<HTMLElement>('[data-odak]')?.focus()
   }, [])
   return (
     // Alt düğmesi olmayan pencereyi dışına (arka plana) tıklamak da kapatır
@@ -16,7 +18,7 @@ export function Pencere({ baslik, altBaslik, kapat, alt, genis, children }: { ba
           <button aria-label="Pencereyi kapat" onClick={kapat}>✕</button>
         </header>
         <div className="pencere-govde">{children}</div>
-        <footer>{alt ?? <button className="koyu" onClick={kapat}>Tamam</button>}</footer>
+        {alt !== false && <footer>{alt ?? <button className="koyu" onClick={kapat}>Tamam</button>}</footer>}
       </div>
     </dialog>
   )

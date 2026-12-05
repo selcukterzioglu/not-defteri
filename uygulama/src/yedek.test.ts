@@ -18,6 +18,6 @@ describe('yedek', () => {
     expect(yedekCoz(metin)).toBeUndefined()
   })
   it('dosya adında öğretmen adı geçer', () => {
-    expect(yedekAdi(denemeVerisi())).toMatch(/^not-defteri-yedek-Deneme-Öğretmen-\d{4}-\d\d-\d\d\.json$/)
+    expect(yedekAdi(denemeVerisi())).toMatch(/^not-defteri-yedek-Deneme-Öğretmen-\d{4}-\d\d-\d\d\.zip$/)
   })
 })
