@@ -1,3 +1,4 @@
+import { onayIste } from './ileti'
 import { useState } from 'react'
 import { donemKilidi, kilitliMi, sekmeAcik, sekmeIsaretle, type SekmeSecenekleri, takvimYili, yilGecerli, yillaraGore } from './hesap'
 import { eskiyenDuzeltmeler } from './koordinator'
@@ -29,8 +30,7 @@ function DersKartlari({ dersler, veri, degistir, ac }: Ozellik & { dersler: Ders
             <div className="alt">
               <button className="koyu" onClick={() => ac(d.id)}>Not defterini aç</button>
               <button className="tehlike" aria-label={`${sinifAdi} ${d.ad} dersini sil`} disabled={kilitli}
-                title={kilitli ? `Silinemez: ${neden}` : 'Dersi sil'} onClick={() => confirm(`${sinifAdi} ${d.ad} dersi tüm notlarıyla silinsin mi?`) &&
-                  degistir(v => void (v.dersler = v.dersler.filter(x => x.id !== d.id)))}><Simge ad="sil" /></button>
+                title={kilitli ? `Silinemez: ${neden}` : 'Dersi sil'} onClick={() => void onayIste(`${sinifAdi} ${d.ad} dersi tüm notlarıyla silinsin mi?`, { evet: 'Sil', tehlike: true }).then(e => e && degistir(v => void (v.dersler = v.dersler.filter(x => x.id !== d.id))))}><Simge ad="sil" /></button>
             </div>
           </li>
         )
@@ -117,14 +117,14 @@ export function Dersler({ veri, degistir, ac, siniflaraGit, planaGit }: Ozellik 
           <div className="satir ara">
             <div><strong>2. dönem</strong><p className="ipucu">1. dönem dersleri 2. döneme aktarılır.</p></div>
             <button className="koyu" disabled={!dersler.length} onClick={() =>
-              confirm('2. dönem açılsın mı? 1. dönem dersleri 2. döneme aktarılır ve 1. dönem kayıtları salt okunur olur.') && donemiAc(2)}>
+              void onayIste('2. dönem açılsın mı? 1. dönem dersleri 2. döneme aktarılır ve 1. dönem kayıtları salt okunur olur.').then(e => e && donemiAc(2))}>
               2. Dönemi aç
             </button>
           </div>
         </section>
       )}
       {dersler.length === 0
-        ? <p><button className="tehlike" onClick={() => confirm(`${yil.ad} yılı ve bu yılın sınıfları silinsin mi?`) && degistir(v => yilSil(v, yil.ad))}>{yil.ad} yılını sil</button></p>
+        ? <p><button className="tehlike" onClick={() => void onayIste(`${yil.ad} yılı ve bu yılın sınıfları silinsin mi?`, { evet: 'Sil', tehlike: true }).then(e => e && degistir(v => yilSil(v, yil.ad)))}>{yil.ad} yılını sil</button></p>
         : <YilAc key={yil.ad} veri={veri} degistir={degistir} />}
     </>
   )
@@ -142,9 +142,9 @@ function YilAc({ veri, degistir }: { veri: Veri; degistir: Degistir }) {
   return (
     <details className="kart katlanir" open={!guncel}>
       <summary><Simge ad="arti" /> Yeni eğitim öğretim yılı aç</summary>
-      <form className="govde" onSubmit={e => {
+      <form className="govde" onSubmit={async e => {
         e.preventDefault()
-        if (!gecerli || t.hata || (guncel && !confirm(`${ad.trim()} yılı açılsın mı? ${guncel} dersleri arşive taşınır.`))) return
+        if (!gecerli || t.hata || (guncel && !await onayIste(`${ad.trim()} yılı açılsın mı? ${guncel} dersleri arşive taşınır.`))) return
         degistir(v => void v.yillar.push({ ad: ad.trim(), donem: 0, takvim: t.takvim }))
       }}>
         <label className="alan">Eğitim öğretim yılı <input value={ad} onChange={e => setAd(e.target.value)} /></label>
@@ -168,11 +168,11 @@ function DonemTarihleri({ veri, yil, degistir }: { veri: Veri; yil: Yil; degisti
   return (
     <details className="kart katlanir" open={acik}>
       <summary>Dönem tarihleri {!yil.takvim && <span className="cip sari">girilmedi</span>}</summary>
-      <form className="govde" onSubmit={e => {
+      <form className="govde" onSubmit={async e => {
         e.preventDefault()
         if (t.hata) return
         const eskiyen = eskiyenDuzeltmeler(veri, yil.ad, t.takvim)
-        if (eskiyen.length && !confirm(`Yeni tarihlerle ${eskiyen.length} haftanın koordinatörlük formundaki yazısı değişiyor. Bu haftalarda elle yaptığınız düzeltmeler silinip yeni tarihlere göre yazılsın mı?`)) return
+        if (eskiyen.length && !await onayIste(`Yeni tarihlerle ${eskiyen.length} haftanın koordinatörlük formundaki yazısı değişiyor. Bu haftalarda elle yaptığınız düzeltmeler silinip yeni tarihlere göre yazılsın mı?`, { tehlike: true })) return
         degistir(v => {
           v.yillar.find(y => y.ad === yil.ad)!.takvim = t.takvim
           for (const tarih of eskiyen) delete v.koordinatorluk!.duzeltmeler![tarih]

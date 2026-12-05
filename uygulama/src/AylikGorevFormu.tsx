@@ -1,4 +1,5 @@
 // Koordinatör öğretmenin aylık görev formu: A4 dikey çıktı.
+import { onayIste } from './ileti'
 import { gorevFormuAdi, gorevFormuXlsx } from './gorevFormuXlsx'
 import { ACIKLAMA, AYLAR, aylikForm, FORM_ADI } from './koordinator'
 import type { Veri, Yil } from './model'
@@ -38,7 +39,7 @@ export function AylikGorevFormu({ veri, yil, ay, degistir, kapat }: { veri: Veri
       <div className="satir yazdirma-disi">
         <button onClick={kapat}>← Geri</button>
         {duzeltilen.length > 0 && (
-          <button onClick={() => confirm('Bu aydaki yazı düzeltmeleri silinip yıllık plana dönülsün mü?') && duzeltilen.forEach(b => yaziDegistir(b.anahtar, undefined))}>
+          <button onClick={() => void onayIste('Bu aydaki yazı düzeltmeleri silinip yıllık plana dönülsün mü?', { tehlike: true }).then(e => e && duzeltilen.forEach(b => yaziDegistir(b.anahtar, undefined)))}>
             <Simge ad="gerial" /> Plandaki yazılara dön
           </button>
         )}

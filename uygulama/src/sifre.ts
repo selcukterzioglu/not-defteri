@@ -93,6 +93,18 @@ export async function yeniKilit(parola?: string, anahtar = kurtarmaUret()): Prom
   return { kilit: { anahtar: veriAnahtari, ham, baslik, kurtarma }, kurtarma }
 }
 
+/** Yazılanın bu kullanıcının parolası ya da dosya anahtarı olup olmadığı. */
+export async function sirDogruMu(kilit: Kilit, sir: string) {
+  for (const yontem of ['kurtarma', 'parola'] as const) {
+    const s = kilit.baslik[yontem]
+    try {
+      await ac(await turet(sadelestir(yontem, sir), coz(s.tuz)), s.iv, s.anahtar)
+      return true
+    } catch { /* öbür yöntem denenir */ }
+  }
+  return false
+}
+
 export const parolaDegistir = async (kilit: Kilit, yeni: string): Promise<Kilit> =>
   ({ ...kilit, baslik: { ...kilit.baslik, parola: await sar(sadelestir('parola', yeni), kilit.ham) } })
 

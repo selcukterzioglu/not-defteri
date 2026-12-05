@@ -1,4 +1,5 @@
 // Yıllık Plan sayfası: dosyadan yükleme, haftalara göre inceleme ve derslere bağlama.
+import { onayIste } from './ileti'
 import { useState } from 'react'
 import { SayfaBasligi } from './arayuz'
 import { DbfOnizleme, type DbfBaslangici } from './DbfAktar'
@@ -200,7 +201,7 @@ function PlanGorunumu({ veri, plan, degistir, yazdir, gunluk, yenidenHazirla }: 
       <section className="kart dolgu">
         <div className="satir ara">
           <div><strong>{plan.ad}</strong><p className="ipucu">{plan.yil} · {new Set(nolar.filter(Boolean)).size} ders haftası · {plan.dosya}</p></div>
-          <button className="tehlike" onClick={() => confirm(`"${plan.ad}" planı silinsin mi? Derslerin notları etkilenmez.`) && degistir(v => planSil(v, plan.id))}><Simge ad="sil" /> Planı sil</button>
+          <button className="tehlike" onClick={() => void onayIste(`"${plan.ad}" planı silinsin mi? Derslerin notları etkilenmez.`, { evet: 'Sil', tehlike: true }).then(e => e && degistir(v => planSil(v, plan.id)))}><Simge ad="sil" /> Planı sil</button>
         </div>
         <div className="satir">
           <button onClick={excelIndir}><Simge ad="indir" /> Excel olarak indir</button>

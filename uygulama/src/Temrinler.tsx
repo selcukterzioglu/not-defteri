@@ -1,3 +1,4 @@
+import { bilgiVer, onayIste } from './ileti'
 import { Fragment, useState } from 'react'
 import { bicimle, ikiUygulamaVar, temrinSonucu, uygulama } from './hesap'
 import { yeniId, type Ders, type Grup, type Kod, type Sinif, type Temrin, type TemrinKaydi, type Veri } from './model'
@@ -170,15 +171,15 @@ function TemrinDuzenle({ kilitli, ayarlar, ilk, ikili, ders, sinif, dersiDegisti
   const olcutlu = temrin.olcutler.length > 0
   const kayitlar = Object.values(ogrenciKayitlari)
 
-  function olcutEkle() {
+  async function olcutEkle() {
     if (!olcutlu && kayitlar.some(k => k.puan !== undefined) &&
-      !confirm('Bu temrine doğrudan puan girilmiş. Ölçüt eklenirse o puanlar hesaba katılmaz. Devam edilsin mi?')) return
+      !await onayIste('Bu temrine doğrudan puan girilmiş. Ölçüt eklenirse o puanlar hesaba katılmaz. Devam edilsin mi?')) return
     degistirT(x => void x.olcutler.push({ id: yeniId(), ad: '', puan: yeniPuan(x.olcutler) }))
   }
 
   function kaydet() {
-    if (!temrin.ad.trim()) return alert('Temrin adı boş olamaz.')
-    if (olcutlu && !yuzMu(temrin.olcutler)) return alert(`Ölçüt puanlarının toplamı ${toplamPuan}. Kaydetmek için tam 100 olmalı.`)
+    if (!temrin.ad.trim()) return bilgiVer('Temrin adı boş olamaz.')
+    if (olcutlu && !yuzMu(temrin.olcutler)) return bilgiVer(`Ölçüt puanlarının toplamı ${toplamPuan}. Kaydetmek için tam 100 olmalı.`)
     t.kaydet()
   }
 
@@ -209,12 +210,12 @@ function TemrinDuzenle({ kilitli, ayarlar, ilk, ikili, ders, sinif, dersiDegisti
       <section className="kart dolgu">
         <div className="satir ara">
           <div className="satir">
-            <button onClick={() => ayrilabilir() && kapat()}><Simge ad="geri" /> Temrin listesi</button>
+            <button onClick={async () => { if (await ayrilabilir()) kapat() }}><Simge ad="geri" /> Temrin listesi</button>
             <span className="cip">{kilitli ? kayitliTemrin?.ad : kayitliTemrin ? 'Temrini düzenle' : 'Yeni temrin (henüz kaydedilmedi)'}</span>
           </div>
           {kayitliTemrin && !kilitli && (
-            <button className="tehlike" onClick={() => {
-              if (!confirm(`"${kayitliTemrin.ad}" ve girilen notları silinsin mi?`)) return
+            <button className="tehlike" onClick={async () => {
+              if (!await onayIste(`"${kayitliTemrin.ad}" ve girilen notları silinsin mi?`, { evet: 'Sil', tehlike: true })) return
               dersiDegistir(x => {
                 x.temrinler = x.temrinler.filter(y => y.id !== ilk.id)
                 delete x.kayitlar[ilk.id]
@@ -246,8 +247,8 @@ function TemrinDuzenle({ kilitli, ayarlar, ilk, ikili, ders, sinif, dersiDegisti
           asan={(id, sinir) => kayitlar.some(k => (k.olcut?.[id] ?? 0) > sinir)}
           degistir={(id, islem) => degistirT(x => islem(x.olcutler.find(o => o.id === id)!))}
           ekle={olcutEkle}
-          sil={id => {
-            if (kayitlar.some(k => k.olcut?.[id] !== undefined) && !confirm('Bu ölçüte girilen puanlar da silinecek. Devam edilsin mi?')) return
+          sil={async id => {
+            if (kayitlar.some(k => k.olcut?.[id] !== undefined) && !await onayIste('Bu ölçüte girilen puanlar da silinecek. Devam edilsin mi?', { tehlike: true })) return
             t.degistir(y => {
               y.temrin.olcutler = y.temrin.olcutler.filter(x => x.id !== id)
               for (const k of Object.values(y.kayitlar)) delete k.olcut?.[id]

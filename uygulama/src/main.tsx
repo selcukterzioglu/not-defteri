@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { kasaBaslat } from './kasa'
+import { IletiKutusu } from './ileti'
 import { Kok } from './Kok'
 import { gorunumBaslat } from './gorunum'
 import { sekmeBaslat, TekSekme } from './TekSekme'
@@ -11,7 +12,7 @@ const kok = createRoot(document.getElementById('root')!)
 if (kasaBaslat()) {
   gorunumBaslat()
   sekmeBaslat()
-  kok.render(<StrictMode><TekSekme><Kok /></TekSekme></StrictMode>)
+  kok.render(<StrictMode><TekSekme><Kok /></TekSekme><IletiKutusu /></StrictMode>)
 } else {
   gorunumBaslat()
   kok.render(

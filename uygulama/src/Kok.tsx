@@ -1,3 +1,4 @@
+import { bilgiVer } from './ileti'
 import { useEffect, useState } from 'react'
 import { App } from './App'
 import { cikisYap, oturumuSurdur, type Oturum } from './depo'
@@ -19,7 +20,7 @@ export function Kok() {
       // Uygulama penceresi kendini kapatabilir; tarayıcı sekmesinde ileti kalır
       window.close()
     } catch {
-      alert('Program zaten kapanmış olabilir.')
+      bilgiVer('Program zaten kapanmış olabilir.')
     }
   }
   const kapat = kasa.dosyada ? programdanCik : undefined

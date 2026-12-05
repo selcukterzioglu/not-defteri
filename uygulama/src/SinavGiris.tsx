@@ -1,3 +1,4 @@
+import { bilgiVer, onayIste } from './ileti'
 import { SabitTablo } from './SabitTablo'
 import { useState } from 'react'
 import { CizelgeOnizleme, OGRENCI_SUTUNLARI, ogrenciHucreleri } from './Yazdirma'
@@ -23,17 +24,17 @@ export function SinavGiris({ kilitli, ayarlar, yazili, ders, sinif, degistir, ka
   /** Soru listesi yalnız henüz kaydedilmemiş sınavda açık gelir. */
   const [acikBaslar] = useState(!kayitli)
 
-  function kaydet() {
-    if (!yuzMu(sorular)) return alert(`Soru puanlarının toplamı ${toplam}. Kaydetmek için tam 100 olmalı.`)
-    if (sorular.some(s => !s.ad.trim())) return alert('Her sorunun öğrenme çıktısını (kazanımını) yazın.')
+  async function kaydet() {
+    if (!yuzMu(sorular)) return bilgiVer(`Soru puanlarının toplamı ${toplam}. Kaydetmek için tam 100 olmalı.`)
+    if (sorular.some(s => !s.ad.trim())) return bilgiVer('Her sorunun öğrenme çıktısını (kazanımını) yazın.')
     const elle = sinif.ogrenciler.filter(o => ders.notlar[o.id]?.[yazili] !== undefined).length
-    if (!kayitli && elle && !confirm(`${elle} öğrencide elle girilmiş ${baslik} notu var. Bundan sonra not sorulardan hesaplanacak. Devam edilsin mi?`)) return
+    if (!kayitli && elle && !await onayIste(`${elle} öğrencide elle girilmiş ${baslik} notu var. Bundan sonra not sorulardan hesaplanacak. Devam edilsin mi?`)) return
     t.kaydet()
   }
 
   /** G tek bir soruya yazılsa da öğrencinin tüm soruları G olur. */
-  function girmediIsaretle(ogrenciId: string, ad: string) {
-    if (puanlar[ogrenciId] && !confirm(`${ad} için girilen soru puanları silinip sınava girmedi (G) yazılsın mı?`)) return false
+  async function girmediIsaretle(ogrenciId: string, ad: string) {
+    if (puanlar[ogrenciId] && !await onayIste(`${ad} için girilen soru puanları silinip sınava girmedi (G) yazılsın mı?`, { tehlike: true })) return false
     t.degistir(c => {
       delete c.puanlar[ogrenciId]
       ;(c.kodlar ??= {})[ogrenciId] = 'G'
@@ -69,14 +70,14 @@ export function SinavGiris({ kilitli, ayarlar, yazili, ders, sinif, degistir, ka
       <section className="kart dolgu">
         <div className="satir ara">
           <div className="satir">
-            <button onClick={() => ayrilabilir() && kapat()}><Simge ad="geri" /> Not listesi</button>
+            <button onClick={async () => { if (await ayrilabilir()) kapat() }}><Simge ad="geri" /> Not listesi</button>
             <span className="cip">{baslik}: kazanım bazlı giriş</span>
           </div>
           <div className="satir">
-            {kayitli && <button onClick={() => ayrilabilir() && analiz()}><Simge ad="grafik" /> Sınav analizi</button>}
+            {kayitli && <button onClick={async () => { if (await ayrilabilir()) analiz() }}><Simge ad="grafik" /> Sınav analizi</button>}
             {kayitli && !kilitli && (
-              <button className="tehlike" onClick={() => {
-                if (!confirm(`${baslik} kazanımları ve soru puanları silinsin mi? Elle not girişine dönülür.`)) return
+              <button className="tehlike" onClick={async () => {
+                if (!await onayIste(`${baslik} kazanımları ve soru puanları silinsin mi? Elle not girişine dönülür.`, { evet: 'Sil', tehlike: true })) return
                 dersiDegistir(d => void delete d.sinavlar?.[yazili])
                 kapat()
               }}><Simge ad="sil" /> Kazanım bazlı girişi kaldır</button>
@@ -108,14 +109,14 @@ export function SinavGiris({ kilitli, ayarlar, yazili, ders, sinif, degistir, ka
                     onBlur={e => {
                       const puan = Math.min(100, Math.max(0, Number(e.target.value)))
                       const asan = Object.values(puanlar).some(k => (k[s.id] ?? 0) > puan)
-                      if (asan) alert('Bu soruda daha yüksek puan almış öğrenci var. Önce o puanları düzeltin.')
+                      if (asan) bilgiVer('Bu soruda daha yüksek puan almış öğrenci var. Önce o puanları düzeltin.')
                       else t.degistir(c => void (c.olcutler[i].puan = puan))
                       e.target.value = String(asan ? s.puan : puan)
                     }} />
                 </td>
                 <td>
-                  <button className="tehlike" aria-label={`${i + 1}. soruyu sil`} onClick={() => {
-                    if (Object.values(puanlar).some(k => k[s.id] !== undefined) && !confirm('Bu soruya girilen puanlar da silinecek. Devam edilsin mi?')) return
+                  <button className="tehlike" aria-label={`${i + 1}. soruyu sil`} onClick={async () => {
+                    if (Object.values(puanlar).some(k => k[s.id] !== undefined) && !await onayIste('Bu soruya girilen puanlar da silinecek. Devam edilsin mi?', { tehlike: true })) return
                     t.degistir(c => {
                       c.olcutler = c.olcutler.filter(x => x.id !== s.id)
                       for (const [ogrenci, k] of Object.entries(c.puanlar)) {

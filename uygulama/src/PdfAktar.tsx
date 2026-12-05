@@ -58,8 +58,8 @@ function Onizleme({ yil, pdf, veri, degistir, vazgec, tamam }: {
   const adiDegisen = pdf.ogrenciler.filter(p => mevcut?.ogrenciler.some(o => o.no === p.no && o.ad !== p.ad))
   const pdfteYok = mevcut?.ogrenciler.filter(o => !o.ayrildi && !pdf.ogrenciler.some(p => p.no === o.no)) ?? []
 
-  function aktar() {
-    if (!ayrilabilir()) return
+  async function aktar() {
+    if (!await ayrilabilir()) return
     const id = mevcut?.id ?? yeniId()
     degistir(v => {
       let sinif = v.siniflar.find(s => s.id === id)

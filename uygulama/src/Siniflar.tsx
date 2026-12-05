@@ -1,3 +1,4 @@
+import { bilgiVer, onayIste } from './ileti'
 import { useState } from 'react'
 import { listeCoz } from './giris'
 import { kilitliMi } from './hesap'
@@ -19,8 +20,8 @@ export function Siniflar({ veri, degistir }: { veri: Veri; degistir: Degistir })
   const [durum, setDurum] = useState<HTMLElement | null>(null)
   const [araclar, setAraclar] = useState<HTMLElement | null>(null)
 
-  function yeniSinif() {
-    if (!ayrilabilir()) return
+  async function yeniSinif() {
+    if (!await ayrilabilir()) return
     const id = yeniId()
     degistir(v => void v.siniflar.push({ id, yil: yil!, ad: 'Yeni sınıf', ogrenciler: [] }))
     setSecili(id)
@@ -35,7 +36,7 @@ export function Siniflar({ veri, degistir }: { veri: Veri; degistir: Degistir })
       </SayfaBasligi>
       <div className="satir yazdirma-disi">
         {siniflar.map(s => (
-          <button key={s.id} className={s.id === secili ? 'koyu' : ''} onClick={() => s.id !== secili && ayrilabilir() && setSecili(s.id)}>
+          <button key={s.id} className={s.id === secili ? 'koyu' : ''} onClick={async () => { if (s.id !== secili && await ayrilabilir()) setSecili(s.id) }}>
             {s.ad || '(adsız)'} <small>({siniftakiler(s).length})</small>
           </button>
         ))}
@@ -95,15 +96,15 @@ function SinifDuzenle({ veri, sinif: kayitli, degistir }: { veri: Veri; sinif: S
   const ayrilanlar = ogrenciSirasi(sinif).filter(o => o.ayrildi)
   const silDugmesi = (o: Ogrenci) => (
     <button className="tehlike" aria-label={`${o.ad} sil`} disabled={kilitliSinif && kayitli.ogrenciler.some(x => x.id === o.id)}
-      title={kilitliSinif ? 'Salt okunur dersi olan sınıftan öğrenci silinemez' : 'Yanlış eklenen kaydı sil'} onClick={() => {
-        if (!confirm(`${o.ad} kaydı silinsin mi? Kaydettiğinizde bu sınıfın derslerindeki notları da silinir.`)) return
+      title={kilitliSinif ? 'Salt okunur dersi olan sınıftan öğrenci silinemez' : 'Yanlış eklenen kaydı sil'} onClick={async () => {
+        if (!await onayIste(`${o.ad} kaydı silinsin mi? Kaydettiğinizde bu sınıfın derslerindeki notları da silinir.`, { evet: 'Sil', tehlike: true })) return
         degistirS(x => void (x.ogrenciler = x.ogrenciler.filter(y => y.id !== o.id)))
       }}>Sil</button>
   )
 
   function kaydet() {
-    if (!sinif.ad.trim()) return alert('Sınıf adı boş olamaz.')
-    if (metin.trim()) return alert('Yazdığınız satırlar henüz listeye eklenmedi. "Listeye ekle"ye basın ya da kutuyu boşaltın.')
+    if (!sinif.ad.trim()) return bilgiVer('Sınıf adı boş olamaz.')
+    if (metin.trim()) return bilgiVer('Yazdığınız satırlar henüz listeye eklenmedi. "Listeye ekle"ye basın ya da kutuyu boşaltın.')
     t.kaydet()
   }
 
@@ -122,7 +123,7 @@ function SinifDuzenle({ veri, sinif: kayitli, degistir }: { veri: Veri; sinif: S
         <div className="alanlar">
           <label className="alan">Sınıf adı <input value={sinif.ad} onChange={e => degistirS(s => void (s.ad = e.target.value))} /></label>
           <button className="tehlike" disabled={kullanan} title={kullanan ? 'Bu sınıfa bağlı ders var' : ''}
-            onClick={() => confirm(`${sinif.ad} sınıfı silinsin mi?`) && degistir(v => void (v.siniflar = v.siniflar.filter(s => s.id !== sinif.id)))}>
+            onClick={() => void onayIste(`${sinif.ad} sınıfı silinsin mi?`, { evet: 'Sil', tehlike: true }).then(e => e && degistir(v => void (v.siniflar = v.siniflar.filter(s => s.id !== sinif.id))))}>
             <Simge ad="sil" /> Sınıfı sil
           </button>
         </div>
@@ -140,7 +141,7 @@ function SinifDuzenle({ veri, sinif: kayitli, degistir }: { veri: Veri; sinif: S
                     const no = Number(e.target.value)
                     if (no === o.no) return
                     if (!Number.isInteger(no) || no <= 0 || sinif.ogrenciler.some(x => x.id !== o.id && x.no === no)) {
-                      alert('Geçersiz ya da başka öğrencide kayıtlı numara.')
+                      bilgiVer('Geçersiz ya da başka öğrencide kayıtlı numara.')
                       e.target.value = String(o.no)
                     } else ogrenciDegistir(o.id, x => void (x.no = no))
                   }} />

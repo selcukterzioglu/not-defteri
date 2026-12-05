@@ -1,3 +1,4 @@
+import { onayIste } from './ileti'
 import { useState } from 'react'
 import type { Veri, Yil } from './model'
 import type { Degistir } from './ortak'
@@ -34,11 +35,11 @@ function Liste({ veri, yil, degistir }: { veri: Veri; yil: Yil; degistir: Degist
 
   return (
     <>
-      <form className="alanlar" onSubmit={e => {
+      <form className="alanlar" onSubmit={async e => {
         e.preventDefault()
         if (!tarih || hata) return
         const sayi = kayitliDers(veri, yil.ad, tarih)
-        if (sayi && !confirm(`${tarihMetni(tarih)} gününe ${sayi} derste işaret girilmiş. İşaretler saklanır ama sayılmaz. Gün idari tatil yapılsın mı?`)) return
+        if (sayi && !await onayIste(`${tarihMetni(tarih)} gününe ${sayi} derste işaret girilmiş. İşaretler saklanır ama sayılmaz. Gün idari tatil yapılsın mı?`)) return
         yilDegistir(y => void (y.idari = [...(y.idari ?? []), { tarih, aciklama: aciklama.trim() || undefined }].sort((a, b) => a.tarih.localeCompare(b.tarih))))
         setTarih('')
         setAciklama('')
@@ -55,8 +56,7 @@ function Liste({ veri, yil, degistir }: { veri: Veri; yil: Yil; degistir: Degist
               <span><strong>{tarihMetni(t.tarih)}</strong> <small>{GUNLER[haftaninGunu(t.tarih) - 1]}</small></span>
               <span className="tatil-aciklama">{t.aciklama}</span>
               <button className="tehlike" aria-label={`${tarihMetni(t.tarih)} idari tatilini sil`}
-                onClick={() => confirm(`${tarihMetni(t.tarih)} idari tatili silinsin mi? Gün yeniden girişe açılır.`) &&
-                  yilDegistir(y => void (y.idari = y.idari!.filter(x => x.tarih !== t.tarih)))}><Simge ad="sil" /></button>
+                onClick={() => void onayIste(`${tarihMetni(t.tarih)} idari tatili silinsin mi? Gün yeniden girişe açılır.`, { evet: 'Sil', tehlike: true }).then(e => e && yilDegistir(y => void (y.idari = y.idari!.filter(x => x.tarih !== t.tarih))))}><Simge ad="sil" /></button>
             </li>
           ))}
         </ul>

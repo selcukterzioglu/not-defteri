@@ -68,7 +68,6 @@ export function KenarMenu({ veri, sayfa, dersId, git, dersAc, cikis, kapat }: {
       <footer>
         <strong>{ogretmen || 'Öğretmen alanı'}</strong>
         {okul && <small>{okul}</small>}
-        <span className="etiket">● Deneme Sürümü</span>
         <button onClick={() => gorunumSec({ tema: koyu ? 'acik' : 'koyu' })}><Simge ad={koyu ? 'gunes' : 'ay'} /> {koyu ? 'Aydınlık mod' : 'Karanlık mod'}</button>
         <button onClick={cikis}><Simge ad="cikis" /> Çıkış</button>
         {kapat && <button onClick={kapat}><Simge ad="kapat" /> Uygulamayı kapat</button>}

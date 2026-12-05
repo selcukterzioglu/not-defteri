@@ -1,4 +1,5 @@
 // Plan ekranından açılanlar: yıllık ve günlük planın yazdırma önizlemesi, hafta düzeltme, temrin aktarma.
+import { bilgiVer } from './ileti'
 import { useState } from 'react'
 import { kilitliMi } from './hesap'
 import { yeniId, type Veri, type YillikPlan } from './model'
@@ -143,7 +144,7 @@ export function FormTemrinleri({ veri, plan, degistir, kapat }: { veri: Veri; pl
           const d = v.dersler.find(x => x.id === dersId)!
           d.temrinler.push(...secilen.map(ad => ({ id: yeniId(), ad, tarih: '', grup: d.ikiUygulama ? grup : 1, olcutler: [] })))
         })
-        alert(`${secilen.length} temrin eklendi.`)
+        void bilgiVer(`${secilen.length} temrin eklendi.`)
         kapat()
       }}><Simge ad="kaydet" /> {secilen.length} temrin ekle</button></>}>
       {!ders ? <p>Önce bu planı temrin kullanan bir derse bağlayın (“Planı izleyen dersler”).</p> : (

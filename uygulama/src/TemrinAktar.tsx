@@ -1,3 +1,4 @@
+import { bilgiVer } from './ileti'
 import { useState } from 'react'
 import sablonAdresi from './temrin-sablonu.docx?url'
 import { yeniId, type Ders, type Grup, type Olcut, type Temrin } from './model'
@@ -59,7 +60,7 @@ export function TemrinAktar({ ders, ikili, ekle }: { ders: Ders; ikili: boolean;
   }
 
   function kaydet() {
-    if (secilen.some(t => t.olcutler.some(o => !o.ad.trim()))) return alert('Adı boş olan ölçüt var. Adını yazın ya da silin.')
+    if (secilen.some(t => t.olcutler.some(o => !o.ad.trim()))) return bilgiVer('Adı boş olan ölçüt var. Adını yazın ya da silin.')
     ekle(secilen.map(t => ({
       id: yeniId(), ad: t.ad, tarih: '', grup: ikili ? grup : 1,
       olcutler: t.olcutler,

@@ -1,4 +1,4 @@
-// Verilerin yazıldığı yer. USB sürümünde başlatıcı programın yanındaki "veri" klasörü,
+// Verilerin yazıldığı yer. USB sürümünde başlatıcı programın yanındaki gizli ".veri" klasörü,
 // geliştirme sunucusunda tarayıcının deposu. Adlar: 'kullanicilar', 'gorunum' ya da profil kimliği.
 
 export interface Kasa {

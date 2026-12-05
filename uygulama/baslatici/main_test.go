@@ -123,3 +123,34 @@ func TestPencereKapaninca(t *testing.T) {
 		t.Fatal("son pencere kapanınca kapanmalı")
 	}
 }
+
+func TestVeriKlasoruGizlenirVeEskisiTasinir(t *testing.T) {
+	ust := t.TempDir()
+	eski := filepath.Join(ust, "veri")
+	if err := os.MkdirAll(filepath.Join(eski, "yedekler"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(eski, "profiller.json"), []byte("[1]"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	veri, err := veriKlasoru(ust)
+	if err != nil || veri != filepath.Join(ust, ".veri") {
+		t.Fatal(veri, err)
+	}
+	if icerik, err := os.ReadFile(filepath.Join(veri, "profiller.json")); err != nil || string(icerik) != "[1]" {
+		t.Fatal("eski veri taşınmalı:", string(icerik), err)
+	}
+	if _, err := os.Stat(eski); !os.IsNotExist(err) {
+		t.Fatal("görünen klasör kalmamalı")
+	}
+	// Gizli klasör varken sonradan konan "veri" klasörüne dokunulmaz
+	if err := os.Mkdir(eski, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := veriKlasoru(ust); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(eski); err != nil {
+		t.Fatal(err)
+	}
+}

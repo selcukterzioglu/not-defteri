@@ -1,14 +1,17 @@
+import { bilgiVer, onayIste } from './ileti'
 import { useState } from 'react'
 import { Araclar, SayfaBasligi } from './arayuz'
 import { YerlerBaglami } from './yerler'
 import { Simge } from './Simge'
 import { IdariTatiller } from './IdariTatiller'
 import { GorunumAyari } from './GorunumAyari'
+import { Hakkinda } from './Hakkinda'
 import { denemeVerisi } from './deneme'
 import { bosVeri, type Veri } from './model'
 import type { Degistir } from './ortak'
 import { ayrilabilir, useTaslak } from './taslak'
-import type { Kilit } from './sifre'
+import { sirDogruMu, type Kilit } from './sifre'
+import { Pencere } from './Pencere'
 import { yedekAc, type AcilanYedek } from './yedek'
 import { yedekIndir } from './yedekIndir'
 import { tarihMetni } from './yil'
@@ -28,9 +31,10 @@ export function Ayarlar({ veri, degistir, yukle, kilit }: { veri: Veri; degistir
   const [sifreli, setSifreli] = useState<Uint8Array<ArrayBuffer>>()
   const [parola, setParola] = useState('')
   const [anahtarGorunur, setAnahtarGorunur] = useState(false)
+  const [siliniyor, setSiliniyor] = useState(false)
 
   async function yedekle() {
-    if (t.degisti) return alert('Yedeklemeden önce ayarları kaydedin ya da değişiklikleri geri alın.')
+    if (t.degisti) return bilgiVer('Yedeklemeden önce ayarları kaydedin ya da değişiklikleri geri alın.')
     setSonuc({ tamam: true, metin: `✓ Yedek indirildi: ${await yedekIndir(veri, kilit)}` })
   }
 
@@ -54,12 +58,12 @@ export function Ayarlar({ veri, degistir, yukle, kilit }: { veri: Veri; degistir
     uygula(yedek)
   }
 
-  function uygula(yedek: AcilanYedek | 'gecersiz') {
+  async function uygula(yedek: AcilanYedek | 'gecersiz') {
     if (yedek === 'gecersiz') return setSonuc({ tamam: false, metin: 'Bu dosya geçerli bir Not Defteri yedeği değil. Veriler değiştirilmedi.' })
     const { ayarlar, siniflar, dersler } = yedek.veri
-    if (!ayrilabilir() || !confirm(
+    if (!await ayrilabilir() || !await onayIste(
       `Yedek: ${ayarlar.ogretmen || 'Adsız öğretmen'}${yedek.tarih && `, ${tarihMetni(yedek.tarih)}`}, ${siniflar.length} sınıf, ${dersler.length} ders.\n\n` +
-      'Bu kullanıcının mevcut tüm verileri silinip yedek yüklensin mi?')) return
+      'Bu kullanıcının mevcut tüm verileri silinip yedek yüklensin mi?', { evet: 'Yedeği yükle', tehlike: true })) return
     yukle(yedek.veri)
     setSonuc({ tamam: true, metin: '✓ Yedek yüklendi.' })
   }
@@ -120,15 +124,52 @@ export function Ayarlar({ veri, degistir, yukle, kilit }: { veri: Veri; degistir
       <section className="kart dolgu">
         <div className="satir ara">
           <div><strong>Deneme verisi</strong><p className="ipucu">Mevcut verilerin yerine uydurma örnek veri yükler.</p></div>
-          <button onClick={() => ayrilabilir() && confirm('Mevcut veriler silinip deneme verisi yüklensin mi?') && yukle(adiKoru(denemeVerisi()))}>
+          <button onClick={async () => {
+            if (await ayrilabilir() && await onayIste('Mevcut veriler silinip deneme verisi yüklensin mi?', { evet: 'Yükle', tehlike: true })) yukle(adiKoru(denemeVerisi()))
+          }}>
             Deneme verisi yükle
           </button>
         </div>
         <div className="satir ara cizgili">
           <div><strong>Tüm verileri sil</strong><p className="ipucu">Tüm dersler, sınıflar ve notlar silinir.</p></div>
-          <button className="tehlike" onClick={() => ayrilabilir() && confirm('Tüm veriler silinsin mi?') && yukle({ ...bosVeri(), ayarlar: veri.ayarlar })}>Tümünü sil</button>
+          <button className="tehlike" onClick={async () => { if (await ayrilabilir()) setSiliniyor(true) }}>Tümünü sil</button>
         </div>
       </section>
+      <Hakkinda />
+      {siliniyor && (
+        <Pencere alt={false} baslik="Tüm verileri sil" altBaslik={veri.ayarlar.ogretmen} kapat={() => setSiliniyor(false)}>
+          <TumunuSil kilit={kilit} sil={() => {
+            setSiliniyor(false)
+            yukle({ ...bosVeri(), ayarlar: veri.ayarlar })
+            void bilgiVer('Tüm veriler silindi.')
+          }} />
+        </Pencere>
+      )}
     </div>
+  )
+}
+
+/** Silmeden önce parola ya da dosya anahtarı doğrulanır. */
+function TumunuSil({ kilit, sil }: { kilit: Kilit; sil: () => void }) {
+  const [sir, setSir] = useState('')
+  const [hata, setHata] = useState('')
+  const [suruyor, setSuruyor] = useState(false)
+  const parolasiz = kilit.baslik.parolasiz
+  return (
+    <form className="giris-formu" onSubmit={async e => {
+      e.preventDefault()
+      setSuruyor(true)
+      setHata('')
+      if (await sirDogruMu(kilit, sir)) return sil()
+      setHata(`${parolasiz ? 'Dosya anahtarı' : 'Parola ya da anahtar'} yanlış. Veriler silinmedi.`)
+      setSuruyor(false)
+    }}>
+      <p className="uyari">Tüm dersler, sınıflar, notlar ve planlar silinir. Bu işlem geri alınamaz.</p>
+      <label className="alan">{parolasiz ? 'Dosya anahtarı' : 'Parola ya da dosya anahtarı'}
+        <input type={parolasiz ? 'text' : 'password'} value={sir} onChange={e => setSir(e.target.value)} required data-odak autoComplete="off" spellCheck={false} />
+      </label>
+      {hata && <p className="uyari" role="alert">{hata}</p>}
+      <button className="tehlike" disabled={suruyor}>{suruyor ? 'Denetleniyor…' : 'Tüm verileri sil'}</button>
+    </form>
   )
 }

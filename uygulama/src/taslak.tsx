@@ -1,11 +1,12 @@
 // Giriş ekranlarındaki değişiklikler "Kaydet"e basılana kadar taslakta durur.
+import { bilgiVer, onayIste } from './ileti'
 import { useEffect, useId, useState } from 'react'
 
 const kaydedilmemis = new Set<string>()
 
 /** Ekrandan ayrılmadan önce çağrılır. */
-export const ayrilabilir = () =>
-  kaydedilmemis.size === 0 || confirm('Kaydedilmemiş değişiklikler var. Kaydetmeden devam edilsin mi?')
+export const ayrilabilir = async () =>
+  kaydedilmemis.size === 0 || onayIste('Kaydedilmemiş değişiklikler var. Kaydetmeden devam edilsin mi?', { evet: 'Kaydetmeden devam et', tehlike: true })
 
 export function useTaslak<T>(kayitli: T, yaz: (taslak: T) => void) {
   const kimlik = useId()
@@ -41,7 +42,7 @@ export function useTaslak<T>(kayitli: T, yaz: (taslak: T) => void) {
     },
     kaydet() {
       if (document.querySelector('input.hatali')) {
-        alert('Kırmızı işaretli hatalı girişler var. Düzeltin ya da boşaltın, sonra kaydedin.')
+        bilgiVer('Kırmızı işaretli hatalı girişler var. Düzeltin ya da boşaltın, sonra kaydedin.')
         return
       }
       yaz(structuredClone(durum.taslak))

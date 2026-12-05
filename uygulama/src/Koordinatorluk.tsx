@@ -1,3 +1,4 @@
+import { bilgiVer, onayIste } from './ileti'
 import { useEffect, useRef, useState } from 'react'
 import { AylikGorevFormu } from './AylikGorevFormu'
 import { Araclar, SayfaBasligi } from './arayuz'
@@ -47,22 +48,22 @@ function YilSayfasi({ veri, yil, degistir }: { veri: Veri; yil: Yil; degistir: D
     if (!yeni || !sayi) {
       return setAktarma({ tamam: false, metin: `"${dosya.name}" içinde yıllık plan okunamadı. Dosyada AY, HAFTA ve Planlanan Faaliyetler sütunlu bir tablo olmalı; PDF'te tablo çizgileri bulunmalı (taranmış belge okunamaz). Plan değiştirilmedi.` })
     }
-    if (!confirm(`"${dosya.name}" dosyasından ${sayi} haftalık plan okundu. ${plan ? 'Mevcut planın yerine geçsin mi?' : 'Plan yüklensin mi?'}`)) return
+    if (!await onayIste(`"${dosya.name}" dosyasından ${sayi} haftalık plan okundu. ${plan ? 'Mevcut planın yerine geçsin mi?' : 'Plan yüklensin mi?'}`)) return
     t.degistir(x => void (x.plan = yeni))
     setAktarma({ tamam: true, metin: `✓ ${sayi} hafta okundu. Aşağıdan kontrol edip Kaydet'e basın.` })
   }
 
   function kaydet() {
     const hata = ziyaretHatasi(ziyaretler)
-    if (hata) return alert(hata)
+    if (hata) return bilgiVer(hata)
     t.kaydet()
     // Boş satırlar atılır, kalanlar güne ve saate göre dizilir
     t.degistir(x => void (x.ziyaretler = ziyaretSirasi(x.ziyaretler.filter(z => !bosZiyaret(z)).map(z => ({ ...z, isletme: z.isletme.trim() })))))
   }
 
   function raporIste() {
-    if (t.degisti) return alert('Rapor hazırlamadan önce kaydedin ya da değişiklikleri geri alın.')
-    if (!yil.ziyaretler?.length) return alert('Önce gittiğiniz işletmeleri ekleyip kaydedin.')
+    if (t.degisti) return bilgiVer('Rapor hazırlamadan önce kaydedin ya da değişiklikleri geri alın.')
+    if (!yil.ziyaretler?.length) return bilgiVer('Önce gittiğiniz işletmeleri ekleyip kaydedin.')
     setAySecimi(true)
   }
 
@@ -139,7 +140,7 @@ function YilSayfasi({ veri, yil, degistir }: { veri: Veri; yil: Yil; degistir: D
         <summary>Yıllık çalışma planı {!plan && <span className="cip sari">yüklenmedi</span>}</summary>
         <div className="govde">
           <p className="ipucu">Formdaki "Yaptığı İş" sütunu bu plandan doldurulur. Ayın faaliyetleri sırayla o ayın ders haftalarına dağıtılır; Derslerim'deki dönem tarihleri değişince formlar da buna göre kayar.</p>
-          {plan && <div className="satir"><button className="tehlike" onClick={() => confirm('Yıllık plan silinsin mi?') && t.degistir(x => void (x.plan = null))}><Simge ad="sil" /> Planı sil</button></div>}
+          {plan && <div className="satir"><button className="tehlike" onClick={() => void onayIste('Yıllık plan silinsin mi?', { evet: 'Sil', tehlike: true }).then(e => e && t.degistir(x => void (x.plan = null)))}><Simge ad="sil" /> Planı sil</button></div>}
           {[9, 10, 11, 12, 1, 2, 3, 4, 5, 6].map(a => (
             <fieldset key={a} className="plan-ayi">
               <legend>{AYLAR[a - 1]}</legend>

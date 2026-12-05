@@ -1,4 +1,5 @@
 // Ders bilgi formundan yıllık plan hazırlamadan önceki kontrol ve düzeltme ekranı.
+import { onayIste } from './ileti'
 import { useState } from 'react'
 import { DersSecimi, yilDersleri } from './DersSecimi'
 import { kilitliMi } from './hesap'
@@ -82,9 +83,9 @@ export function DbfOnizleme({ veri, baslangic: { bilgi: okunan, dosya, eski }, k
   const metinAlani = (k: 'olcme' | 'kabuller' | 'onDegerlendirme' | 'kopru' | 'disiplinler' | 'yontem' | 'arac', etiket: string) =>
     <Alan ad={etiket} deger={bilgi[k] ?? ''} degistir={m => bilgiDegistir(k, m)} />
 
-  function kaydetTikla() {
+  async function kaydetTikla() {
     if (!sonuc) return
-    if (eski && !confirm('Plan yeniden hazırlanacak; haftalarda elle yaptığınız düzeltmeler silinecek. Devam edilsin mi?')) return
+    if (eski && !await onayIste('Plan yeniden hazırlanacak; haftalarda elle yaptığınız düzeltmeler silinecek. Devam edilsin mi?', { tehlike: true })) return
     kaydet(sonuc.plan, ad.trim() || bilgi.ad, dersIds)
   }
 

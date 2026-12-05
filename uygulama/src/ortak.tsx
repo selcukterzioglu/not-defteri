@@ -4,18 +4,21 @@ import type { Deger, Veri } from './model'
 
 export type Degistir = (islem: (taslak: Veri) => void) => void
 
+/** Kaydetme sonucu; soru sorulduysa yanıt sonradan gelir. */
+type Onay = boolean | void | Promise<boolean | void>
+
 /** Puan hücresi: odaktan çıkınca ya da Enter ile kaydeder; geçersiz giriş kaydedilmez. */
 export function Hucre(p: {
   deger: Deger | undefined
   /** false dönerse giriş uygulanmamıştır, eski değer geri gösterilir. */
-  kaydet: (d: Deger | undefined) => void | boolean
+  kaydet: (d: Deger | undefined) => Onay
   sutun: string
   etiket: string
   enFazla?: number
   kodlar?: boolean
   kapali?: boolean
   /** Yazılı soruları: hücreye G yazılınca öğrenci sınava girmemiş sayılır. */
-  girmedi?: { isaretli: boolean; isaretle: () => boolean | void }
+  girmedi?: { isaretli: boolean; isaretle: () => Onay }
 }) {
   const asil = p.girmedi?.isaretli ? 'G' : p.deger === undefined ? '' : String(p.deger).replace('.', ',')
   const [metin, setMetin] = useState(asil)
@@ -25,18 +28,20 @@ export function Hucre(p: {
     setHata('')
   }, [asil])
 
+  const geriAl = async (sonuc: Onay) => { if (await sonuc === false) setMetin(asil) }
+
   function bitir() {
     if (p.girmedi && /^g$/i.test(metin.trim())) {
       setHata('')
-      const reddedildi = !p.girmedi.isaretli && p.girmedi.isaretle() === false
-      setMetin(reddedildi ? asil : 'G')
+      setMetin('G')
+      if (!p.girmedi.isaretli) void geriAl(p.girmedi.isaretle())
       return
     }
     const c = degerCoz(metin, p.enFazla, p.kodlar ?? true)
     if (!c.tamam) return setHata(c.hata)
     setHata('')
     setMetin(c.deger === undefined ? '' : String(c.deger).replace('.', ','))
-    if ((c.deger !== p.deger || p.girmedi?.isaretli) && p.kaydet(c.deger) === false) setMetin(asil)
+    if (c.deger !== p.deger || p.girmedi?.isaretli) void geriAl(p.kaydet(c.deger))
   }
 
   return (

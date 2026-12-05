@@ -1,5 +1,5 @@
 // Not Defteri USB başlatıcısı: uygulamayı yalnız bu bilgisayara açık bir adreste sunar
-// ve verileri programın yanındaki "veri" klasöründe saklar.
+// ve verileri programın yanındaki gizli ".veri" klasöründe saklar.
 package main
 
 import (
@@ -280,6 +280,27 @@ func yasiyorMu(c calisan) bool {
 	return yanit.StatusCode == http.StatusNoContent
 }
 
+// Veri klasörü gizlidir. Eski sürümlerin görünen "veri" klasörü ilk açılışta gizli ada taşınır.
+func veriKlasoru(ust string) (string, error) {
+	veri, eski := filepath.Join(ust, ".veri"), filepath.Join(ust, "veri")
+	if _, err := os.Stat(veri); errors.Is(err, fs.ErrNotExist) {
+		if bilgi, err := os.Stat(eski); err == nil && bilgi.IsDir() {
+			var c calisan
+			if icerik, err := os.ReadFile(filepath.Join(eski, ".calisiyor")); err == nil && json.Unmarshal(icerik, &c) == nil && yasiyorMu(c) {
+				return "", errors.New("eski sürüm hâlâ açık; kapatıp yeniden deneyin")
+			}
+			if err := os.Rename(eski, veri); err != nil {
+				return "", fmt.Errorf("eski veri klasörü taşınamadı: %w", err)
+			}
+		}
+	}
+	if err := os.MkdirAll(veri, 0o700); err != nil {
+		return "", fmt.Errorf("veri klasörü oluşturulamadı (bellek yazmaya kapalı olabilir): %w", err)
+	}
+	gizle(veri)
+	return veri, nil
+}
+
 func calistir() error {
 	klasor := flag.String("klasor", "", "verilerin yazılacağı klasörün üstü (varsayılan: programın klasörü)")
 	tarayicisiz := flag.Bool("tarayicisiz", false, "tarayıcıyı açma")
@@ -292,9 +313,9 @@ func calistir() error {
 		}
 		*klasor = filepath.Dir(program)
 	}
-	veri := filepath.Join(*klasor, "veri")
-	if err := os.MkdirAll(veri, 0o700); err != nil {
-		return fmt.Errorf("veri klasörü oluşturulamadı (bellek yazmaya kapalı olabilir): %w", err)
+	veri, err := veriKlasoru(*klasor)
+	if err != nil {
+		return err
 	}
 
 	// Aynı klasör için ikinci kez çalıştırılırsa açık olana gidilir: iki program aynı dosyaya yazmasın

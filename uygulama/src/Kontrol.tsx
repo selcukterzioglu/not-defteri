@@ -1,3 +1,4 @@
+import { bilgiVer, onayIste } from './ileti'
 import { SabitTablo } from './SabitTablo'
 import { useState } from 'react'
 import { Araclar, OgrenciAdi, OgrenciSatirlari, useArama } from './arayuz'
@@ -72,12 +73,12 @@ function CizelgeDuzenle({ ilk, kilitli, veri, ders, sinif, dersiDegistir, kapat 
   const [yazdir, setYazdir] = useState(false)
 
   function kaydet() {
-    if (!c.ad.trim()) return alert('Çizelge adını yazın.')
+    if (!c.ad.trim()) return bilgiVer('Çizelge adını yazın.')
     t.kaydet()
   }
 
-  function turSec(tur: KontrolCizelgesi['tur']) {
-    if (Object.keys(c.degerler).length && !confirm('Onay tipi değişince bu çizelgedeki girişler silinir. Devam edilsin mi?')) return
+  async function turSec(tur: KontrolCizelgesi['tur']) {
+    if (Object.keys(c.degerler).length && !await onayIste('Onay tipi değişince bu çizelgedeki girişler silinir. Devam edilsin mi?', { tehlike: true })) return
     t.degistir(x => {
       x.tur = tur
       x.degerler = {}
@@ -98,12 +99,12 @@ function CizelgeDuzenle({ ilk, kilitli, veri, ders, sinif, dersiDegistir, kapat 
       <section className="kart dolgu">
         <div className="satir ara">
           <div className="satir">
-            <button onClick={() => ayrilabilir() && kapat()}><Simge ad="geri" /> Çizelge listesi</button>
+            <button onClick={async () => { if (await ayrilabilir()) kapat() }}><Simge ad="geri" /> Çizelge listesi</button>
             <span className="cip">{kayitli ? turAdi(c) : 'Yeni çizelge (henüz kaydedilmedi)'}</span>
           </div>
           {kayitli && !kilitli && (
-            <button className="tehlike" onClick={() => {
-              if (!confirm(`"${kayitli.ad}" çizelgesi ve girişleri silinsin mi?`)) return
+            <button className="tehlike" onClick={async () => {
+              if (!await onayIste(`"${kayitli.ad}" çizelgesi ve girişleri silinsin mi?`, { evet: 'Sil', tehlike: true })) return
               dersiDegistir(d => void (d.kontroller = d.kontroller!.filter(x => x.id !== ilk.id)))
               kapat()
             }}><Simge ad="sil" /> Çizelgeyi sil</button>

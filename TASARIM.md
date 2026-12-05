@@ -4,10 +4,10 @@ Durum: `uygulama/` çalışıyor, veriler tarayıcıda (ayrıntı: INCELEME.md).
 
 ## 1. Yapı
 - İnternetsiz çalışır; USB bellekten kullanılır (Windows ve Linux/Pardus).
-- USB'deki başlatıcı program (`uygulama/baslatici`, Go) uygulamayı yalnız o bilgisayara açık bir adreste (127.0.0.1) kendi penceresinde (kurulu Edge, Chrome, Chromium ya da Brave'in adres çubuksuz uygulama penceresi; yoksa tarayıcı sekmesi) sunar, son pencere kapanınca kapanır ve verileri kendi yanındaki `veri` klasörüne yazar. İstekler her çalıştırmada değişen gizli anahtar ister.
-- Her kullanıcının verisi ayrı dosyadadır; `veri/yedekler` altında günlük kopyalar tutulur.
-- Kullanıcı eklenirken giriş biçimi seçilir: parolalı (veri AES-256-GCM ile şifreli, bir kerelik kurtarma anahtarı) ya da parolasız (şifresiz). Kullanıcı adı ve okul adı şifrelenmez.
-- Bulut yedeği elle yapılır: Ayarlar'dan inen yedek dosyası istenen yere yüklenir. Parolalı kullanıcının yedeği şifrelidir.
+- USB'deki başlatıcı program (`uygulama/baslatici`, Go) uygulamayı yalnız o bilgisayara açık bir adreste (127.0.0.1) kendi penceresinde (kurulu Edge, Chrome, Chromium ya da Brave'in adres çubuksuz uygulama penceresi; yoksa tarayıcı sekmesi) sunar, son pencere kapanınca kapanır ve verileri kendi yanındaki gizli `.veri` klasörüne yazar (Windows'ta gizli niteliği de verilir; eski görünen `veri` klasörü ilk açılışta taşınır). İstekler her çalıştırmada değişen gizli anahtar ister.
+- Her kullanıcının verisi ayrı dosyadadır; `.veri/yedekler` altında günlük kopyalar tutulur.
+- Kullanıcı eklenirken kullanım sözleşmesi kabul edilir ve giriş biçimi seçilir: parolalı ya da parolasız. Tüm veri dosyaları AES-256-GCM ile şifrelidir; kullanıcıya bir dosya (kurtarma) anahtarı verilir. Parolasız kullanıcının anahtarı programa gömülü sözcükle şifreli ayrı dosyada tutulur (programı çalıştıran girebilir). Kullanıcı adı ve okul adı şifrelenmez.
+- Bulut yedeği elle yapılır: Ayarlar'dan inen, parolası dosya anahtarı olan şifreli zip istenen yere yüklenir.
 - Google girişi ve Drive eşitlemesi kullanılmayacak (4.12.2026 kararı).
 - Teknik: TypeScript, React, Vite; başlatıcı Go.
 
@@ -65,7 +65,7 @@ Temrinler sekmesi tüm temrin notlarını tek listede gösterir; sütun başınd
 Giriş ekranlarında değişiklikler "Kaydet"e basılana kadar kalıcı olmaz; kaydetmeden ayrılırken uyarılır.
 Telefonda tablo yerine öğrenci öğrenci veya hafta hafta giriş görünümü.
 
-Ayarlar'da yedekle ve geri yükle: profilin tüm verisi JSON dosyasına iner (parolalı kullanıcıda şifreli); geri yükleme onay ister ve mevcut verinin yerine geçer.
+Ayarlar'da yedekle ve geri yükle: profilin tüm verisi şifreli zip dosyasına iner; geri yükleme onay ister ve mevcut verinin yerine geçer. Giriş ekranından yedekle oturum açılabilir. "Tüm verileri sil" parola ya da dosya anahtarı ister.
 
 Ders ayarları (ders başlığının yanındaki düğmeyle açılan pencere): Devamsızlık, Temrinler, Temizlik ve Kontrol Çizelgesi sekmeleri derse göre açılıp kapatılır; Notlar ve Performans her derste vardır. Temrin kapalıysa uygulama notu yoktur (kayıtlar saklanır). MESEM seçeneği (yeni ders formunda da var): yalnız 1. ve 2. yazılı, 1. ve 2. performans; temrin ve proje yoktur. 1. yazılı, 2. yazılı ve 1. performans girilmeden dönem notu oluşmaz ("Eksik"); 2. performans girilirse 4'e, girilmezse 3'e bölünür. Ayarlar 2. döneme taşınır. Kültür dersi seçeneğinde Temrinler ve Temizlik kapalıdır. Ders türü (MESEM, kültür) ve kullanılacak sekmeler hem yeni ders formunda hem ders ayarlarında seçilir. MESEM'de henüz kaydedilmemiş "Ders içi" çizelgesi 1. performansa yazar.
 

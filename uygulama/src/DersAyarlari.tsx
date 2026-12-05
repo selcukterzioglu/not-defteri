@@ -1,3 +1,4 @@
+import { onayIste } from './ileti'
 import { useState } from 'react'
 import { Pencere } from './Pencere'
 import { sekmeIsaretle } from './hesap'
@@ -13,19 +14,19 @@ export function DersAyarlari({ veri, ders, kilitli, degistir }: { veri: Veri; de
   const temrinVerisi = ders.temrinler.length > 0
   const projeVerisi = Object.values(ders.notlar).some(n => n.projeAldi)
 
-  function sekmeSec(sekme: SecmeliSekme, acik: boolean) {
-    if (!ayrilabilir()) return
+  async function sekmeSec(sekme: SecmeliSekme, acik: boolean) {
+    if (!await ayrilabilir()) return
     if (!acik && sekme === 'temrinler' && temrinVerisi &&
-      !confirm('Temrinler sekmesi kapatılsın mı? Girilmiş temrinler saklanır ama uygulama notu ortalamaya katılmaz.')) return
+      !await onayIste('Temrinler sekmesi kapatılsın mı? Girilmiş temrinler saklanır ama uygulama notu ortalamaya katılmaz.')) return
     degistir(d => sekmeIsaretle(d, sekme, acik))
   }
 
-  function turSec(tur: DersTuru, acik: boolean) {
-    if (!ayrilabilir()) return
+  async function turSec(tur: DersTuru, acik: boolean) {
+    if (!await ayrilabilir()) return
     if (acik && tur === 'mesem' && (temrinVerisi || projeVerisi) &&
-      !confirm('Ders MESEM olarak işaretlensin mi? Girilmiş temrin ve proje notları saklanır ama ortalamaya katılmaz.')) return
+      !await onayIste('Ders MESEM olarak işaretlensin mi? Girilmiş temrin ve proje notları saklanır ama ortalamaya katılmaz.')) return
     if (acik && tur === 'kultur' && (temrinVerisi || Object.keys(ders.temizlik ?? {}).length > 0) &&
-      !confirm('Ders kültür dersi olarak işaretlensin mi? Temrinler ve Temizlik kapanır; girilenler saklanır, temrin notu ortalamaya katılmaz.')) return
+      !await onayIste('Ders kültür dersi olarak işaretlensin mi? Temrinler ve Temizlik kapanır; girilenler saklanır, temrin notu ortalamaya katılmaz.')) return
     degistir(d => void (d[tur] = acik || undefined))
   }
 

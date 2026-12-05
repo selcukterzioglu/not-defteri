@@ -1,3 +1,4 @@
+import { bilgiVer } from './ileti'
 import type { Olcut } from './model'
 import { enYuksek } from './performans'
 import { Simge } from './Simge'
@@ -26,7 +27,7 @@ export function OlcutDuzenle({ olcutler, asan, degistir, ekle, sil }: {
             onBlur={e => {
               const puan = Math.min(100, Math.max(0, Number(e.target.value)))
               const engel = asan(o.id, puan)
-              if (engel) alert('Bu ölçütte daha yüksek puan almış öğrenci var. Önce o puanları düzeltin.')
+              if (engel) bilgiVer('Bu ölçütte daha yüksek puan almış öğrenci var. Önce o puanları düzeltin.')
               else degistir(o.id, x => void (x.puan = puan))
               e.target.value = String(engel ? o.puan : puan)
             }} />

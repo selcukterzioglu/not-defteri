@@ -1,8 +1,8 @@
 // USB sürümü: uygulama derlenip başlatıcı programın içine gömülür.
-// Çıktı: ../dagitim/Not Defteri/ (oradaki "veri" klasörüne dokunulmaz).
+// Çıktı: ../dagitim/Not Defteri/ (oradaki veri klasörüne dokunulmaz).
 // Go gerekir (https://go.dev/dl); PATH'te değilse GO=/yol/go npm run usb
 import { execFileSync, execSync } from 'node:child_process'
-import { chmodSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { build } from 'vite'
 
@@ -41,7 +41,7 @@ chmodSync(`${hedef}/Baslat-Linux.sh`, 0o755)
 
 const surum = execSync('git log -1 --format=%h', { cwd: yol('..') }).toString().trim()
 const tarih = new Date().toLocaleDateString('tr-TR')
-writeFileSync(`${hedef}/OKU BENİ.txt`, `NOT DEFTERİ - USB DENEME SÜRÜMÜ (${tarih}, ${surum})
+writeFileSync(`${hedef}/OKU BENİ.txt`, `NOT DEFTERİ ${JSON.parse(readFileSync(yol('../package.json'))).version} - USB SÜRÜMÜ (${tarih}, ${surum})
 
 KURULUM
   Bu klasörün tamamını USB belleğe kopyalayın. Kurulum ve internet gerekmez.
@@ -61,10 +61,12 @@ NASIL KAPATILIR
   sonra USB belleği "güvenle kaldır" ile çıkarın.
 
 VERİLER NEREDE DURUR
-  Bu klasördeki "veri" klasöründe. Her kullanıcının dosyası ayrıdır.
-  "veri/yedekler" içinde her dosyanın son günlere ait kopyaları tutulur.
+  Bu klasördeki gizli ".veri" klasöründe. Her kullanıcının dosyası ayrıdır.
+  ".veri/yedekler" içinde her dosyanın son günlere ait kopyaları tutulur.
+  Klasörü görmek için dosya yöneticisinde "gizli dosyaları göster" açılır.
   Buluta yedek: Ayarlar > Yedeği indir; inen dosyayı istediğiniz yere yükleyin.
-  Yeni sürüme geçerken "veri" klasörünü SİLMEYİN.
+  Yeni sürüme geçerken ".veri" klasörünü SİLMEYİN.
+  Eski sürümün "veri" klasörü ilk açılışta kendiliğinden ".veri" olur.
 
 ŞİFRELEME
   Tüm kullanıcı dosyaları ve yedekler şifrelidir. Kullanıcı eklerken bir dosya
@@ -80,8 +82,5 @@ VERİLER NEREDE DURUR
 ESKİ (TEK DOSYALIK) SÜRÜMDEN GEÇİŞ
   Eski sürümde Ayarlar > Yedeği indir; yeni sürümde kullanıcı oluşturup
   Ayarlar > Yedek dosyası seç.
-
-DİKKAT
-  Bu bir deneme sürümüdür.
 `.replace(/\n/g, '\r\n'))
 console.log(`Hazır: ${hedef}`)

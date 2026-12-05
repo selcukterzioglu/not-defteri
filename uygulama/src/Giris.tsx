@@ -1,12 +1,12 @@
+import { bilgiVer, onayIste } from './ileti'
 import { useEffect, useState } from 'react'
 import { anahtarlaGir, girisYap, kurtarmaylaGir, parolaylaGir, profilEkle, profiller, profilSil, profilYukle, type Oturum, type Profil } from './depo'
 import { kasa } from './kasa'
-import logoAcik from './logo-acik.svg'
-import logo from './logo.svg'
 import { Pencere } from './Pencere'
 import { ParolaOlcutleri } from './ParolaOlcutleri'
 import { parolaKurali } from './sifre'
 import { Simge } from './Simge'
+import { SozlesmeMetni, SozlesmeOnayi } from './Sozlesme'
 import { yedekAc } from './yedek'
 
 const sade = (s: string) => s.trim().replace(/\s+/g, ' ').toLocaleUpperCase('tr')
@@ -20,7 +20,7 @@ const mesaj = (e: unknown) => (e instanceof Error ? e.message : String(e))
 
 const parolaHatasi = (parola: string, tekrar: string) => parolaKurali(parola) || (parola !== tekrar ? 'Parolalar aynı değil.' : '')
 
-type Acik = { tur: 'yeni' } | { tur: 'yedek' } | { tur: 'parola' | 'anahtar' | 'sil'; profil: Profil }
+type Acik = { tur: 'yeni' } | { tur: 'yedek' } | { tur: 'sartlar' } | { tur: 'parola' | 'anahtar' | 'sil'; profil: Profil }
 
 export function Giris({ gir, kapat }: { gir: (o: Oturum) => void; kapat?: () => void }) {
   const [liste, setListe] = useState<Profil[]>()
@@ -43,11 +43,11 @@ export function Giris({ gir, kapat }: { gir: (o: Oturum) => void; kapat?: () => 
       if (oturum) ac(oturum)
       else setAcik({ tur: 'anahtar', profil })
     } catch (e) {
-      alert(mesaj(e))
+      bilgiVer(mesaj(e))
     }
   }
 
-  const onayla = (p: Profil) => confirm(`${p.ad} kullanıcısı ve tüm dersleri, sınıfları, notları silinsin mi? Bu işlem geri alınamaz.`)
+  const onayla = (p: Profil) => onayIste(`${p.ad} kullanıcısı ve tüm dersleri, sınıfları, notları silinsin mi? Bu işlem geri alınamaz.`, { evet: 'Sil', tehlike: true })
   /** false: parola yanlış. */
   async function sil(p: Profil, parola?: string) {
     if (!await profilSil(p.id, parola)) return false
@@ -87,10 +87,10 @@ export function Giris({ gir, kapat }: { gir: (o: Oturum) => void; kapat?: () => 
               {p.okul && <small>{p.okul}</small>}
               <span className="gizli-metin">{p.sifreli ? 'Parolalı' : 'Parolasız'}</span>
             </button>
-            <button className="kaldir" aria-label={`${p.ad} profilini sil`} title="Kullanıcıyı sil" onClick={() => {
+            <button className="kaldir" aria-label={`${p.ad} profilini sil`} title="Kullanıcıyı sil" onClick={async () => {
               // Parolalı kullanıcı, başkası kazara silmesin diye önce parolasını ister
               if (p.sifreli) return setAcik({ tur: 'sil', profil: p })
-              if (onayla(p)) void sil(p).catch(e => alert(mesaj(e)))
+              if (await onayla(p)) void sil(p).catch(e => bilgiVer(mesaj(e)))
             }}><Simge ad="sil" /></button>
           </li>
         ))}
@@ -101,25 +101,26 @@ export function Giris({ gir, kapat }: { gir: (o: Oturum) => void; kapat?: () => 
           </button>
         </li>
       </ul>
-      <p className="deneme-notu">
-        <Simge ad="uyari" /> {kasa.dosyada ? 'Veriler programın yanındaki "veri" klasöründe saklanır.' : 'Deneme sürümü: veriler yalnız bu tarayıcıda saklanır.'}
+      <p className="giris-notu">
+        <Simge ad="uyari" /> {kasa.dosyada ? 'Veriler programın yanında saklanır; düzenli yedek alın.' : 'Veriler yalnız bu tarayıcıda saklanır; düzenli yedek alın.'}
       </p>
       <div className="satir giris-alt">
         <button onClick={() => setAcik({ tur: 'yedek' })}><Simge ad="yukle" /> Yedekten oturum aç / kurtar</button>
         {kapat && <button onClick={kapat}><Simge ad="kapat" /> Uygulamayı kapat</button>}
       </div>
 
-      {/* Temaya uyan sürüm görünür */}
-      {([['acik', logoAcik], ['koyu', logo]] as const).map(([tema, kaynak]) => (
-        <img key={tema} className={`giris-logo ${tema}-logo`} src={kaynak} width={255} height={63} alt="Selçuk Terzioğlu — Elektronik Öğretmeni" />
-      ))}
+      <p className="sartlar-notu">
+        Bu yazılımı kullananlar kullanım şartlarını kabul etmiş sayılır.{' '}
+        <button className="baglanti" onClick={() => setAcik({ tur: 'sartlar' })}>Kullanım şartları</button>
+      </p>
 
       {acik && (
-        <Pencere key={'profil' in acik ? acik.tur + acik.profil.id : acik.tur} alt={false} kapat={kapatPencere}
-          baslik={acik.tur === 'yeni' ? 'Yeni kullanıcı' : acik.tur === 'yedek' ? 'Yedekten oturum aç' : acik.tur === 'sil' ? 'Kullanıcıyı sil' : acik.profil.ad}
+        <Pencere key={'profil' in acik ? acik.tur + acik.profil.id : acik.tur} alt={acik.tur === 'sartlar' ? undefined : false} genis={acik.tur === 'sartlar'} kapat={kapatPencere}
+          baslik={acik.tur === 'yeni' ? 'Yeni kullanıcı' : acik.tur === 'yedek' ? 'Yedekten oturum aç' : acik.tur === 'sil' ? 'Kullanıcıyı sil' : acik.tur === 'sartlar' ? 'Kullanım şartları' : acik.profil.ad}
           altBaslik={'profil' in acik ? acik.profil.okul : ''}>
-          {acik.tur === 'yeni' ? <YeniKullanici liste={liste} sifreliAcildi={anahtarGoster} />
-            : acik.tur === 'yedek' ? <YedektenAc sifreliAcildi={anahtarGoster} />
+          {acik.tur === 'sartlar' ? <SozlesmeMetni />
+            : acik.tur === 'yeni' ? <SozlesmeOnayi><YeniKullanici liste={liste} sifreliAcildi={anahtarGoster} /></SozlesmeOnayi>
+            : acik.tur === 'yedek' ? <SozlesmeOnayi><YedektenAc sifreliAcildi={anahtarGoster} /></SozlesmeOnayi>
             : acik.tur === 'parola' ? <ParolaGirisi profil={acik.profil} gir={ac} />
             : acik.tur === 'anahtar' ? <AnahtarGirisi profil={acik.profil} gir={ac} />
             : <SilmeOnayi profil={acik.profil} sil={parola => sil(acik.profil, parola)} />}
@@ -151,7 +152,7 @@ function YeniKullanici({ liste, sifreliAcildi }: { liste: Profil[]; sifreliAcild
         const { oturum, kurtarma } = await profilEkle(ad.trim(), okul.trim(), sifreli ? parola : undefined)
         sifreliAcildi({ oturum, kurtarma })
       } catch (e) {
-        alert(`Kullanıcı kaydedilemedi: ${mesaj(e)}`)
+        bilgiVer(`Kullanıcı kaydedilemedi: ${mesaj(e)}`)
         setSuruyor(false)
       }
     }}>

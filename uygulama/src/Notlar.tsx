@@ -1,3 +1,4 @@
+import { onayIste } from './ileti'
 import { bicimle, donemNotu, ikiUygulamaVar, sekmeAcik, seneSonu, uygulama } from './hesap'
 import type { Ayarlar, Ders, OgrenciNotu, Sinif, Yazili } from './model'
 import { Hucre, type Degistir } from './ortak'
@@ -38,9 +39,9 @@ export function Notlar({ ozetYeri, kilitli, ayarlar, ders: kayitliDers, birinciD
   }
 
   /** Proje işareti kaldırılınca konusu ve notu da silinir. */
-  function projeIsaretle(ogrenciId: string, ad: string, aldi: boolean) {
+  async function projeIsaretle(ogrenciId: string, ad: string, aldi: boolean) {
     const n = ders.notlar[ogrenciId]
-    if (!aldi && (n?.proje !== undefined || n?.projeGorevi) && !confirm(`${ad} için girilen proje konusu ve notu silinsin mi?`)) return
+    if (!aldi && (n?.proje !== undefined || n?.projeGorevi) && !await onayIste(`${ad} için girilen proje konusu ve notu silinsin mi?`, { tehlike: true })) return
     t.degistir(notlar => {
       const x = (notlar[ogrenciId] ??= {})
       if (aldi) x.projeAldi = true
@@ -57,8 +58,8 @@ export function Notlar({ ozetYeri, kilitli, ayarlar, ders: kayitliDers, birinciD
   const [yazdir, setYazdir] = useState(false)
   const arama = useArama()
 
-  function sinavAc(yazili: Yazili, rapor = false) {
-    if (!ayrilabilir()) return
+  async function sinavAc(yazili: Yazili, rapor = false) {
+    if (!await ayrilabilir()) return
     t.vazgec()
     setSinav({ yazili, rapor })
   }

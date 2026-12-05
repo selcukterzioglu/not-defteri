@@ -1,3 +1,4 @@
+import { onayIste } from './ileti'
 import { useCallback, useEffect, useState } from 'react'
 import { Ayarlar } from './Ayarlar'
 import { Arsiv, Dersler } from './Dersler'
@@ -33,7 +34,6 @@ export function App({ oturum, cikis, kapat }: { oturum: Oturum; cikis: () => voi
   const [sayfa, setSayfa] = useState<Sayfa>('dersler')
   const [secilenSekme, setSekme] = useState<Sekme>('notlar')
   const [planId, setPlanId] = useState<string>()
-  const [uyari, setUyari] = useState(true)
   const [durumYeri, setDurumYeri] = useState<HTMLElement | null>(null)
   const [ozetYeri, setOzetYeri] = useState<HTMLElement | null>(null)
   const [aracYeri, setAracYeri] = useState<HTMLElement | null>(null)
@@ -60,10 +60,10 @@ export function App({ oturum, cikis, kapat }: { oturum: Oturum; cikis: () => voi
     return () => window.removeEventListener('beforeunload', uyar)
   }, [yazilmamis])
   async function ayril(sonra: () => void) {
-    if (!ayrilabilir()) return
-    if (await yazici.bitir() || confirm('Son değişiklikler kaydedilemedi; çıkarsanız kaybolur. Yine de çıkılsın mı?')) sonra()
+    if (!await ayrilabilir()) return
+    if (await yazici.bitir() || await onayIste('Son değişiklikler kaydedilemedi; çıkarsanız kaybolur. Yine de çıkılsın mı?', { evet: 'Yine de çık', tehlike: true })) sonra()
   }
-  const git = (hedef: Sayfa) => ayrilabilir() && setSayfa(hedef)
+  const git = async (hedef: Sayfa) => { if (await ayrilabilir()) setSayfa(hedef) }
 
   const ders = typeof sayfa === 'object' ? veri.dersler.find(d => d.id === sayfa.dersId) : undefined
   const sinif = ders && veri.siniflar.find(s => s.id === ders.sinifId)
@@ -71,16 +71,16 @@ export function App({ oturum, cikis, kapat }: { oturum: Oturum; cikis: () => voi
   const gorunur = (s: Sekme) => !ders || s === 'notlar' || s === 'performans' || sekmeAcik(ders, s)
   // Seçili sekme bu derste kapalıysa Notlar gösterilir; diğer derse geçince seçim geri gelir
   const sekme = gorunur(secilenSekme) ? secilenSekme : 'notlar'
-  const sekmeAc = (hedef: Sekme) => hedef !== sekme && ayrilabilir() && setSekme(hedef)
+  const sekmeAc = async (hedef: Sekme) => { if (hedef !== sekme && await ayrilabilir()) setSekme(hedef) }
   const dersPlani = ders && veri.planlar?.find(p => p.id === ders.planId)
-  const planAc = () => { if (ayrilabilir()) { setPlanId(dersPlani!.id); setSayfa('plan') } }
+  const planAc = async () => { if (await ayrilabilir()) { setPlanId(dersPlani!.id); setSayfa('plan') } }
   const arsivDersi = !!ders && arsivde(veri, ders)
-  function bendeDegilIsaretle(isaretli: boolean) {
-    if (ders && ayrilabilir()) degistir(v => void (v.dersler.find(x => x.id === ders.id)!.bendeDegil = isaretli || undefined))
+  async function bendeDegilIsaretle(isaretli: boolean) {
+    if (ders && await ayrilabilir()) degistir(v => void (v.dersler.find(x => x.id === ders.id)!.bendeDegil = isaretli || undefined))
   }
   const dersiAc = (id: string) => { setSekme('notlar'); setSayfa({ dersId: id }) }
   // Menüden ders değiştirirken açık sekme korunur
-  const dersAc = (id: string) => id !== ders?.id && ayrilabilir() && setSayfa({ dersId: id })
+  const dersAc = async (id: string) => { if (id !== ders?.id && await ayrilabilir()) setSayfa({ dersId: id }) }
 
   return (
     <div className="kabuk">
@@ -91,13 +91,6 @@ export function App({ oturum, cikis, kapat }: { oturum: Oturum; cikis: () => voi
           <Simge ad="uyari" />
           <p><strong>Kaydedilemedi!</strong> {kasa.dosyada ? 'USB bellek çıkarılmış, dolu ya da program kapanmış olabilir.' : 'Tarayıcı depolaması dolu ya da kapalı.'} Son değişiklikler sayfayı kapatırsanız kaybolur; önce yedek indirin.</p>
           <button className="kaydet" onClick={() => void yedekIndir(veri, oturum.kilit)}><Simge ad="indir" /> Yedeği indir</button>
-        </div>
-      )}
-      {uyari && (
-        <div className="deneme">
-          <Simge ad="uyari" />
-          <p><strong>Deneme sürümü:</strong> {kasa.dosyada ? 'Veriler programın yanındaki "veri" klasöründe saklanır.' : 'Veriler yalnız bu tarayıcıda saklanır. Gerçek öğrenci bilgisi girmeyin.'}</p>
-          <button aria-label="Uyarıyı kapat" onClick={() => setUyari(false)}>✕</button>
         </div>
       )}
       <main>

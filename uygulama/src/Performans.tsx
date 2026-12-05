@@ -1,3 +1,4 @@
+import { bilgiVer, onayIste } from './ileti'
 import { SabitTablo } from './SabitTablo'
 import { useState } from 'react'
 import { OlcutDuzenle, PuanCipi } from './OlcutDuzenle'
@@ -19,7 +20,7 @@ export function Performans(p: Ozellik) {
   const sekmeler = (
     <div className="sekmeler">
       {TURLER.map(([t, ad]) => (
-        <button key={t} className={t === tur ? 'secili' : ''} onClick={() => t !== tur && ayrilabilir() && setTur(t)}>
+        <button key={t} className={t === tur ? 'secili' : ''} onClick={async () => { if (t !== tur && await ayrilabilir()) setTur(t) }}>
           Performans: {ad}
         </button>
       ))}
@@ -52,13 +53,13 @@ function Cizelge({ tur, sekmeler, kilitli, veri, ders, sinif, degistir }: Ozelli
   }))
 
   function kaydet() {
-    if (!yuzMu(olcutler)) return alert(`Ölçüt puanlarının toplamı ${sinir}. Kaydetmek için tam 100 olmalı.`)
+    if (!yuzMu(olcutler)) return bilgiVer(`Ölçüt puanlarının toplamı ${sinir}. Kaydetmek için tam 100 olmalı.`)
     t.kaydet()
   }
 
-  function toplamYaz(ogrenciId: string, ad: string, toplam: number | undefined) {
+  async function toplamYaz(ogrenciId: string, ad: string, toplam: number | undefined) {
     if (elleGirilmis(olcutler, puanlar[ogrenciId]) &&
-      !confirm(`${ad} için ölçüt puanları elle girilmiş. Yerine yeni toplam ${toplam === undefined ? '(boş)' : toplam} dağıtılsın mı?`))
+      !await onayIste(`${ad} için ölçüt puanları elle girilmiş. Yerine yeni toplam ${toplam === undefined ? '(boş)' : toplam} dağıtılsın mı?`))
       return false
     t.degistir(c => {
       if (toplam === undefined) delete c.puanlar[ogrenciId]
@@ -111,9 +112,9 @@ function Cizelge({ tur, sekmeler, kilitli, veri, ders, sinif, degistir }: Ozelli
         <div className="govde">
         {digerleri.length > 0 && (
           <div className="satir">
-            <select value="" aria-label="Başka dersten ölçüt kopyala" onChange={e => {
+            <select value="" aria-label="Başka dersten ölçüt kopyala" onChange={async e => {
               const kaynak = digerleri.find(d => d.id === e.target.value)!
-              if (kayitlar.length && !confirm('Ölçütler değişince bu çizelgedeki puanlar silinecek. Devam edilsin mi?')) return
+              if (kayitlar.length && !await onayIste('Ölçütler değişince bu çizelgedeki puanlar silinecek. Devam edilsin mi?', { tehlike: true })) return
               t.degistir(c => {
                 c.olcutler = kaynak.olcutler.map(o => ({ ...o, id: yeniId() }))
                 c.puanlar = {}
@@ -129,8 +130,8 @@ function Cizelge({ tur, sekmeler, kilitli, veri, ders, sinif, degistir }: Ozelli
           asan={(id, s) => kayitlar.some(k => (k[id] ?? 0) > s)}
           degistir={(id, islem) => t.degistir(c => islem(c.olcutler.find(o => o.id === id)!))}
           ekle={() => t.degistir(c => void c.olcutler.push({ id: yeniId(), ad: '', puan: yeniPuan(c.olcutler) }))}
-          sil={id => {
-            if (kayitlar.some(k => k[id] !== undefined) && !confirm('Bu ölçüte girilen puanlar da silinecek. Devam edilsin mi?')) return
+          sil={async id => {
+            if (kayitlar.some(k => k[id] !== undefined) && !await onayIste('Bu ölçüte girilen puanlar da silinecek. Devam edilsin mi?', { tehlike: true })) return
             t.degistir(c => {
               c.olcutler = c.olcutler.filter(o => o.id !== id)
               for (const [ogrenci, k] of Object.entries(c.puanlar)) {

@@ -1,3 +1,4 @@
+import { bilgiVer } from './ileti'
 import { useState, type ReactNode } from 'react'
 import type { Ayarlar, Ders, Sinif } from './model'
 import { ogrenciSirasi, tarihMetni } from './yil'
@@ -46,7 +47,7 @@ export function useImzalar(ayarlar: Ayarlar) {
 /** Kaydedilmemiş değişiklik varken çıktı alınmaz: kâğıt ile kayıt aynı olmalı. */
 export function YazdirDugmesi({ degisti, ac, children = 'Yazdır' }: { degisti?: boolean; ac: () => void; children?: ReactNode }) {
   return (
-    <button onClick={() => (degisti ? alert('Yazdırmadan önce kaydedin ya da değişiklikleri geri alın.') : ac())}>
+    <button onClick={() => (degisti ? void bilgiVer('Yazdırmadan önce kaydedin ya da değişiklikleri geri alın.') : ac())}>
       {children}
     </button>
   )

@@ -1,3 +1,4 @@
+import { bilgiVer, onayIste } from './ileti'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Araclar, OgrenciAdi, useArama } from './arayuz'
 import { cizelgeKodlari, harfDuzelt, isaretle, isaretToplami, KOD_ALANI, kodHatasi, kodKullaniliyor, STANDART_KODLAR, VARSAYILAN_GOREVLER, type Tur } from './devam'
@@ -215,8 +216,8 @@ export function HaftalikCizelge({ tur, kilitli, veri, ders, sinif, degistir }: O
                 {' '}{metin.yapildi} <small>({metin.bos})</small>
               </label>
               {Object.keys(t.taslak[secim.tarih] ?? {}).length > 0 && (
-                <button className="tehlike" onClick={() => {
-                  if (!confirm(`${tarihMetni(secim.tarih)} gününün tüm işaretleri silinsin mi?`)) return
+                <button className="tehlike" onClick={async () => {
+                  if (!await onayIste(`${tarihMetni(secim.tarih)} gününün tüm işaretleri silinsin mi?`, { evet: 'Sil', tehlike: true })) return
                   t.degistir(devam => void delete devam[secim.tarih])
                   setSecim(undefined)
                 }}><Simge ad="sil" /> Günün işaretlerini sil</button>
@@ -310,7 +311,7 @@ function IsaretTanimlari({ tur, renk, veri, degistir }: { tur: Tur; renk: Renk; 
                 else if (yeni !== k.ad) degistir(v => void (v[alan]!.find(x => x.harf === k.harf)!.ad = yeni))
               }} />
             <button className="tehlike" aria-label={`${k.harf} işaretini sil`} onClick={() => {
-              if (kodKullaniliyor(veri, k.harf, tur)) return alert(`${k.harf} işareti girilmiş kayıtlarda kullanılıyor; silinemez.`)
+              if (kodKullaniliyor(veri, k.harf, tur)) return void bilgiVer(`${k.harf} işareti girilmiş kayıtlarda kullanılıyor; silinemez.`)
               degistir(v => void (v[alan] = v[alan]!.filter(x => x.harf !== k.harf)))
             }}>Sil</button>
           </div>
