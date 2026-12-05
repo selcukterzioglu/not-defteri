@@ -154,3 +154,12 @@ func TestVeriKlasoruGizlenirVeEskisiTasinir(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestAnaKlasor(t *testing.T) {
+	ust := filepath.Join("usb", "Not Defteri")
+	for _, program := range []string{filepath.Join(ust, "Not Defteri.exe"), filepath.Join(ust, "app", "not-defteri-linux")} {
+		if k := anaKlasor(program); k != ust {
+			t.Fatal(program, "->", k)
+		}
+	}
+}

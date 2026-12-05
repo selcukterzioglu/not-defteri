@@ -4,6 +4,7 @@ Durum: `uygulama/` çalışıyor, veriler tarayıcıda (ayrıntı: INCELEME.md).
 
 ## 1. Yapı
 - İnternetsiz çalışır; USB bellekten kullanılır (Windows ve Linux/Pardus).
+- Dağıtım düzeni: ana klasörde `Not Defteri.exe` (Windows) ve `Not Defteri.sh` (Linux/Pardus), geri kalanı `app/` içinde; Edge ya da Chrome 111+ gerekir.
 - USB'deki başlatıcı program (`uygulama/baslatici`, Go) uygulamayı yalnız o bilgisayara açık bir adreste (127.0.0.1) kendi penceresinde (kurulu Edge, Chrome, Chromium ya da Brave'in adres çubuksuz uygulama penceresi; yoksa tarayıcı sekmesi) sunar, son pencere kapanınca kapanır ve verileri kendi yanındaki gizli `.veri` klasörüne yazar (Windows'ta gizli niteliği de verilir; eski görünen `veri` klasörü ilk açılışta taşınır). İstekler her çalıştırmada değişen gizli anahtar ister.
 - Her kullanıcının verisi ayrı dosyadadır; `.veri/yedekler` altında günlük kopyalar tutulur.
 - Kullanıcı eklenirken kullanım sözleşmesi kabul edilir ve giriş biçimi seçilir: parolalı ya da parolasız. Tüm veri dosyaları AES-256-GCM ile şifrelidir; kullanıcıya bir dosya (kurtarma) anahtarı verilir. Parolasız kullanıcının anahtarı programa gömülü sözcükle şifreli ayrı dosyada tutulur (programı çalıştıran girebilir). Kullanıcı adı ve okul adı şifrelenmez.

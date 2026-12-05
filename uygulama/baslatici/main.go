@@ -280,6 +280,16 @@ func yasiyorMu(c calisan) bool {
 	return yanit.StatusCode == http.StatusNoContent
 }
 
+// Verilerin duracağı klasör: programın klasörü. "app" içindeki program doğrudan çalıştırılsa da
+// veriler ana klasörde kalır.
+func anaKlasor(program string) string {
+	klasor := filepath.Dir(program)
+	if filepath.Base(klasor) == "app" {
+		return filepath.Dir(klasor)
+	}
+	return klasor
+}
+
 // Veri klasörü gizlidir. Eski sürümlerin görünen "veri" klasörü ilk açılışta gizli ada taşınır.
 func veriKlasoru(ust string) (string, error) {
 	veri, eski := filepath.Join(ust, ".veri"), filepath.Join(ust, "veri")
@@ -311,7 +321,7 @@ func calistir() error {
 		if err != nil {
 			return err
 		}
-		*klasor = filepath.Dir(program)
+		*klasor = anaKlasor(program)
 	}
 	veri, err := veriKlasoru(*klasor)
 	if err != nil {

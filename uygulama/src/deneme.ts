@@ -1,4 +1,4 @@
-// Tamamen uydurma deneme verisi: uygulamanın her bölümü dolu görünsün.
+// Testlerde kullanılan uydurma örnek veri; programda yer almaz.
 import { VARSAYILAN_GOREVLER } from './devam'
 import type { Ders, Ogrenci, Veri } from './model'
 import { dagit } from './performans'

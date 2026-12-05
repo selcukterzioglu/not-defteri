@@ -8,6 +8,22 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // Eski tarayıcıda uygulama boş sayfa kalır; bunun yerine nedeni yazılır. Eski tarayıcıda da
+      // çalışsın diye bu betik yalın JavaScript'tir ve derlemeden geçmez.
+      if (!window.structuredClone || !window.CSS || !CSS.supports('color', 'color-mix(in srgb, red 50%, blue)')) {
+        var uyari = document.createElement('div')
+        uyari.setAttribute('role', 'alert')
+        uyari.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:99;overflow:auto;padding:3rem 1.5rem;background:#fff;color:#1d1d1f;font:16px/1.6 system-ui,sans-serif;text-align:center'
+        uyari.innerHTML = '<h1>Tarayıcı güncel değil</h1><p>Not Defteri için Microsoft Edge ya da Google Chrome 111 veya daha yeni bir sürüm gerekir.</p>' +
+          '<p>Edge\'i güncellemek için: sağ üstteki <b>⋯</b> menüsü &gt; Yardım ve geri bildirim &gt; Microsoft Edge hakkında (internet gerekir).</p>' +
+          '<p>Güncelledikten sonra bu pencereyi kapatıp programı yeniden açın. Verileriniz değişmedi.</p>'
+        document.body.appendChild(uyari)
+        // USB sürümünde bu pencere kapanınca program da kapansın
+        var anahtar = /[?&]k=([0-9a-f]+)/.exec(location.search)
+        if (anahtar && window.fetch) fetch('/api/pencere', { headers: { 'X-Anahtar': anahtar[1] } })
+      }
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

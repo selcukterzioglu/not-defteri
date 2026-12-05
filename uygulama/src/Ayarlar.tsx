@@ -6,7 +6,6 @@ import { Simge } from './Simge'
 import { IdariTatiller } from './IdariTatiller'
 import { GorunumAyari } from './GorunumAyari'
 import { Hakkinda } from './Hakkinda'
-import { denemeVerisi } from './deneme'
 import { bosVeri, type Veri } from './model'
 import type { Degistir } from './ortak'
 import { ayrilabilir, useTaslak } from './taslak'
@@ -22,10 +21,6 @@ export function Ayarlar({ veri, degistir, yukle, kilit }: { veri: Veri; degistir
   const t = useTaslak(veri.ayarlar, ayarlar => degistir(v => void (v.ayarlar = ayarlar)))
   const [durum, setDurum] = useState<HTMLElement | null>(null)
   const [araclar, setAraclar] = useState<HTMLElement | null>(null)
-  const adiKoru = (yeni: Veri): Veri => ({
-    ...yeni,
-    ayarlar: { ...yeni.ayarlar, ogretmen: veri.ayarlar.ogretmen || yeni.ayarlar.ogretmen, okul: veri.ayarlar.okul || yeni.ayarlar.okul },
-  })
   const [sonuc, setSonuc] = useState<{ tamam: boolean; metin: string }>()
 
   const [sifreli, setSifreli] = useState<Uint8Array<ArrayBuffer>>()
@@ -123,14 +118,6 @@ export function Ayarlar({ veri, degistir, yukle, kilit }: { veri: Veri; degistir
       </section>
       <section className="kart dolgu">
         <div className="satir ara">
-          <div><strong>Deneme verisi</strong><p className="ipucu">Mevcut verilerin yerine uydurma örnek veri yükler.</p></div>
-          <button onClick={async () => {
-            if (await ayrilabilir() && await onayIste('Mevcut veriler silinip deneme verisi yüklensin mi?', { evet: 'Yükle', tehlike: true })) yukle(adiKoru(denemeVerisi()))
-          }}>
-            Deneme verisi yükle
-          </button>
-        </div>
-        <div className="satir ara cizgili">
           <div><strong>Tüm verileri sil</strong><p className="ipucu">Tüm dersler, sınıflar ve notlar silinir.</p></div>
           <button className="tehlike" onClick={async () => { if (await ayrilabilir()) setSiliniyor(true) }}>Tümünü sil</button>
         </div>
