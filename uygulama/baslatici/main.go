@@ -29,7 +29,7 @@ import (
 var gomulu embed.FS
 
 const (
-	enBuyuk     = 20 << 20
+	enBuyuk     = 100 << 20
 	yedekSayisi = 14
 	// Sabit kapı numarası boşsa kullanılır; doluysa rastgele biri seçilir.
 	tercihAdres = "127.0.0.1:47615"
