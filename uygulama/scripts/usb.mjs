@@ -2,7 +2,7 @@
 // Çıktı: ../dagitim/Not Defteri/ (oradaki veri klasörüne dokunulmaz).
 // Go gerekir (https://go.dev/dl); PATH'te değilse GO=/yol/go npm run usb
 import { execFileSync, execSync } from 'node:child_process'
-import { chmodSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { build } from 'vite'
 
@@ -22,20 +22,21 @@ await build({ root: yol('..'), build: { outDir: `${baslatici}/web`, emptyOutDir:
 execFileSync(go, ['test', './...'], { cwd: baslatici, stdio: 'inherit' })
 
 mkdirSync(`${hedef}/app`, { recursive: true })
-for (const [GOOS, cikti] of [['windows', 'Not Defteri.exe'], ['linux', 'app/not-defteri-linux']]) {
+// go build, ELF olmayan (eski betik gibi) bir dosyanın üstüne yazmaz
+rmSync(`${hedef}/Not Defteri (Linux).com`, { force: true })
+for (const [GOOS, cikti] of [['windows', 'Not Defteri.exe'], ['linux', 'Not Defteri (Linux).com']]) {
   // Windows'ta uygulama penceresinin yanında siyah konsol açılmaz
   execFileSync(go, ['build', '-trimpath', '-ldflags', `-s -w${GOOS === 'windows' ? ' -H=windowsgui' : ''}`, '-o', `${hedef}/${cikti}`, '.'],
     { cwd: baslatici, stdio: 'inherit', env: { ...process.env, GOOS, GOARCH: 'amd64', CGO_ENABLED: '0' } })
 }
 
-// USB bellekte (FAT32) dosyaya çalıştırma izni verilemez; program geçici klasöre kopyalanır
-writeFileSync(`${hedef}/Not Defteri.sh`, `#!/bin/sh
-klasor=$(cd "$(dirname "$0")" && pwd)
-gecici=$(mktemp) || exit 1
-trap 'rm -f "$gecici"' EXIT
-cp "$klasor/app/not-defteri-linux" "$gecici" && chmod 700 "$gecici" && "$gecici" -klasor "$klasor" "$@"
-`)
-chmodSync(`${hedef}/Not Defteri.sh`, 0o755)
+// USB bellekte (FAT32/exFAT) chmod +x işe yaramaz; Linux yalnızca .exe/.com/.bat uzantılı dosyaları
+// çalıştırılabilir gösterir (showexec). Bu yüzden Linux programı doğrudan "Not Defteri (Linux).com"
+// adıyla derlenir (içi ELF). Dosya yöneticisi (Nautilus, Dolphin...) çift tıklamada onu program
+// olarak çalıştırır; betik olsaydı metin düzenleyicide açılırdı. İçeriği ELF olduğundan .com adı
+// Windows'ta kimsenin açmayacağı bir dosya olarak kalır.
+rmSync(`${hedef}/app/not-defteri-linux`, { force: true })
+rmSync(`${hedef}/Not Defteri.sh`, { force: true })
 
 const surum = execSync('git log -1 --format=%h', { cwd: yol('..') }).toString().trim()
 const tarih = new Date().toLocaleDateString('tr-TR')
@@ -43,15 +44,18 @@ writeFileSync(`${hedef}/app/OKU BENİ.txt`, `NOT DEFTERİ ${JSON.parse(readFileS
 
 KURULUM
   Bu klasörün tamamını USB belleğe kopyalayın. Kurulum ve internet gerekmez.
-  "Not Defteri.exe" Windows, "Not Defteri.sh" Linux içindir. "app" klasörü
+  "Not Defteri.exe" Windows, "Not Defteri (Linux).com" Linux içindir. "app" klasörü
   ikisinin ortak dosyalarıdır; silmeyin.
 
 NASIL AÇILIR
   Windows : "Not Defteri.exe" dosyasına çift tıklayın.
             "Windows bilgisayarınızı korudu" uyarısı çıkarsa:
             Ek bilgi > Yine de çalıştır.
-  Linux / Pardus : bu klasörde uçbirim açıp şunu yazın:
-            sh "Not Defteri.sh"
+  Linux / Pardus : "Not Defteri (Linux).com" dosyasına çift tıklayın.
+            Dosya yöneticisi sorarsa "Çalıştır"ı seçin. Açılmazsa bu klasörde
+            uçbirim açıp şunu yazın:
+            ./"Not Defteri (Linux).com"
+            (USB belleklerde chmod +x çalışmaz; gerek de yoktur.)
   Uygulama kendi penceresinde açılır. Bunun için bilgisayardaki Edge, Chrome,
   Chromium ya da Brave kullanılır (Windows'ta Edge hazır gelir). Hiçbiri
   yoksa varsayılan tarayıcının bir sekmesinde açılır.
