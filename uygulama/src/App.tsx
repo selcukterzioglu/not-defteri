@@ -8,6 +8,7 @@ import { Koordinatorluk } from './Koordinatorluk'
 import { KenarMenu, type AnaSayfa } from './KenarMenu'
 import { adGuncelle, veriYaz, type Oturum } from './depo'
 import { kasa } from './kasa'
+import { yazmayiBekleyen } from './guncelle'
 import { kaydedici } from './kayit'
 import { birinciDonemDersi, donemKilidi, kilitleriKoru, kilitliMi, sekmeAcik } from './hesap'
 import { DersAyarlari } from './DersAyarlari'
@@ -51,6 +52,8 @@ export function App({ oturum, cikis, kapat }: { oturum: Oturum; cikis: () => voi
   }, setKayit))
   // İlk çizimde veri zaten kayıtlıdır; yalnız değişiklikler yazılır
   useEffect(() => { if (veri !== oturum.veri) yazici.ekle(veri) }, [veri, oturum, yazici])
+  // Güncelleme programı yeniden başlatmadan önce yazmanın bitmesini bekler
+  useEffect(() => yazmayiBekleyen(() => yazici.bitir()), [yazici])
   const yazilmamis = kayit.bekliyor || kayit.hata
   // Yazılmamış değişiklikler yalnız açık sayfadadır
   useEffect(() => {

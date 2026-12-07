@@ -16,12 +16,15 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"os/exec"
 	"path"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"sort"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -49,6 +52,8 @@ type sunucu struct {
 	adres   string // 127.0.0.1:kapı
 	web     fs.FS
 	kapat   func()
+	guncel  *guncelleyici
+	yeniden atomic.Bool // kapanınca güncellenen program başlatılsın
 
 	kilit      sync.Mutex // dosya işlemleri sırayla yapılır
 	sonYoklama time.Time
@@ -238,6 +243,8 @@ func (s *sunucu) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		case istek == "kapat" && r.Method == http.MethodPost:
 			w.WriteHeader(http.StatusNoContent)
 			go s.kapat()
+		case istek == "guncelleme" || strings.HasPrefix(istek, "guncelleme/"):
+			s.guncellemeIstegi(w, r, strings.TrimPrefix(strings.TrimPrefix(istek, "guncelleme"), "/"))
 		case strings.HasPrefix(istek, "dosya/"):
 			s.dosyaIstegi(w, r, strings.TrimPrefix(istek, "dosya/"))
 		default:
@@ -316,12 +323,13 @@ func calistir() error {
 	tarayicisiz := flag.Bool("tarayicisiz", false, "tarayıcıyı açma")
 	bekleme := flag.Duration("bekleme", 15*time.Minute, "hiç pencere bağlanmazsa kapanma süresi")
 	flag.Parse()
+	program, err := os.Executable()
+	if err != nil {
+		return err
+	}
+	programKlasoru := anaKlasor(program)
 	if *klasor == "" {
-		program, err := os.Executable()
-		if err != nil {
-			return err
-		}
-		*klasor = anaKlasor(program)
+		*klasor = programKlasoru
 	}
 	veri, err := veriKlasoru(*klasor)
 	if err != nil {
@@ -357,7 +365,7 @@ func calistir() error {
 	if err != nil {
 		return err
 	}
-	s := &sunucu{veri: veri, anahtar: hex.EncodeToString(rastgele), adres: dinleyici.Addr().String(), web: web, sonYoklama: time.Now(), veda: 5 * time.Second}
+	s := &sunucu{veri: veri, anahtar: hex.EncodeToString(rastgele), adres: dinleyici.Addr().String(), web: web, sonYoklama: time.Now(), veda: 5 * time.Second, guncel: yeniGuncelleyici(programKlasoru)}
 	http1 := &http.Server{Handler: s, ReadHeaderTimeout: 10 * time.Second}
 	var birKez sync.Once
 	s.kapat = func() {
@@ -373,6 +381,7 @@ func calistir() error {
 	if err := guvenliYaz(isaret, icerik); err != nil {
 		return fmt.Errorf("veri klasörüne yazılamıyor: %w", err)
 	}
+	s.guncel.temizle()
 	go func() {
 		for range time.Tick(15 * time.Second) {
 			if s.bosSure() > *bekleme {
@@ -391,6 +400,24 @@ func calistir() error {
 	}
 	if err := http1.Serve(dinleyici); !errors.Is(err, http.ErrServerClosed) {
 		return err
+	}
+	if s.yeniden.Load() {
+		return yenidenBaslat(programKlasoru)
+	}
+	return nil
+}
+
+// Güncellemeden sonra yeni program aynı seçeneklerle açılır. Eski pencerenin kapanması beklenir.
+func yenidenBaslat(klasor string) error {
+	ad := linuxDosyasi
+	if runtime.GOOS == "windows" {
+		ad = windowsDosyasi
+	}
+	time.Sleep(time.Second)
+	komut := exec.Command(filepath.Join(klasor, ad), os.Args[1:]...)
+	komut.Stdout, komut.Stderr = os.Stdout, os.Stderr
+	if err := komut.Start(); err != nil {
+		return fmt.Errorf("güncellendi ama yeniden başlatılamadı, programı elle açın: %w", err)
 	}
 	return nil
 }

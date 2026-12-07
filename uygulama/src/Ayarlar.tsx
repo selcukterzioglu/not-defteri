@@ -6,6 +6,7 @@ import { Simge } from './Simge'
 import { IdariTatiller } from './IdariTatiller'
 import { GorunumAyari } from './GorunumAyari'
 import { Hakkinda } from './Hakkinda'
+import { GuncellemeAyari } from './Guncelleme'
 import { bosVeri, type Veri } from './model'
 import type { Degistir } from './ortak'
 import { ayrilabilir, useTaslak } from './taslak'
@@ -122,6 +123,7 @@ export function Ayarlar({ veri, degistir, yukle, kilit }: { veri: Veri; degistir
           <button className="tehlike" onClick={async () => { if (await ayrilabilir()) setSiliniyor(true) }}>Tümünü sil</button>
         </div>
       </section>
+      <GuncellemeAyari />
       <Hakkinda />
       {siliniyor && (
         <Pencere alt={false} baslik="Tüm verileri sil" altBaslik={veri.ayarlar.ogretmen} kapat={() => setSiliniyor(false)}>

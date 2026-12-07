@@ -4,6 +4,8 @@ import { useEffect, useId, useState } from 'react'
 
 const kaydedilmemis = new Set<string>()
 
+export const kaydedilmemisVar = () => kaydedilmemis.size > 0
+
 /** Ekrandan ayrılmadan önce çağrılır. */
 export const ayrilabilir = async () =>
   kaydedilmemis.size === 0 || onayIste('Kaydedilmemiş değişiklikler var. Kaydetmeden devam edilsin mi?', { evet: 'Kaydetmeden devam et', tehlike: true })

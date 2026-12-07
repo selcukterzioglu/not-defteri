@@ -44,6 +44,7 @@ export function dosyaKasasi(gizli: string, getir: typeof fetch = (...a) => fetch
       while (!(await okuyucu.read()).done);
     },
     kapat: async () => void await istek('kapat', { method: 'POST' }),
+    istek,
   } satisfies Kasa & Record<string, unknown>
 }
 
@@ -77,5 +78,8 @@ export function kasaBaslat() {
   void bagliKal(baslatici)
   return true
 }
+
+/** Yalnız USB sürümünde vardır. */
+export const baslaticiIstegi = () => baslatici?.istek
 
 export const programiKapat = () => baslatici!.kapat()

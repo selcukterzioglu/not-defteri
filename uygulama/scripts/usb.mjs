@@ -21,12 +21,14 @@ try {
 await build({ root: yol('..'), build: { outDir: `${baslatici}/web`, emptyOutDir: true, chunkSizeWarningLimit: 2000 } })
 execFileSync(go, ['test', './...'], { cwd: baslatici, stdio: 'inherit' })
 
+const { version } = JSON.parse(readFileSync(yol('../package.json')))
+
 mkdirSync(`${hedef}/app`, { recursive: true })
 // go build, ELF olmayan (eski betik gibi) bir dosyanın üstüne yazmaz
 rmSync(`${hedef}/Not Defteri (Linux).com`, { force: true })
 for (const [GOOS, cikti] of [['windows', 'Not Defteri.exe'], ['linux', 'Not Defteri (Linux).com']]) {
   // Windows'ta uygulama penceresinin yanında siyah konsol açılmaz
-  execFileSync(go, ['build', '-trimpath', '-ldflags', `-s -w${GOOS === 'windows' ? ' -H=windowsgui' : ''}`, '-o', `${hedef}/${cikti}`, '.'],
+  execFileSync(go, ['build', '-trimpath', '-ldflags', `-s -w -X main.surum=${version}${GOOS === 'windows' ? ' -H=windowsgui' : ''}`, '-o', `${hedef}/${cikti}`, '.'],
     { cwd: baslatici, stdio: 'inherit', env: { ...process.env, GOOS, GOARCH: 'amd64', CGO_ENABLED: '0' } })
 }
 
@@ -40,10 +42,11 @@ rmSync(`${hedef}/Not Defteri.sh`, { force: true })
 
 const surum = execSync('git log -1 --format=%h', { cwd: yol('..') }).toString().trim()
 const tarih = new Date().toLocaleDateString('tr-TR')
-writeFileSync(`${hedef}/app/OKU BENİ.txt`, `NOT DEFTERİ ${JSON.parse(readFileSync(yol('../package.json'))).version} - USB SÜRÜMÜ (${tarih}, ${surum})
+writeFileSync(`${hedef}/app/OKU BENİ.txt`, `NOT DEFTERİ ${version} - USB SÜRÜMÜ (${tarih}, ${surum})
 
 KURULUM
   Bu klasörün tamamını USB belleğe kopyalayın. Kurulum ve internet gerekmez.
+  İnternet yalnız güncelleme için kullanılır (aşağıda).
   "Not Defteri.exe" Windows, "Not Defteri (Linux).com" Linux içindir. "app" klasörü
   ikisinin ortak dosyalarıdır; silmeyin.
 
@@ -64,6 +67,12 @@ NASIL AÇILIR
 NASIL KAPATILIR
   Pencereyi kapatın ya da "Uygulamayı kapat" düğmesine basın. Birkaç saniye
   sonra USB belleği "güvenle kaldır" ile çıkarın.
+
+GÜNCELLEME
+  Program internet varsa yeni sürüm olup olmadığına bakar (Ayarlar >
+  Güncelleme: her açılışta, günde bir, haftada bir ya da kapalı). Yeni sürüm
+  varsa sorar; onaylarsanız indirip kendini yeniler ve yeniden açılır.
+  Güncelleme sürerken belleği çıkarmayın. ".veri" klasörüne dokunulmaz.
 
 VERİLER NEREDE DURUR
   Bu klasördeki gizli ".veri" klasöründe. Her kullanıcının dosyası ayrıdır.

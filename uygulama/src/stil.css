@@ -141,6 +141,8 @@ progress { appearance: none; display: block; width: 100%; height: .35rem; margin
 progress::-webkit-progress-bar { background: var(--cizgi); }
 progress::-webkit-progress-value { background: var(--yesil-dolu); }
 progress::-moz-progress-bar { background: var(--yesil-dolu); }
+.guncelleme-adimi { display: block; margin-bottom: .4rem; }
+.guncelleme-adimi .satir.ara { margin-bottom: .3rem; }
 .olcut-satiri { display: flex; gap: .5rem; margin-bottom: .5rem; }
 .olcut-satiri .olcut-adi { flex: 1; min-width: 0; }
 .olcut-satiri .puan { width: 5rem; text-align: center; }
