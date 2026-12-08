@@ -17,7 +17,7 @@ Durum (8.12.2026): ders ekranları, şifreli kayıt ve yedek yükle/al emülatö
 - Yerel kod: `android/app/src/main/java/.../KasaPlugin.java` (dosya, Keystore, yedeği kaydetme).
 
 ## Sınıf listesi ve öğrenci profili (8.12.2026)
-- Sınıflar: "PDF'den sınıf listesi aktar" hem fotoğraflı listeyi (`../uygulama/src/pdfFoto.ts`) hem düz listeyi okur; numaraya göre
+- Sınıflar: "PDF'den sınıf listesi aktar" hem fotoğraflı listeyi (`../uygulama/src/sinifListesi.ts`) hem düz listeyi okur; numaraya göre
   eşleşir, kimse silinmez, mevcut fotoğraf yalnız istenirse değişir. "+ Yeni sınıf", "+ Öğrenci ekle" elle.
 - Profil: üstte kimlik kartı (fotoğraf, iki yanında önceki/sonraki öğrenci okları; fotoğrafa dokununca menü, ardından
   `../uygulama/src/Kirp.tsx` ile kırpma), ortalama kartı, etiketli not kartı ve etikete göre süzülen kayıtlar.

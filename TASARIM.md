@@ -79,7 +79,8 @@ adına tıklayınca açılır. Fotoğraf (kameradan ya da dosyadan; dörtgen çe
 derslerin ortalaması (açılır kapanır kart; 2. dönemde 1. dönem, 2. dönem, yıl sonu), tarihli ve etiketli notlar.
 Etiketler çoklu seçilir: Disiplin, Veli Görüşmesi, sınıfın ders adları ve öğretmenin eklediği/sildiği özel etiketler
 (`Veri.etiketler`; silinen etiket eski notlarda kalır). Kayıtlar etikete göre süzülür.
-Değişiklikler "Kaydet" beklemeden yazılır ve yedeğe girer. Fotoğraflı PDF listesinden aktarma yalnız Android'dedir.
+Değişiklikler "Kaydet" beklemeden yazılır ve yedeğe girer. Sınıflar'daki PDF aktarımı fotoğraflı listeyi de okur (`sinifListesi.ts`): numaraya göre eşleşir, kimse silinmez,
+mevcut fotoğraf yalnız istenirse değişir.
 
 ## 6. Yazdırma
 Yapıldı: not çizelgesi, temrin listesi, tek temrin, performans çizelgeleri, yazılı soru puanları, sınıf listesi, sınav analizi. Önizlemede dikey/yatay seçilir; kaydedilmemiş değişiklik varken yazdırılmaz.

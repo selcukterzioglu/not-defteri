@@ -1,34 +1,16 @@
 // Sınıf listeleri: PDF'ten aktarma (fotoğraflı ya da düz liste), elle ekleme ve öğrenci profilleri.
 import { useContext, useState } from 'react'
 import { yeniId, type Sinif, type Veri } from '@ortak/model'
-import type { FotoOgrenci } from '@ortak/pdfFoto'
+import { listeyiIsle, pdfSiniflari, type BulunanSinif } from '@ortak/sinifListesi'
 import { guncelYil, siniftakiler } from '@ortak/yil'
 import { Avatar, ProfilAc } from './Profil'
-
-interface Bulunan { ad: string; beklenen?: number; ogrenciler: (Pick<FotoOgrenci, 'no' | 'ad'> & { foto?: string })[] }
-
-/** PDF kitaplığı yalnız gerektiğinde yüklenir. */
-async function pdfOku(dosya: File): Promise<Bulunan[]> {
-  const { pdfSatirlari } = await import('@ortak/pdfYukle')
-  const { fotoListeCoz, pdfFotolari, pdfFotoSayfalari } = await import('@ortak/pdfFoto')
-  // pdf.js verilen diziyi tüketir: her okumaya kopyası verilir
-  const veri = new Uint8Array(await dosya.arrayBuffer())
-  const fotolu = fotoListeCoz(await pdfFotoSayfalari(veri.slice()))
-  if (fotolu.some(s => s.ogrenciler.some(o => o.kutu))) {
-    const fotolar = await pdfFotolari(veri.slice(), fotolu.flatMap(s => s.ogrenciler))
-    let i = 0
-    return fotolu.map(s => ({ ad: s.ad, ogrenciler: s.ogrenciler.map(o => ({ no: o.no, ad: o.ad, foto: fotolar[i++] })) }))
-  }
-  const { pdfListeCoz } = await import('@ortak/pdfListe')
-  return pdfListeCoz(await pdfSatirlari(veri.slice())).filter(s => s.ogrenciler.length)
-}
 
 const sade = (ad: string) => ad.replace(/[^\p{L}\p{N}]/gu, '').toLocaleUpperCase('tr')
 
 export function Siniflar({ veri, veriDegis }: { veri: Veri; veriDegis: (v: Veri) => void }) {
   const profilAc = useContext(ProfilAc)
   const yil = guncelYil(veri)?.ad
-  const [bulunan, setBulunan] = useState<Bulunan[]>([])
+  const [bulunan, setBulunan] = useState<BulunanSinif[]>([])
   const [durum, setDurum] = useState('')
   const [yeniAd, setYeniAd] = useState<string>()
 
@@ -42,7 +24,7 @@ export function Siniflar({ veri, veriDegis }: { veri: Veri; veriDegis: (v: Veri)
     setBulunan([])
     setDurum('Okunuyor…')
     try {
-      const siniflar = await pdfOku(dosya)
+      const siniflar = await pdfSiniflari(new Uint8Array(await dosya.arrayBuffer()))
       setBulunan(siniflar)
       setDurum(siniflar.length ? '' : 'Bu dosyada sınıf listesi bulunamadı.')
     } catch (e) {
@@ -125,7 +107,7 @@ function SinifKarti({ sinif, degistir, profilAc }: { sinif: Sinif; degistir: (is
 }
 
 function Aktar({ bulunan, veri, yil, degistir, bitir }: {
-  bulunan: Bulunan; veri: Veri; yil: string; degistir: (islem: (v: Veri) => void) => void; bitir: () => void
+  bulunan: BulunanSinif; veri: Veri; yil: string; degistir: (islem: (v: Veri) => void) => void; bitir: () => void
 }) {
   const [ad, setAd] = useState(bulunan.ad)
   const [degistirilsin, setDegistirilsin] = useState(false)
@@ -140,13 +122,7 @@ function Aktar({ bulunan, veri, yil, degistir, bitir }: {
     degistir(v => {
       let sinif = v.siniflar.find(s => s.id === mevcut?.id)
       if (!sinif) v.siniflar.push((sinif = { id: yeniId(), yil, ad: ad.trim(), ogrenciler: [] }))
-      for (const p of bulunan.ogrenciler) {
-        let o = sinif.ogrenciler.find(x => x.no === p.no)
-        if (o) o.ad = p.ad
-        else sinif.ogrenciler.push((o = { id: yeniId(), no: p.no, ad: p.ad }))
-        if (p.foto && (!o.foto || degistirilsin)) o.foto = p.foto
-      }
-      sinif.ogrenciler.sort((a, b) => a.no - b.no)
+      listeyiIsle(sinif, bulunan.ogrenciler, degistirilsin)
     })
     bitir()
   }

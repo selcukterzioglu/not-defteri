@@ -847,3 +847,6 @@ video.kamera { display: block; width: 100%; max-height: 60vh; margin-bottom: .7r
 .kirp-alt input { width: 100%; padding: 0; accent-color: var(--vurgu); }
 .kirp-alt div { display: flex; justify-content: flex-end; gap: .6rem; }
 @media (max-width: 48rem) { .profil { grid-template-columns: minmax(0, 1fr); } }
+.foto-onizleme { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: .6rem; max-height: 22rem; overflow-y: auto; margin: .6rem 0; padding: 0; list-style: none; text-align: center; }
+.foto-onizleme .avatar { width: 4.5rem; height: 5.8rem; margin: 0 auto .3rem; display: grid; border-radius: .6rem; font-size: 1.1rem; }
+.foto-onizleme span { display: block; font-size: .75rem; overflow-wrap: anywhere; }
