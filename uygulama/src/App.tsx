@@ -17,7 +17,7 @@ import type { Veri } from './model'
 import { Notlar } from './Notlar'
 import { OzetKartlari, ProfilAc } from './arayuz'
 import { Profil } from './Profil'
-import { TamEkranBaglami, YerlerBaglami } from './yerler'
+import { OgretmenBaglami, TamEkranBaglami, YerlerBaglami } from './yerler'
 import { Performans } from './Performans'
 import type { Degistir } from './ortak'
 import { Siniflar } from './Siniflar'
@@ -140,6 +140,10 @@ export function App({ oturum, cikis, kapat }: { oturum: Oturum; cikis: () => voi
               </p>
             )}
             {dersPlani && <PlanSeridi plan={dersPlani} ac={planAc} />}
+            <OgretmenBaglami.Provider value={(id, adlar) => degistir(v => {
+              const d = v.dersler.find(x => x.id === id)!
+              d.digerOgretmenler = adlar.some(a => a.trim()) ? adlar : undefined
+            })}>
             <TamEkranBaglami.Provider value={{ tam: tamEkranYeri === ekranYeri, ayarla: setTamEkran }}>
             <YerlerBaglami.Provider value={{ durum: durumYeri, araclar: aracYeri }}>
             {sekme === 'devam' || sekme === 'temizlik'
@@ -153,6 +157,7 @@ export function App({ oturum, cikis, kapat }: { oturum: Oturum; cikis: () => voi
                 : <Performans key={`${ders.id}${kilitli}`} kilitli={kilitli} veri={veri} ders={ders} sinif={sinif} degistir={degistir} />}
             </YerlerBaglami.Provider>
             </TamEkranBaglami.Provider>
+            </OgretmenBaglami.Provider>
           </>
         ) : sayfa === 'siniflar' ? (
           <Siniflar veri={veri} degistir={degistir} />

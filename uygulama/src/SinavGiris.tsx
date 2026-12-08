@@ -70,7 +70,7 @@ export function SinavGiris({ kilitli, ayarlar, yazili, ders, sinif, degistir, ka
       <section className="kart dolgu">
         <div className="satir ara">
           <div className="satir">
-            <button onClick={async () => { if (await ayrilabilir()) kapat() }}><Simge ad="geri" /> Not listesi</button>
+            <button className="geri-dugmesi" onClick={async () => { if (await ayrilabilir()) kapat() }}><Simge ad="geri" /> Not listesi</button>
             <span className="cip">{baslik}: kazanım bazlı giriş</span>
           </div>
           <div className="satir">

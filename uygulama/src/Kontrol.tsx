@@ -99,7 +99,7 @@ function CizelgeDuzenle({ ilk, kilitli, veri, ders, sinif, dersiDegistir, kapat 
       <section className="kart dolgu">
         <div className="satir ara">
           <div className="satir">
-            <button onClick={async () => { if (await ayrilabilir()) kapat() }}><Simge ad="geri" /> Çizelge listesi</button>
+            <button className="geri-dugmesi" onClick={async () => { if (await ayrilabilir()) kapat() }}><Simge ad="geri" /> Çizelge listesi</button>
             <span className="cip">{kayitli ? turAdi(c) : 'Yeni çizelge (henüz kaydedilmedi)'}</span>
           </div>
           {kayitli && !kilitli && (

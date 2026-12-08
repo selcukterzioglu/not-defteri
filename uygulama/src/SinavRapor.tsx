@@ -1,8 +1,10 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { ciktiAnalizi, duzey, gucluk, istatistik, katildi, kodAyir, maddeGucluk, ONERI, SINIRLAR } from './analiz'
 import type { Ayarlar, Cizelge, Ders, Ogrenci, Sinif, Yazili } from './model'
 import { perfToplami } from './performans'
 import { SutunGrafigi } from './SutunGrafigi'
+import { raporIndir } from './raporXlsx'
+import { Simge } from './Simge'
 import { RaporBaslik, useImzalar } from './Yazdirma'
 
 const sayi = (n: number | null, basamak = 1) => (n === null ? '–' : n.toLocaleString('tr-TR', { maximumFractionDigits: basamak }))
@@ -14,7 +16,8 @@ interface Ozellik { ayarlar: Ayarlar; ders: Ders; sinif: Sinif; yazili: Yazili; 
 export function SinavRapor({ ayarlar, ders, sinif, yazili, kapat }: Ozellik) {
   /** '' sınıf analizi, 'hepsi' tüm öğrenci raporları, diğerleri tek öğrenci */
   const [secim, setSecim] = useState('')
-  const { secenekler, imzalar } = useImzalar(ayarlar)
+  const { secenekler, imzalar } = useImzalar(ayarlar, ders)
+  const rapor = useRef<HTMLDivElement>(null)
   const sinav = ders.sinavlar![yazili]!
   const katilanlar = sinif.ogrenciler.filter(o => katildi(sinav, o.id))
   const sinavAdi = `${ders.donem}. Dönem ${yazili === 'y1' ? '1' : '2'}. Yazılı Sınavı`
@@ -22,9 +25,10 @@ export function SinavRapor({ ayarlar, ders, sinif, yazili, kapat }: Ozellik) {
 
   const baslik = (rapor: string) => <RaporBaslik ayarlar={ayarlar} ders={ders} sinif={sinif} ustBilgi={sinavAdi} baslik={rapor} />
   return (
-    <div className="rapor">
-      <div className="satir yazdirma-disi">
-        <button onClick={kapat}>← Not listesi</button>
+    <>
+      <div className="cikti-araclari kart yazdirma-disi">
+      <div className="satir">
+        <button className="geri-dugmesi" onClick={kapat}>← Not listesi</button>
         <label>Rapor{' '}
           <select value={secim} onChange={e => setSecim(e.target.value)}>
             <option value="">Sınıf analizi</option>
@@ -32,10 +36,16 @@ export function SinavRapor({ ayarlar, ders, sinif, yazili, kapat }: Ozellik) {
             {katilanlar.map(o => <option key={o.id} value={o.id}>{o.no} {o.ad}</option>)}
           </select>
         </label>
-        {/* İmza alanları yalnız sınıf analizi raporunda bulunur */}
-        {secim === '' && secenekler}
         <button className="kaydet" onClick={() => window.print()}>Yazdır / PDF kaydet</button>
+        <button disabled={!katilanlar.length} onClick={() => raporIndir(rapor.current!,
+          `${sinif.ad} ${ders.ad} ${sinavAdi} ${secim === '' ? 'Analizi' : 'Öğrenci Raporu'}`)}>
+          <Simge ad="indir" /> Excel indir
+        </button>
       </div>
+      {/* İmza alanları yalnız sınıf analizi raporunda bulunur */}
+      {secim === '' && secenekler}
+      </div>
+      <div className="rapor" ref={rapor}>
 
       {katilanlar.length === 0 ? <p>Henüz soru puanı girilmiş öğrenci yok.</p>
         : secim === ''
@@ -46,7 +56,8 @@ export function SinavRapor({ ayarlar, ders, sinif, yazili, kapat }: Ozellik) {
               <OgrenciRaporu sinav={sinav} ogrenci={o} />
             </section>
           ))}
-    </div>
+      </div>
+    </>
   )
 }
 

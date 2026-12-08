@@ -8,3 +8,6 @@ export const YerlerBaglami = createContext<Yerler>({ durum: null, araclar: null 
 
 /** Listenin tüm pencereyi kaplaması. Çizelge yeniden kurulsa da (Geri al) açık kalsın diye üstte tutulur. */
 export const TamEkranBaglami = createContext<{ tam: boolean; ayarla: (tam: boolean) => void }>({ tam: false, ayarla: () => {} })
+
+/** Çıktı ekranında yazılan diğer ders öğretmenlerini derse kaydeder. */
+export const OgretmenBaglami = createContext<(dersId: string, adlar: string[]) => void>(() => {})

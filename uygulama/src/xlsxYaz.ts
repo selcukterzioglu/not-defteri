@@ -13,6 +13,8 @@ export interface YazilacakSayfa {
   yatay?: boolean
   /** Verilirse sayfa tek kâğıda sıkıştırılmaz; bu satır her kâğıtta yinelenir. */
   baslikSatiri?: number
+  /** Uzun sayfa tek kâğıda sıkıştırılmaz. */
+  cokSayfa?: boolean
 }
 
 const kacis = (s: string) => s.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '')
@@ -51,7 +53,7 @@ const BAG = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships
 const TUR = 'application/vnd.openxmlformats-officedocument.spreadsheetml'
 
 /** A4 çıktı ayarıyla: genişliğe, başlık satırı yoksa tek sayfaya sığdırılır. */
-export function xlsxYaz({ ad, sutunlar, satirlar, birlesik, stiller, yatay, baslikSatiri }: YazilacakSayfa) {
+export function xlsxYaz({ ad, sutunlar, satirlar, birlesik, stiller, yatay, baslikSatiri, cokSayfa }: YazilacakSayfa) {
   const hucre = (h: Hucre, yer: string) =>
     h.deger === undefined || h.deger === '' ? `<c r="${yer}" s="${h.stil}"/>`
       : typeof h.deger === 'number' ? `<c r="${yer}" s="${h.stil}"><v>${h.deger}</v></c>`
@@ -61,7 +63,7 @@ export function xlsxYaz({ ad, sutunlar, satirlar, birlesik, stiller, yatay, basl
     + satirlar.map((s, i) => `<row r="${i + 1}"${s.yukseklik ? ` ht="${s.yukseklik}" customHeight="1"` : ''}>${s.hucreler.map((h, j) => hucre(h, sutunHarfi(j) + (i + 1))).join('')}</row>`).join('')
     + `</sheetData><mergeCells count="${birlesik.length}">${birlesik.map(b => `<mergeCell ref="${b}"/>`).join('')}</mergeCells>`
     + '<printOptions horizontalCentered="1"/><pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/>'
-    + `<pageSetup paperSize="9" orientation="${yatay ? 'landscape' : 'portrait'}" fitToWidth="1" fitToHeight="${baslikSatiri ? 0 : 1}"/></worksheet>`
+    + `<pageSetup paperSize="9" orientation="${yatay ? 'landscape' : 'portrait'}" fitToWidth="1" fitToHeight="${baslikSatiri || cokSayfa ? 0 : 1}"/></worksheet>`
   const yinelenen = baslikSatiri
     ? `<definedNames><definedName name="_xlnm.Print_Titles" localSheetId="0">'${kacis(ad)}'!$${baslikSatiri}:$${baslikSatiri}</definedName></definedNames>` : ''
   return zip([

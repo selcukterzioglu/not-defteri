@@ -15,7 +15,7 @@ function Cikti({ yon, kapat, ipucu, children }: { yon: 'portrait' | 'landscape';
     <div className={`rapor plan-ciktisi ${yon === 'landscape' ? 'yatay' : ''}`}>
       <style>{`@media print { @page { size: A4 ${yon}; margin: 10mm; } }`}</style>
       <div className="satir yazdirma-disi">
-        <button onClick={kapat}>← Geri</button>
+        <button className="geri-dugmesi" onClick={kapat}>← Geri</button>
         <button className="kaydet" onClick={() => window.print()}><Simge ad="yazdir" /> Yazdır / PDF olarak kaydet</button>
         <span className="ipucu">{ipucu}</span>
       </div>

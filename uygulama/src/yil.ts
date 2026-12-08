@@ -23,7 +23,7 @@ function ikinciDonemKopyasi(d: Ders): Ders {
     [tur, { hedef: c.hedef, olcutler: structuredClone(c.olcutler), puanlar: {} }]))
   return {
     id: yeniId(), yil: d.yil, donem: 2, sinifId: d.sinifId, ad: d.ad, gun: sonDersGunu(d), planId: d.planId, bendeDegil: d.bendeDegil,
-    mesem: d.mesem, kultur: d.kultur, kapali: d.kapali && [...d.kapali],
+    mesem: d.mesem, kultur: d.kultur, digerOgretmenler: d.digerOgretmenler && [...d.digerOgretmenler], kapali: d.kapali && [...d.kapali],
     ikiUygulama: ikiUygulamaVar(d), performans, temrinler: [], kayitlar: {}, notlar,
   }
 }

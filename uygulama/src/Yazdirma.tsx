@@ -1,6 +1,9 @@
 import { bilgiVer } from './ileti'
-import { useState, type ReactNode } from 'react'
+import { Fragment, useContext, useRef, useState, type ReactNode } from 'react'
 import type { Ayarlar, Ders, Sinif } from './model'
+import { raporIndir } from './raporXlsx'
+import { Simge } from './Simge'
+import { OgretmenBaglami } from './yerler'
 import { ogrenciSirasi, tarihMetni } from './yil'
 
 export function RaporBaslik({ ayarlar, ders, sinif, ustBilgi, baslik }: {
@@ -16,28 +19,48 @@ export function RaporBaslik({ ayarlar, ders, sinif, ustBilgi, baslik }: {
   )
 }
 
-/** Çıktıdaki imza alanları isteğe bağlıdır; her önizleme kapalı açılır. */
-export function useImzalar(ayarlar: Ayarlar) {
-  const [ogretmen, setOgretmen] = useState(false)
+/**
+ * Çıktıdaki imza alanları isteğe bağlıdır; her önizleme kapalı açılır. Meslek derslerinde
+ * 3 öğretmene kadar yazılabilir.
+ */
+export function useImzalar(ayarlar: Ayarlar, ders?: Ders) {
+  const meslek = !!ders && !ders.kultur
+  const [secili, setSecili] = useState([false, false, false])
   const [mudur, setMudur] = useState(false)
-  const kutu = (ad: string, acik: boolean, sec: (a: boolean) => void, kisi: string) => (
-    <label>
-      <input type="checkbox" role="switch" checked={acik} onChange={e => sec(e.target.checked)} /> {ad}
-      {acik && !kisi && <small className="ipucu"> (ad Ayarlar'da boş)</small>}
-    </label>
+  const kaydet = useContext(OgretmenBaglami)
+  // Salt okunur derste kayıt değişmez; yazılan adlar yine de bu çıktıda görünür
+  const [diger, setDiger] = useState(() => [0, 1].map(i => ders?.digerOgretmenler?.[i] ?? ''))
+  const sec = (i: number, acik: boolean) => setSecili(s => s.map((eski, j) => (j === i ? acik : eski)))
+  function yaz(i: number, ad: string) {
+    const yeni = diger.map((eski, j) => (j === i - 1 ? ad : eski))
+    setDiger(yeni)
+    sec(i, !!ad.trim())
+    kaydet(ders!.id, yeni)
+  }
+  const adlar = [ayarlar.ogretmen, ...(meslek ? diger : [])]
+  const ogretmenler = adlar.filter((_, i) => secili[i])
+
+  const satir = (etiket: string, acik: boolean, degistir: (a: boolean) => void, kisi: ReactNode) => (
+    <div className="imza-satiri" key={etiket}>
+      <label><input type="checkbox" role="switch" checked={acik} onChange={e => degistir(e.target.checked)} /> {etiket}</label>
+      {kisi}
+    </div>
   )
+  const kayitli = (ad: string) => (ad ? <span>{ad}</span> : <small className="ipucu">Ayarlar'da boş</small>)
   const alan = (kisi: string, unvan: string) => <div>{kisi}<br />{unvan}<br /><br />İmza</div>
   return {
     secenekler: (
-      <>
-        {kutu('Öğretmen adı ekle', ogretmen, setOgretmen, ayarlar.ogretmen)}
-        {kutu('Müdür adı ekle', mudur, setMudur, ayarlar.mudur)}
-      </>
+      <div className="imza-secenekleri">
+        {adlar.map((ad, i) => satir(i === 0 ? 'Ders Öğretmeni' : `${i + 1}. öğretmen`, secili[i], a => sec(i, a),
+          i === 0 ? kayitli(ad)
+            : <input aria-label={`${i + 1}. öğretmenin adı`} value={ad} maxLength={60} placeholder="Adı soyadı" onChange={e => yaz(i, e.target.value)} />))}
+        {satir('Müdür', mudur, setMudur, kayitli(ayarlar.mudur))}
+      </div>
     ),
     // Tek alan seçilse de öğretmen solda, müdür sağda kalır
-    imzalar: (ogretmen || mudur) && (
+    imzalar: (ogretmenler.length > 0 || mudur) && (
       <div className="imzalar">
-        {ogretmen ? alan(ayarlar.ogretmen, 'Ders Öğretmeni') : <div />}
+        {ogretmenler.length ? ogretmenler.map((ad, i) => <Fragment key={i}>{alan(ad, 'Ders Öğretmeni')}</Fragment>) : <div />}
         {mudur ? alan(ayarlar.mudur, 'Okul Müdürü') : <div />}
       </div>
     ),
@@ -69,21 +92,28 @@ export function CizelgeOnizleme({ sutunlar, satirlar, ek, kapat, ...baslik }: {
   kapat: () => void
 }) {
   const [yon, setYon] = useState(sutunlar.length > 10 ? 'landscape' : 'portrait')
-  const { secenekler, imzalar } = useImzalar(baslik.ayarlar)
+  const { secenekler, imzalar } = useImzalar(baslik.ayarlar, baslik.ders)
+  const rapor = useRef<HTMLDivElement>(null)
   return (
-    <div className={`rapor ${yon === 'landscape' ? 'yatay' : ''}`}>
+    <>
       <style>{`@media print { @page { size: A4 ${yon}; margin: 10mm; } }`}</style>
-      <div className="satir yazdirma-disi">
-        <button onClick={kapat}>← Geri</button>
-        <label>Sayfa{' '}
-          <select value={yon} onChange={e => setYon(e.target.value)}>
-            <option value="portrait">A4 dikey</option>
-            <option value="landscape">A4 yatay</option>
-          </select>
-        </label>
+      <div className="cikti-araclari kart yazdirma-disi">
+        <div className="satir">
+          <button className="geri-dugmesi" onClick={kapat}>← Geri</button>
+          <label>Sayfa{' '}
+            <select value={yon} onChange={e => setYon(e.target.value)}>
+              <option value="portrait">A4 dikey</option>
+              <option value="landscape">A4 yatay</option>
+            </select>
+          </label>
+          <button className="kaydet" onClick={() => window.print()}>Yazdır / PDF kaydet</button>
+          <button onClick={() => raporIndir(rapor.current!, [baslik.sinif.ad, baslik.ders?.ad, baslik.baslik].filter(Boolean).join(' '), yon === 'landscape')}>
+            <Simge ad="indir" /> Excel indir
+          </button>
+        </div>
         {secenekler}
-        <button className="kaydet" onClick={() => window.print()}>Yazdır / PDF kaydet</button>
       </div>
+      <div ref={rapor} className={`rapor ${yon === 'landscape' ? 'yatay' : ''}`}>
       <RaporBaslik {...baslik} />
       <div className="kaydir">
         <table className="genis">
@@ -106,7 +136,8 @@ export function CizelgeOnizleme({ sutunlar, satirlar, ek, kapat, ...baslik }: {
       </div>
       {ek}
       {imzalar}
-    </div>
+      </div>
+    </>
   )
 }
 

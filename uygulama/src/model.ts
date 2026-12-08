@@ -107,6 +107,8 @@ export interface Ders {
   mesem?: boolean
   /** Kültür dersi: temrin ve temizlik yoktur. */
   kultur?: boolean
+  /** Meslek dersine birlikte giren 2. ve 3. öğretmen; çıktıların imza alanında yer alır. */
+  digerOgretmenler?: string[]
   /** Bu derste kullanılmayan sekmeler. */
   kapali?: SecmeliSekme[]
   kontroller?: KontrolCizelgesi[]

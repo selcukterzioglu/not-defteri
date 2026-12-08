@@ -37,7 +37,7 @@ export function AylikGorevFormu({ veri, yil, ay, degistir, kapat }: { veri: Veri
     <div className="rapor gorev-formu">
       <style>{'@media print { @page { size: A4 portrait; margin: 12mm; } }'}</style>
       <div className="satir yazdirma-disi">
-        <button onClick={kapat}>← Geri</button>
+        <button className="geri-dugmesi" onClick={kapat}>← Geri</button>
         {duzeltilen.length > 0 && (
           <button onClick={() => void onayIste('Bu aydaki yazı düzeltmeleri silinip yıllık plana dönülsün mü?', { tehlike: true }).then(e => e && duzeltilen.forEach(b => yaziDegistir(b.anahtar, undefined)))}>
             <Simge ad="gerial" /> Plandaki yazılara dön

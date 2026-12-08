@@ -210,7 +210,7 @@ function TemrinDuzenle({ kilitli, ayarlar, ilk, ikili, ders, sinif, dersiDegisti
       <section className="kart dolgu">
         <div className="satir ara">
           <div className="satir">
-            <button onClick={async () => { if (await ayrilabilir()) kapat() }}><Simge ad="geri" /> Temrin listesi</button>
+            <button className="geri-dugmesi" onClick={async () => { if (await ayrilabilir()) kapat() }}><Simge ad="geri" /> Temrin listesi</button>
             <span className="cip">{kilitli ? kayitliTemrin?.ad : kayitliTemrin ? 'Temrini düzenle' : 'Yeni temrin (henüz kaydedilmedi)'}</span>
           </div>
           {kayitliTemrin && !kilitli && (
