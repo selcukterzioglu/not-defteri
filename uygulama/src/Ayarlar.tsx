@@ -93,7 +93,8 @@ export function Ayarlar({ veri, degistir, yukle, kilit }: { veri: Veri; degistir
       {baslaticiIstegi() && (
         <section className="kart dolgu">
           <div className="satir ara">
-            <div><strong>Telefonla eşitle</strong><p className="ipucu">Verileri QR kodla telefona ya da telefondan bu bilgisayara aktarın. İnternet gerekmez.</p></div>
+            <div><strong>Telefonla eşitle</strong><p className="ipucu">Verileri QR kodla telefona ya da telefondan bu bilgisayara aktarın. İnternet gerekmez.</p>
+              <p className="ipucu">Telefon ile bilgisayar aynı ağa bağlı olmalı ya da bilgisayar telefonun bağlantı noktasına (kablosuz veya USB üzerinden) bağlanmalıdır.</p></div>
             <button className="kaydet" onClick={async () => { if (await ayrilabilir()) setEsitleniyor(true) }}>QR kodu göster</button>
           </div>
         </section>

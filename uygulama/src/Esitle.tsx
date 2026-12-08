@@ -73,7 +73,7 @@ export function Esitle({ veri, anahtar, yukle, kapat }: { veri: Veri; anahtar: s
   qr.make()
 
   return (
-    <Pencere alt={false} baslik="Telefonla eşitle" altBaslik="Telefon ve bilgisayar aynı ağda olmalı" kapat={kapat}>
+    <Pencere alt={false} baslik="Telefonla eşitle" altBaslik="Aynı ağda olun ya da bilgisayarı telefonun bağlantı noktasına (kablosuz veya USB) bağlayın" kapat={kapat}>
       <div className="esitle">
         {!telefon ? (
           <>
