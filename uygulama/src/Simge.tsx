@@ -14,6 +14,8 @@ const CIZIMLER = {
   sinif: 'M9 5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zM3 20c0-4 2.500-6 6-6s6 2 6 6M16 5.500a3 3 0 0 1 0 6M17 14c2.500.500 4 2.500 4 6',
   ayar: 'M4 7h9M17 7h3M15 5v4M4 17h3M11 17h9M9 15v4',
   arti: 'M12 5v14M5 12h14',
+  buyut: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
+  kucult: 'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5',
   sil: 'M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13M10 11v5M14 11v5',
   kalem: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3',
   geri: 'M19 12H5M11 6l-6 6 6 6',

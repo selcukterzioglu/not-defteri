@@ -349,6 +349,19 @@ small.ayrildi { display: block; margin-left: 2.35rem; color: var(--kirmizi); fon
 }
 .yatay-cubuk { position: fixed; bottom: .5rem; z-index: 6; box-sizing: border-box; display: flex; align-items: center; gap: .5rem; padding: .35rem .4rem; border: 1px solid var(--cizgi); border-radius: .8rem; background: var(--kart); box-shadow: 0 -2px 12px var(--golge-renk); }
 main:has(.yatay-cubuk) { padding-bottom: 5rem; }
+
+/* Tam ekran liste: menü, başlık ayrıntıları ve kartlar gizlenir; arama, geri al ve kaydet kalır */
+.tam-satiri { display: flex; justify-content: flex-end; align-items: center; gap: .8rem; margin-bottom: .6rem; }
+.tam-satiri strong { margin-right: auto; }
+@media screen {
+  .kabuk:has(.sabit-cerceve.tam) :is(.kenar, .ust-cubuk, .yol, .ders-basligi > :not(:first-child), .sekmeler, .plan-seridi, main .kart.dolgu, .katlanir, .kod-karti, main .ipucu) { display: none; }
+  .kabuk:has(.sabit-cerceve.tam) main { max-width: none; padding-top: 0; padding-bottom: 1rem; }
+  .kabuk:has(.sabit-cerceve.tam) main:has(.yatay-cubuk) { padding-bottom: 5rem; }
+  .kabuk:has(.sabit-cerceve.tam) .ders-basligi { margin: .8rem 0 .6rem; }
+  .kabuk:has(.sabit-cerceve.tam) .arac-cubugu { margin-bottom: .6rem; }
+  .kabuk:has(.sabit-cerceve.tam) .araclar { margin-left: auto; }
+  .sabit-cerceve.tam .sabit-kutu { max-height: max(18rem, calc(100dvh - 15rem)); }
+}
 .yatay-cubuk button { flex: none; width: 2.75rem; height: 2.25rem; padding: 0; font-size: 1.4rem; line-height: 1; }
 .yatay-cubuk input { flex: 1; min-width: 0; height: 2.25rem; margin: 0; padding: 0; border: 0; background: none; appearance: none; touch-action: none; cursor: pointer; }
 .yatay-cubuk input::-webkit-slider-runnable-track { height: .8rem; border-radius: 1rem; background: var(--segment); }
@@ -847,6 +860,21 @@ video.kamera { display: block; width: 100%; max-height: 60vh; margin-bottom: .7r
 .kirp-alt input { width: 100%; padding: 0; accent-color: var(--vurgu); }
 .kirp-alt div { display: flex; justify-content: flex-end; gap: .6rem; }
 @media (max-width: 48rem) { .profil { grid-template-columns: minmax(0, 1fr); } }
+/* Profil penceresi her öğrencide aynı boyda kalır; kayıtlar kendi kutusunda kayar */
+.pencere.genis-pencere:has(.profil) { width: min(64rem, calc(100vw - 2rem)); height: min(52rem, calc(100vh - 2rem)); }
+.pencere:has(.profil) .pencere-ic { display: flex; flex-direction: column; height: 100%; }
+.pencere:has(.profil) .pencere-govde { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 1.1rem; }
+.kayitlar { border: 1px solid var(--cizgi); border-radius: .9rem; background: var(--kart); }
+.kayitlar > .gozlem { margin: 0; border-width: 0 0 1px; border-radius: 0; }
+.kayitlar > .gozlem:last-child { border-bottom: 0; }
+.kayitlar > .not-yok { margin: 0; padding: .8rem; }
+@media (min-width: 48.01rem) {
+  .profil { grid-template-rows: minmax(0, 1fr); align-items: stretch; height: 100%; padding-bottom: 0; }
+  .profil > div { min-height: 0; overflow-y: auto; }
+  .profil > div:last-child { display: flex; flex-direction: column; }
+  .profil > div:last-child > * { flex: none; }
+  .profil > div:last-child > .kayitlar { flex: 1; min-height: 9rem; overflow-y: auto; }
+}
 .foto-onizleme { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: .6rem; max-height: 22rem; overflow-y: auto; margin: .6rem 0; padding: 0; list-style: none; text-align: center; }
 .foto-onizleme .avatar { width: 4.5rem; height: 5.8rem; margin: 0 auto .3rem; display: grid; border-radius: .6rem; font-size: 1.1rem; }
 .foto-onizleme span { display: block; font-size: .75rem; overflow-wrap: anywhere; }

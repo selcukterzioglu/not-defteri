@@ -1,10 +1,23 @@
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { Simge } from './Simge'
+import { TamEkranBaglami } from './yerler'
 
 /**
  * Büyük çizelgeler için kutu: başlık satırı üstte, ad sütunları solda sabit kalır. Tablo yana
  * sığmıyorsa sayfanın neresinde olunursa olunsun ekranın altında kaydırma çubuğu durur.
+ * tamEkran verilirse üstünde "Tam ekran göster" düğmesi olur; metin tam ekranda listenin başlığıdır.
  */
-export function SabitTablo({ kutu: disKutu, children }: { kutu?: RefObject<HTMLDivElement | null>; children: ReactNode }) {
+export function SabitTablo({ kutu: disKutu, tamEkran, children }: { kutu?: RefObject<HTMLDivElement | null>; tamEkran?: string; children: ReactNode }) {
+  const ekran = useContext(TamEkranBaglami)
+  const tam = tamEkran !== undefined && ekran.tam
+  const { ayarla } = ekran
+  useEffect(() => {
+    if (!tam) return
+    // Yakalama aşamasında bakılır: Esc açık bir pencereyi ya da kutuyu kapatıyorsa tam ekran kalır
+    const tus = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('dialog[open], .acilir')) ayarla(false) }
+    addEventListener('keydown', tus, true)
+    return () => removeEventListener('keydown', tus, true)
+  }, [tam, ayarla])
   const icKutu = useRef<HTMLDivElement>(null)
   const kutu = disKutu ?? icKutu
   const [yer, setYer] = useState({ sol: 0, son: 0, x: 0, en: 0 })
@@ -24,7 +37,7 @@ export function SabitTablo({ kutu: disKutu, children }: { kutu?: RefObject<HTMLD
   useEffect(() => {
     const izle = new ResizeObserver(() => olcRef.current())
     izle.observe(kutu.current!)
-    izle.observe(kutu.current!.firstElementChild!)
+    izle.observe(kutu.current!.querySelector('table')!)
     const boyut = () => olcRef.current()
     addEventListener('resize', boyut)
     return () => {
@@ -41,7 +54,15 @@ export function SabitTablo({ kutu: disKutu, children }: { kutu?: RefObject<HTMLD
   }
 
   return (
-    <div className="sabit-cerceve">
+    <div className={tam ? 'sabit-cerceve tam' : 'sabit-cerceve'}>
+      {tamEkran !== undefined && (
+        <div className="tam-satiri yazdirma-disi">
+          {tam && <strong>{tamEkran}</strong>}
+          <button type="button" onClick={() => ayarla(!tam)}>
+            <Simge ad={tam ? 'kucult' : 'buyut'} /> {tam ? 'Tam ekrandan çık' : 'Tam ekran göster'}
+          </button>
+        </div>
+      )}
       <div className="kaydir kart sabit-kutu" ref={kutu} onScroll={olc}>{children}</div>
       {yer.son > 0 && (
         <div className="yatay-cubuk yazdirma-disi" style={{ left: yer.x, width: yer.en }}>

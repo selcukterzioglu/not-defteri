@@ -120,7 +120,7 @@ export function Giris({ gir, kapat }: { gir: (o: Oturum) => void; kapat?: () => 
           altBaslik={'profil' in acik ? acik.profil.okul : ''}>
           {acik.tur === 'sartlar' ? <SozlesmeMetni />
             : acik.tur === 'yeni' ? <SozlesmeOnayi><YeniKullanici liste={liste} sifreliAcildi={anahtarGoster} /></SozlesmeOnayi>
-            : acik.tur === 'yedek' ? <SozlesmeOnayi><YedektenAc sifreliAcildi={anahtarGoster} /></SozlesmeOnayi>
+            : acik.tur === 'yedek' ? <SozlesmeOnayi><YedektenAc gir={gir} sifreliAcildi={anahtarGoster} /></SozlesmeOnayi>
             : acik.tur === 'parola' ? <ParolaGirisi profil={acik.profil} gir={ac} />
             : acik.tur === 'anahtar' ? <AnahtarGirisi profil={acik.profil} gir={ac} />
             : <SilmeOnayi profil={acik.profil} sil={parola => sil(acik.profil, parola)} />}
@@ -262,7 +262,7 @@ function AnahtarGirisi({ profil, gir }: { profil: Profil; gir: (o: Oturum) => vo
 }
 
 /** Yedek dosyasından yeni bir kullanıcı açar. */
-function YedektenAc({ sifreliAcildi }: { sifreliAcildi: (y: { oturum: Oturum; kurtarma: string }) => void }) {
+function YedektenAc({ gir, sifreliAcildi }: { gir: (o: Oturum) => void; sifreliAcildi: (y: { oturum: Oturum; kurtarma: string }) => void }) {
   const [dosya, setDosya] = useState<File>()
   const [sir, setSir] = useState('')
   const [parola, setParola] = useState('')
@@ -288,7 +288,11 @@ function YedektenAc({ sifreliAcildi }: { sifreliAcildi: (y: { oturum: Oturum; ku
           const yeniParola = yedek.parolali ? yedek.parola ?? parola : undefined
           const eksik = yedek.parolali && !yedek.parola ? parolaHatasi(parola, tekrar) : ''
           if (eksik) setHata(eksik)
-          else return sifreliAcildi(await profilYukle(yedek, yeniParola))
+          else {
+            const sonuc = await profilYukle(yedek, yeniParola)
+            // Yedeğin anahtarı aynen geçerlidir; yeni anahtar verilmiş gibi yeniden gösterilmez
+            return yedek.kurtarma ? gir(sonuc.oturum) : sifreliAcildi(sonuc)
+          }
         }
       } catch (e) {
         setHata(`Yedek yüklenemedi: ${mesaj(e)}`)

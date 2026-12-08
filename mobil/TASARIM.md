@@ -12,7 +12,7 @@ Durum (8.12.2026): ders ekranları, şifreli kayıt ve yedek yükle/al emülatö
 - Parolasız: dosya anahtarı Android Keystore ile saklanır, doğrudan açılır. Parolalı: yalnız açılışta (süreç başlarken) sorulur;
   arka plandan dönüşte sorulmaz. Unutulursa dosya anahtarı + yeni parola.
 - İlk açılış: kullanıcı sözleşmesi → yedek yükle ya da deneme verisi.
-- Yedek biçimi masaüstüyle aynı (`yedek.ts`). Yüklenen yedek telefondaki her şeyin yerine geçer; yedeğin dosya anahtarı sürer.
+- Yedek biçimi masaüstüyle aynı (`yedek.ts`). Yüklenen yedek telefondaki her şeyin yerine geçer; ilk açılışta ve aynı öğretmenin (ad eşleşmesi) yedeğinde yedeğin dosya anahtarı alınır; başkasının yedeğinde telefondaki anahtar korunur.
 - Android bulut yedeği ve cihaz aktarımı kapalı (öğrenci verisi). Telefon değişirse ya da uygulama silinirse tek yol yedek dosyası.
 - Yerel kod: `android/app/src/main/java/.../KasaPlugin.java` (dosya, Keystore, yedeği kaydetme).
 

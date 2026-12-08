@@ -285,6 +285,7 @@ button.etiket { min-height: 36px; padding: 0 12px; }
 button.not-ekle { min-height: 48px; background: var(--vurgu); color: #fff; font-weight: 700; }
 .kayit-basligi { display: flex; align-items: center; gap: 10px; font-size: 13px; }
 .kayit-basligi > b { flex: none; }
+.kayitlar { display: contents; }
 .suzgecler { display: flex; gap: 6px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .suzgecler button { flex: none; min-height: 32px; padding: 0 10px; border-radius: 10px; background: var(--kart); font-size: 12px; }
 .suzgecler button[aria-pressed=true] { background: var(--vurgu); color: #fff; }

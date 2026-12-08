@@ -17,7 +17,7 @@ import type { Veri } from './model'
 import { Notlar } from './Notlar'
 import { OzetKartlari, ProfilAc } from './arayuz'
 import { Profil } from './Profil'
-import { YerlerBaglami } from './yerler'
+import { TamEkranBaglami, YerlerBaglami } from './yerler'
 import { Performans } from './Performans'
 import type { Degistir } from './ortak'
 import { Siniflar } from './Siniflar'
@@ -35,6 +35,7 @@ export function App({ oturum, cikis, kapat }: { oturum: Oturum; cikis: () => voi
   const [veri, setVeri] = useState<Veri>(oturum.veri)
   const [sayfa, setSayfa] = useState<Sayfa>('dersler')
   const [secilenSekme, setSekme] = useState<Sekme>('notlar')
+  const [tamEkranYeri, setTamEkranYeri] = useState<string>()
   const [planId, setPlanId] = useState<string>()
   const [profilId, setProfilId] = useState<string>()
   const [durumYeri, setDurumYeri] = useState<HTMLElement | null>(null)
@@ -77,6 +78,9 @@ export function App({ oturum, cikis, kapat }: { oturum: Oturum; cikis: () => voi
   // Seçili sekme bu derste kapalıysa Notlar gösterilir; diğer derse geçince seçim geri gelir
   const sekme = gorunur(secilenSekme) ? secilenSekme : 'notlar'
   const sekmeAc = async (hedef: Sekme) => { if (hedef !== sekme && await ayrilabilir()) setSekme(hedef) }
+  // Tam ekran yalnız açıldığı dersin açıldığı sekmesinde geçerlidir
+  const ekranYeri = `${ders?.id} ${sekme}`
+  const setTamEkran = useCallback((tam: boolean) => setTamEkranYeri(tam ? ekranYeri : undefined), [ekranYeri])
   const dersPlani = ders && veri.planlar?.find(p => p.id === ders.planId)
   const planAc = async () => { if (await ayrilabilir()) { setPlanId(dersPlani!.id); setSayfa('plan') } }
   const arsivDersi = !!ders && arsivde(veri, ders)
@@ -136,6 +140,7 @@ export function App({ oturum, cikis, kapat }: { oturum: Oturum; cikis: () => voi
               </p>
             )}
             {dersPlani && <PlanSeridi plan={dersPlani} ac={planAc} />}
+            <TamEkranBaglami.Provider value={{ tam: tamEkranYeri === ekranYeri, ayarla: setTamEkran }}>
             <YerlerBaglami.Provider value={{ durum: durumYeri, araclar: aracYeri }}>
             {sekme === 'devam' || sekme === 'temizlik'
               ? <HaftalikCizelge key={`${sekme}${ders.id}${kilitli}`} tur={sekme} kilitli={kilitli} veri={veri} ders={ders} sinif={sinif} degistir={degistir} />
@@ -147,6 +152,7 @@ export function App({ oturum, cikis, kapat }: { oturum: Oturum; cikis: () => voi
                 ? <Temrinler key={`${ders.id}${kilitli}`} kilitli={kilitli} veri={veri} ders={ders} sinif={sinif} degistir={degistir} />
                 : <Performans key={`${ders.id}${kilitli}`} kilitli={kilitli} veri={veri} ders={ders} sinif={sinif} degistir={degistir} />}
             </YerlerBaglami.Provider>
+            </TamEkranBaglami.Provider>
           </>
         ) : sayfa === 'siniflar' ? (
           <Siniflar veri={veri} degistir={degistir} />

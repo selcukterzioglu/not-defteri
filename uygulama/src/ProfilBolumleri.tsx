@@ -144,20 +144,22 @@ export function Gozlemler({ gozlemler, dersler, ozel, degistir, ozelDegistir, so
           </div>
         )}
       </div>
-      {!gozlemler.length && <p className="not-yok">Bu öğrenci için henüz not yok.</p>}
-      {sirali.filter(g => !suzulen || etiketleri(g).includes(suzulen)).map(g => (
-        <article key={g.id} className="profil-karti gozlem">
-          <div className="gozlem-basligi">
-            <div>{etiketleri(g).map(e => <span key={e} className={`etiket ${etiketTuru(e, dersler)}`}>{e}</span>)}</div>
-            <small>{tarihMetni(g.tarih)}</small>
-          </div>
-          <div className="gozlem-govdesi">
-            <p>{g.metin}</p>
-            <button aria-label="Notu düzenle" title="Düzenle" onClick={() => void duzenle(g)}><Cizim d={KALEM} /></button>
-            <button aria-label="Notu sil" title="Sil" onClick={() => void notSil(g)}><Cizim d={COP} /></button>
-          </div>
-        </article>
-      ))}
+      <div className="kayitlar">
+        {!gozlemler.length && <p className="not-yok">Bu öğrenci için henüz not yok.</p>}
+        {sirali.filter(g => !suzulen || etiketleri(g).includes(suzulen)).map(g => (
+          <article key={g.id} className="profil-karti gozlem">
+            <div className="gozlem-basligi">
+              <div>{etiketleri(g).map(e => <span key={e} className={`etiket ${etiketTuru(e, dersler)}`}>{e}</span>)}</div>
+              <small>{tarihMetni(g.tarih)}</small>
+            </div>
+            <div className="gozlem-govdesi">
+              <p>{g.metin}</p>
+              <button aria-label="Notu düzenle" title="Düzenle" onClick={() => void duzenle(g)}><Cizim d={KALEM} /></button>
+              <button aria-label="Notu sil" title="Sil" onClick={() => void notSil(g)}><Cizim d={COP} /></button>
+            </div>
+          </article>
+        ))}
+      </div>
     </>
   )
 }

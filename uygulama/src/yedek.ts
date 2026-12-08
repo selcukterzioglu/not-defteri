@@ -32,6 +32,11 @@ export function yedekCoz(metin: string): { veri: Veri; tarih: string } | undefin
   }
 }
 
+const sadeAd = (v: Veri) => v.ayarlar.ogretmen.trim().replace(/\s+/g, ' ').toLocaleLowerCase('tr')
+
+/** Yedek açık verinin sahibine mi ait: öğretmen adı aynıysa ya da açık veride ad henüz yoksa. */
+export const ayniKullanici = (mevcut: Veri, yedek: Veri) => !sadeAd(mevcut) || sadeAd(mevcut) === sadeAd(yedek)
+
 // Zip'teki iki kopya: biri parolası dosya anahtarı olan zip girdisi, öteki (yalnız parolalı
 // kullanıcıda) kullanıcının parolasıyla da açılan şifreli dosya.
 const ANAHTARLI = 'yedek.json'

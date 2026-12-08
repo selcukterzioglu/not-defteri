@@ -111,7 +111,7 @@ export function Notlar({ ozetYeri, kilitli, ayarlar, ders: kayitliDers, birinciD
       </p>
     )}
     {ders.mesem && <p className="ipucu">MESEM: dönem notu için 1. yazılı, 2. yazılı ve 1. performans girilmelidir. 2. performans girilirse ortalama 4'e, girilmezse 3'e bölünür.</p>}
-    <SabitTablo key={t.surum}>
+    <SabitTablo key={t.surum} tamEkran="Notlar">
       <table className="tablo">
         <thead>
           <tr>

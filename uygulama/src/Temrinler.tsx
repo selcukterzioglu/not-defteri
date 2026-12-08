@@ -110,7 +110,7 @@ export function Temrinler({ kilitli, veri, ders, sinif, degistir }: Ozellik) {
         {!kilitli && <TemrinAktar ders={ders} ikili={ikili} ekle={yeni => dersiDegistir(d => void d.temrinler.push(...yeni))} />}
       </section>
       {ders.temrinler.length === 0 && <p className="ipucu">Henüz temrin yok.</p>}
-      <SabitTablo>
+      <SabitTablo tamEkran="Temrinler">
         <table className="tablo">
           <thead>
             <tr>
@@ -258,62 +258,64 @@ function TemrinDuzenle({ kilitli, ayarlar, ilk, ikili, ders, sinif, dersiDegisti
       </details>
       {olcutlu && !yuzMu(temrin.olcutler) && <p className="uyari">Ölçüt puanlarının toplamı {toplamPuan}; 100 olmalı.</p>}
 
-      <SabitTablo>
-        <table className="tablo sik">
-          <thead>
-            <tr>
-              <th className="sabit-no">No</th><th className="ad ayrac">Ad Soyad</th>
-              {temrin.olcutler.map(o => <th key={o.id} className="olcut ayrac" title={o.ad}><span>{o.ad}</span><small>{o.puan}</small></th>)}
-              {!olcutlu && <th className="ayrac">Puan</th>}
-              <th className="ayrac">Kod</th>
-              <th className="sonuc">{olcutlu ? 'Toplam' : 'Sonuç'}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <OgrenciSatirlari sinif={sinif} sutun={4 + (temrin.olcutler.length || 1)} satir={o => {
-              const k = ogrenciKayitlari[o.id]
-              const kapali = katilmaz(k?.kod) || !!o.ayrildi
-              return (
-                <tr className={o.ayrildi ? 'ayrilan' : ''} hidden={arama.gizli(o)}>
-                  <td className="soluk sabit-no">{o.no}</td><OgrenciAdi o={o} />
-                  {temrin.olcutler.map(ol => (
-                    <td key={ol.id} className="ayrac">
-                      <Hucre sutun={ol.id} etiket={`${o.ad} ${ol.ad}`} enFazla={ol.puan} kodlar={false} kapali={kapali}
-                        deger={k?.olcut?.[ol.id]}
-                        kaydet={d => kayitDegistir(o.id, y => {
-                          y.olcut ??= {}
-                          if (d === undefined) delete y.olcut[ol.id]
-                          else y.olcut[ol.id] = d as number
-                        })} />
-                    </td>
-                  ))}
-                  {!olcutlu && (
-                    <td className="ayrac">
-                      <Hucre sutun={temrin.id} etiket={`${o.ad} puan`} kodlar={false} kapali={kapali} deger={k?.puan}
-                        kaydet={d => kayitDegistir(o.id, y => {
-                          if (d === undefined) delete y.puan
-                          else y.puan = d as number
-                        })} />
-                    </td>
-                  )}
-                  <td className="ayrac">
-                    <select disabled={!!o.ayrildi} aria-label={`${o.ad} kod`} value={k?.kod ?? ''}
-                      onChange={e => kayitDegistir(o.id, y => {
-                        if (e.target.value) y.kod = e.target.value as Kod
-                        else delete y.kod
-                      })}>
-                      <option value="">-</option>
-                      {['D', 'R', 'İ', 'F'].map(x => <option key={x}>{x}</option>)}
-                    </select>
-                  </td>
-                  <td className="sonuc"><Rozet not={temrinSonucu(temrin, k)} /></td>
-                </tr>
-              )
-            }} />
-          </tbody>
-        </table>
-      </SabitTablo>
       </fieldset>
+      <SabitTablo tamEkran={temrin.ad}>
+        <fieldset className="kilit" disabled={kilitli}>
+          <table className="tablo sik">
+            <thead>
+              <tr>
+                <th className="sabit-no">No</th><th className="ad ayrac">Ad Soyad</th>
+                {temrin.olcutler.map(o => <th key={o.id} className="olcut ayrac" title={o.ad}><span>{o.ad}</span><small>{o.puan}</small></th>)}
+                {!olcutlu && <th className="ayrac">Puan</th>}
+                <th className="ayrac">Kod</th>
+                <th className="sonuc">{olcutlu ? 'Toplam' : 'Sonuç'}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <OgrenciSatirlari sinif={sinif} sutun={4 + (temrin.olcutler.length || 1)} satir={o => {
+                const k = ogrenciKayitlari[o.id]
+                const kapali = katilmaz(k?.kod) || !!o.ayrildi
+                return (
+                  <tr className={o.ayrildi ? 'ayrilan' : ''} hidden={arama.gizli(o)}>
+                    <td className="soluk sabit-no">{o.no}</td><OgrenciAdi o={o} />
+                    {temrin.olcutler.map(ol => (
+                      <td key={ol.id} className="ayrac">
+                        <Hucre sutun={ol.id} etiket={`${o.ad} ${ol.ad}`} enFazla={ol.puan} kodlar={false} kapali={kapali}
+                          deger={k?.olcut?.[ol.id]}
+                          kaydet={d => kayitDegistir(o.id, y => {
+                            y.olcut ??= {}
+                            if (d === undefined) delete y.olcut[ol.id]
+                            else y.olcut[ol.id] = d as number
+                          })} />
+                      </td>
+                    ))}
+                    {!olcutlu && (
+                      <td className="ayrac">
+                        <Hucre sutun={temrin.id} etiket={`${o.ad} puan`} kodlar={false} kapali={kapali} deger={k?.puan}
+                          kaydet={d => kayitDegistir(o.id, y => {
+                            if (d === undefined) delete y.puan
+                            else y.puan = d as number
+                          })} />
+                      </td>
+                    )}
+                    <td className="ayrac">
+                      <select disabled={!!o.ayrildi} aria-label={`${o.ad} kod`} value={k?.kod ?? ''}
+                        onChange={e => kayitDegistir(o.id, y => {
+                          if (e.target.value) y.kod = e.target.value as Kod
+                          else delete y.kod
+                        })}>
+                        <option value="">-</option>
+                        {['D', 'R', 'İ', 'F'].map(x => <option key={x}>{x}</option>)}
+                      </select>
+                    </td>
+                    <td className="sonuc"><Rozet not={temrinSonucu(temrin, k)} /></td>
+                  </tr>
+                )
+              }} />
+            </tbody>
+          </table>
+        </fieldset>
+      </SabitTablo>
       <KodKarti />
     </div>
   )

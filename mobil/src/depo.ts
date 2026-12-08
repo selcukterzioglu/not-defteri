@@ -3,7 +3,7 @@
 import type { Veri } from '@ortak/model'
 import { anahtarKaydet, parolaDegistir, sifreCoz, sifrele, yeniKilit, type Kilit } from '@ortak/sifre'
 import { eskiKodlariTasi } from '@ortak/tasima'
-import { yedekAdi, yedekPaketle, type AcilanYedek } from '@ortak/yedek'
+import { ayniKullanici, yedekAdi, yedekPaketle, type AcilanYedek } from '@ortak/yedek'
 import { kasa } from './kasa'
 
 export interface Oturum { veri: Veri; kilit: Kilit }
@@ -73,12 +73,16 @@ export async function parolaAyarla({ veri, kilit }: Oturum, parola: string) {
 }
 
 /**
- * Yedek telefondaki verinin yerine geçer ve yedeğin dosya anahtarı kullanılmaya devam eder.
- * Yedek parolayla açıldıysa uygulama da o parolayı sorar; değilse telefondaki parola ayarı korunur.
+ * Yedek telefondaki verinin yerine geçer. Aynı kullanıcının telefonu ve bilgisayarı aynı dosya
+ * anahtarını kullansın diye yedek aynı öğretmeninse (ya da ilk açılışta) anahtarı alınır; başkasınınsa
+ * telefondaki anahtar korunur. Yedek parolayla açıldıysa uygulama o parolayı sorar; değilse
+ * telefondaki parola ayarı korunur.
  */
 export async function yedekYukle(yedek: AcilanYedek, mevcut?: Oturum) {
-  const kilit = yedek.parola || !mevcut ? (await yeniKilit(yedek.parola, yedek.kurtarma)).kilit
-    : yedek.kurtarma ? await anahtarKaydet(mevcut.kilit, yedek.kurtarma) : mevcut.kilit
+  if (!mevcut) return kilitle({ veri: yedek.veri, kilit: (await yeniKilit(yedek.parola, yedek.kurtarma)).kilit })
+  let { kilit } = mevcut
+  if (yedek.kurtarma && ayniKullanici(mevcut.veri, yedek.veri)) kilit = await anahtarKaydet(kilit, yedek.kurtarma)
+  if (yedek.parola) kilit = await parolaDegistir({ ...kilit, baslik: { ...kilit.baslik, parolasiz: undefined } }, yedek.parola)
   return kilitle({ veri: yedek.veri, kilit })
 }
 

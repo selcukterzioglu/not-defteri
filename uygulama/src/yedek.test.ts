@@ -1,6 +1,7 @@
+import { bosVeri } from './model'
 import { describe, expect, it } from 'vitest'
 import { denemeVerisi } from './deneme'
-import { yedekAdi, yedekCoz, yedekMetni } from './yedek'
+import { ayniKullanici, yedekAdi, yedekCoz, yedekMetni } from './yedek'
 
 describe('yedek', () => {
   it('yedeklenen veri aynen geri yüklenir', () => {
@@ -20,4 +21,11 @@ describe('yedek', () => {
   it('dosya adında öğretmen adı geçer', () => {
     expect(yedekAdi(denemeVerisi())).toMatch(/^not-defteri-yedek-Deneme-Öğretmen-\d{4}-\d\d-\d\d\.zip$/)
   })
+})
+
+it('aynı kullanıcı öğretmen adından anlaşılır', () => {
+  const ile = (ogretmen: string) => ({ ...bosVeri(), ayarlar: { ...bosVeri().ayarlar, ogretmen } })
+  expect(ayniKullanici(ile('İpek IŞIK'), ile(' ipek  ışık '))).toBe(true)
+  expect(ayniKullanici(ile(''), ile('İpek Işık'))).toBe(true)
+  expect(ayniKullanici(ile('İpek Işık'), ile('Başka Öğretmen'))).toBe(false)
 })

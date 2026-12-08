@@ -157,7 +157,7 @@ export function HaftalikCizelge({ tur, kilitli, veri, ders, sinif, degistir }: O
       {!ders.gun && !kilitli && <p className="uyari">Haftaların listelenmesi için "Ders ayarları" penceresinden ders gününü seçin.</p>}
       {/* Temizlikte önce görev tanımlanır; bölüm ekleme sırasında yer değiştirmez */}
       {tur === 'temizlik' && <IsaretTanimlari key="tanimlar" tur={tur} renk={renk} veri={veri} degistir={degistir} />}
-      <SabitTablo kutu={kaydirma}>
+      <SabitTablo kutu={kaydirma} tamEkran={tur === 'devam' ? 'Devamsızlık' : 'Temizlik'}>
         <table className="tablo devam-tablo">
           <thead>
             <tr>
