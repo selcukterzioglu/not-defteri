@@ -13,6 +13,8 @@ import { ayrilabilir, useTaslak } from './taslak'
 import { sirDogruMu, type Kilit } from './sifre'
 import { Pencere } from './Pencere'
 import { yedekAc, type AcilanYedek } from './yedek'
+import { Esitle } from './Esitle'
+import { baslaticiIstegi } from './kasa'
 import { yedekIndir } from './yedekIndir'
 import { tarihMetni } from './yil'
 
@@ -28,6 +30,7 @@ export function Ayarlar({ veri, degistir, yukle, kilit }: { veri: Veri; degistir
   const [parola, setParola] = useState('')
   const [anahtarGorunur, setAnahtarGorunur] = useState(false)
   const [siliniyor, setSiliniyor] = useState(false)
+  const [esitleniyor, setEsitleniyor] = useState(false)
 
   async function yedekle() {
     if (t.degisti) return bilgiVer('Yedeklemeden önce ayarları kaydedin ya da değişiklikleri geri alın.')
@@ -87,6 +90,14 @@ export function Ayarlar({ veri, degistir, yukle, kilit }: { veri: Veri; degistir
       </section>
       <GorunumAyari />
       <IdariTatiller veri={veri} degistir={degistir} />
+      {baslaticiIstegi() && (
+        <section className="kart dolgu">
+          <div className="satir ara">
+            <div><strong>Telefonla eşitle</strong><p className="ipucu">Verileri QR kodla telefona ya da telefondan bu bilgisayara aktarın. İnternet gerekmez.</p></div>
+            <button className="kaydet" onClick={async () => { if (await ayrilabilir()) setEsitleniyor(true) }}>QR kodu göster</button>
+          </div>
+        </section>
+      )}
       <section className="kart dolgu">
         <div className="satir ara">
           <div><strong>Yedekle</strong><p className="ipucu">Tüm sınıflar, dersler ve notlar şifreli bir zip dosyasına indirilir. İsterseniz bu dosyayı kendi bulut alanınıza yükleyin.</p></div>
@@ -125,6 +136,7 @@ export function Ayarlar({ veri, degistir, yukle, kilit }: { veri: Veri; degistir
       </section>
       <GuncellemeAyari />
       <Hakkinda />
+      {esitleniyor && <Esitle veri={veri} anahtar={kilit.kurtarma ?? ''} yukle={v => void yukle(v)} kapat={() => setEsitleniyor(false)} />}
       {siliniyor && (
         <Pencere alt={false} baslik="Tüm verileri sil" altBaslik={veri.ayarlar.ogretmen} kapat={() => setSiliniyor(false)}>
           <TumunuSil kilit={kilit} sil={() => {

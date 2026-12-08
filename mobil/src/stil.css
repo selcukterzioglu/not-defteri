@@ -312,3 +312,6 @@ button.not-ekle { min-height: 48px; background: var(--vurgu); color: #fff; font-
 .kirp-alt div { display: flex; gap: 8px; }
 .kirp-alt button { flex: 1; min-height: 52px; }
 .kirp-alt button:not(.ana) { background: #2a2a2e; color: #fff; }
+
+.esitle-ekrani { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); overflow-y: auto; background: var(--zemin); text-align: center; }
+.qr-kamera { width: 100%; max-height: 60vh; aspect-ratio: 1; object-fit: cover; border-radius: 16px; background: #000; }

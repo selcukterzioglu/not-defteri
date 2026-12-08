@@ -245,6 +245,8 @@ func (s *sunucu) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			go s.kapat()
 		case istek == "guncelleme" || strings.HasPrefix(istek, "guncelleme/"):
 			s.guncellemeIstegi(w, r, strings.TrimPrefix(strings.TrimPrefix(istek, "guncelleme"), "/"))
+		case istek == "telefon" && r.Method == http.MethodPost:
+			s.telefonIstegi(w, r)
 		case strings.HasPrefix(istek, "dosya/"):
 			s.dosyaIstegi(w, r, strings.TrimPrefix(istek, "dosya/"))
 		default:

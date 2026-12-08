@@ -7,10 +7,12 @@ import { ornekVeri } from './ornek'
 import { App } from './App'
 import { anahtarlaAc, baslat, gorunumOku, gorunumYaz, kaydet, parolaylaAc, yedekYukle, yeniOturum, type Durum, type Gorunum, type Oturum } from './depo'
 import { YedekYukle } from './Yedek'
+import { Esitle } from './Esitle'
 
 export function Kok() {
   const [durum, setDurum] = useState<Durum>()
   const [acilisHatasi, setAcilisHatasi] = useState(false)
+  const [esitleniyor, setEsitleniyor] = useState(false)
   const [yazmaHatasi, setYazmaHatasi] = useState(false)
   const [gorunum, setGorunum] = useState<Gorunum>(() => ({
     tema: matchMedia('(prefers-color-scheme: dark)').matches ? 'koyu' : 'acik', vurgu: 'indigo',
@@ -45,6 +47,8 @@ export function Kok() {
         <SozlesmeOnayi>
           <p>Bilgisayardaki Not Defteri'nde <strong>Ayarlar → Yedeği indir</strong> ile aldığınız dosyayı telefona aktarıp seçin.</p>
           <YedekYukle yukle={async y => ac(await yedekYukle(y))} />
+          <button className="genis" onClick={() => setEsitleniyor(true)}>Bilgisayardan QR ile aktar</button>
+          {esitleniyor && <Esitle degis={o => { setEsitleniyor(false); ac(o) }} kapat={() => setEsitleniyor(false)} />}
           <button className="genis" onClick={async () => ac(await yeniOturum(ornekVeri()))}>Deneme verisiyle gez</button>
         </SozlesmeOnayi>
       </Sayfa>

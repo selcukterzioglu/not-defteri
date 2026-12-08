@@ -878,3 +878,13 @@ video.kamera { display: block; width: 100%; max-height: 60vh; margin-bottom: .7r
 .foto-onizleme { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: .6rem; max-height: 22rem; overflow-y: auto; margin: .6rem 0; padding: 0; list-style: none; text-align: center; }
 .foto-onizleme .avatar { width: 4.5rem; height: 5.8rem; margin: 0 auto .3rem; display: grid; border-radius: .6rem; font-size: 1.1rem; }
 .foto-onizleme span { display: block; font-size: .75rem; overflow-wrap: anywhere; }
+
+/* Telefonla eşitleme */
+.esitle { display: flex; flex-direction: column; gap: .7rem; padding-bottom: .9rem; text-align: center; }
+.esitle p { margin: 0; }
+.esitle .qr { align-self: center; width: min(18rem, 100%); border-radius: .8rem; overflow: hidden; background: #fff; line-height: 0; }
+.esitle dl { display: grid; grid-template-columns: auto 1fr; gap: .4rem .8rem; margin: 0; text-align: left; font-size: .875rem; }
+.esitle dt { color: var(--soluk); }
+.esitle dd { margin: 0; }
+.esitle button { justify-content: center; padding: .7rem; }
+.esitle button small { opacity: .8; font-weight: 400; margin-left: .4rem; }
