@@ -356,6 +356,16 @@ small.ayrildi { display: block; margin-left: 2.35rem; color: var(--kirmizi); fon
 .yatay-cubuk { position: fixed; bottom: .5rem; z-index: 6; box-sizing: border-box; display: flex; align-items: center; gap: .5rem; padding: .35rem .4rem; border: 1px solid var(--cizgi); border-radius: .8rem; background: var(--kart); box-shadow: 0 -2px 12px var(--golge-renk); }
 main:has(.yatay-cubuk) { padding-bottom: 5rem; }
 
+/* Ad sütunu isimlere yetecek kadar; kalan genişlik diğer sütunlara eşit dağılır */
+@media screen and (min-width: 40.01rem) {
+  .sabit-kutu .tablo thead th.sira, .sabit-kutu .tablo thead th.sabit-no, .sabit-kutu .tablo thead th.ad { width: 1px; }
+  .sabit-kutu .tablo thead th:not(.sira, .sabit-no, .ad) { width: var(--pay); }
+}
+.rapor table.cizelge th.dar { width: 1px; white-space: nowrap; }
+.rapor table.cizelge th:not(.dar) { width: var(--pay); }
+/* Ayrılma tarihi alt satırdadır; ad sütununu genişletmez */
+.rapor table.cizelge td.metin { white-space: pre; }
+
 /* Tam ekran liste: menü, başlık ayrıntıları ve kartlar gizlenir; arama, geri al ve kaydet kalır */
 .tam-satiri { display: flex; justify-content: flex-end; align-items: center; gap: .8rem; margin-bottom: .6rem; }
 .tam-satiri strong { margin-right: auto; }

@@ -1,5 +1,5 @@
 import { bilgiVer } from './ileti'
-import { Fragment, useContext, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useContext, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type { Ayarlar, Ders, Sinif } from './model'
 import { raporIndir } from './raporXlsx'
 import { Simge } from './Simge'
@@ -116,11 +116,13 @@ export function CizelgeOnizleme({ sutunlar, satirlar, ek, kapat, ...baslik }: {
       <div ref={rapor} className={`rapor ${yon === 'landscape' ? 'yatay' : ''}`}>
       <RaporBaslik {...baslik} />
       <div className="kaydir">
-        <table className="genis">
+        {/* Öğrenci sütunlarından başka sütun yoksa genişlik olağan dağılır */}
+        <table className={sutunlar.length > OGRENCI_SUTUNLARI.length ? 'genis cizelge' : 'genis'}
+          style={{ '--pay': `${100 / Math.max(1, sutunlar.length - OGRENCI_SUTUNLARI.length)}%` } as CSSProperties}>
           <thead>
             <tr>
               {sutunlar.map((s, i) => (
-                <th key={i} className={s.sol ? 'metin' : ''}>
+                <th key={i} className={[s.sol && 'metin', i < OGRENCI_SUTUNLARI.length && 'dar'].filter(Boolean).join(' ')}>
                   {s.dik ? <span className="dik">{s.ad}</span> : s.ad}
                   {s.alt !== undefined && <><br /><small>{s.alt}</small></>}
                 </th>
@@ -143,5 +145,5 @@ export function CizelgeOnizleme({ sutunlar, satirlar, ek, kapat, ...baslik }: {
 
 export const OGRENCI_SUTUNLARI: Sutun[] = [{ ad: 'Sıra' }, { ad: 'No' }, { ad: 'Ad Soyad', sol: true }]
 export const ogrenciHucreleri = (sinif: Sinif) => ogrenciSirasi(sinif).map((o, i) => ({
-  o, hucreler: [i + 1, o.no, o.ayrildi ? `${o.ad} (ayrıldı: ${tarihMetni(o.ayrildi)})` : o.ad] as (string | number)[],
+  o, hucreler: [i + 1, o.no, o.ayrildi ? `${o.ad}\n(ayrıldı: ${tarihMetni(o.ayrildi)})` : o.ad] as (string | number)[],
 }))

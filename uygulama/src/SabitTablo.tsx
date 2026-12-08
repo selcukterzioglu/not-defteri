@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { Simge } from './Simge'
 import { TamEkranBaglami } from './yerler'
 
@@ -33,6 +33,13 @@ export function SabitTablo({ kutu: disKutu, tamEkran, children }: { kutu?: RefOb
   }
   const olcRef = useRef(olc)
   olcRef.current = olc
+
+  // Ad dışındaki sütunların eşit payı sütun sayısına bağlıdır (stil.css)
+  useLayoutEffect(() => {
+    const tablo = kutu.current!.querySelector('table')!
+    const sutun = tablo.tHead?.rows[0].querySelectorAll(':scope > :not(.sira, .sabit-no, .ad)').length
+    if (sutun) tablo.style.setProperty('--pay', `${100 / sutun}%`)
+  })
 
   useEffect(() => {
     const izle = new ResizeObserver(() => olcRef.current())
