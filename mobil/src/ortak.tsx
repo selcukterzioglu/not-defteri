@@ -1,0 +1,74 @@
+// Mobil ekranların ortak parçaları: simgeler, geri tuşu, onay penceresi.
+import { App as Android } from '@capacitor/app'
+import { Capacitor } from '@capacitor/core'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+
+const CIZIM = {
+  ders: 'M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5M22 9v6',
+  sinif: 'M9 5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zM3 20c0-4 2.500-6 6-6s6 2 6 6M16 5.500a3 3 0 0 1 0 6M17 14c2.500.500 4 2.500 4 6',
+  ayar: 'M4 7h9M17 7h3M15 5v4M4 17h3M11 17h9M9 15v4',
+  geri: 'M19 12H5M11 6l-6 6 6 6',
+  ara: 'M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM16 16l4 4',
+  sol: 'M15 5l-7 7 7 7',
+  sag: 'M9 5l7 7-7 7',
+  kapat: 'M6 6l12 12M18 6L6 18',
+  sil: 'M9 6h11v12H9l-6-6zM12 9l6 6M18 9l-6 6',
+  onay: 'M5 12l5 5 9-10',
+  cop: 'M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13M10 11v5M14 11v5',
+}
+
+export const Simge = ({ ad }: { ad: keyof typeof CIZIM }) => (
+  <svg className="simge" viewBox="0 0 24 24" aria-hidden="true"><path d={CIZIM[ad]} /></svg>
+)
+
+// Android geri tuşu en son açılan katmanı (pencere, panel, ekran) kapatır.
+const katmanlar: { current: () => void }[] = []
+
+if (Capacitor.isNativePlatform()) {
+  Android.addListener('backButton', () => {
+    const ust = katmanlar.at(-1)
+    if (ust) ust.current()
+    else Android.exitApp()
+  })
+}
+
+export function useGeri(acik: boolean, kapat: () => void) {
+  const son = useRef(kapat)
+  son.current = kapat
+  useEffect(() => {
+    if (!acik) return
+    katmanlar.push(son)
+    return () => void katmanlar.splice(katmanlar.indexOf(son), 1)
+  }, [acik])
+}
+
+export function Onay({ metin, evet, onEvet, onHayir }: { metin: string; evet: string; onEvet: () => void; onHayir: () => void }) {
+  useGeri(true, onHayir)
+  return (
+    <div className="perde orta" onClick={onHayir}>
+      <div className="pencere" role="alertdialog" onClick={e => e.stopPropagation()}>
+        <p>{metin}</p>
+        <div className="dugmeler">
+          <button onClick={onHayir}>Vazgeç</button>
+          <button className="ana" onClick={onEvet}>{evet}</button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+const GENIS = '(min-width: 840px)'
+
+/** Tablet (geniş) düzeni mi. */
+export function useGenis() {
+  const [genis, setGenis] = useState(() => matchMedia(GENIS).matches)
+  useEffect(() => {
+    const m = matchMedia(GENIS)
+    const dinle = () => setGenis(m.matches)
+    m.addEventListener('change', dinle)
+    return () => m.removeEventListener('change', dinle)
+  }, [])
+  return genis
+}
+
+export const Bos = ({ children }: { children: ReactNode }) => <p className="bos">{children}</p>

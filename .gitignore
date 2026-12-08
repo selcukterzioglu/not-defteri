@@ -4,6 +4,7 @@
 !/.gitignore
 !/TASARIM.md
 !/uygulama/
+!/mobil/
 
 # uygulama/ içine yanlışlıkla konan veri dosyaları da girmesin
 /uygulama/**/*.pdf
@@ -13,3 +14,12 @@
 /uygulama/**/*.jpg
 /uygulama/**/*.json.bak
 /uygulama/**/.env*
+
+# mobil/ içine yanlışlıkla konan veri ve imza dosyaları
+/mobil/**/*.pdf
+/mobil/**/*.PDF
+/mobil/**/*.xls*
+/mobil/**/*.zip
+/mobil/**/.env*
+/mobil/**/*.jks
+/mobil/**/*.keystore

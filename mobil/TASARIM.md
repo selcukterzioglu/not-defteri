@@ -1,0 +1,60 @@
+# Not Defteri – Android (telefon ve tablet)
+
+Durum (8.12.2026): ders ekranları, şifreli kayıt ve yedek yükle/al emülatörde çalışıyor. Gerçek telefonda denenmedi.
+
+## Kararlar
+- Altyapı: Capacitor + React. Hesaplama, takvim ve veri modeli kopyalanmaz, `../uygulama/src`ten okunur (`@ortak/...`).
+- İlk Google Play sürümü: ders içi işler (Derslerim, sınıf listesi, notlar, temrin, performans, devamsızlık, temizlik, kontrol, yedek al/yükle). Yıllık plan, koordinatörlük, sınav analizi ve yazdırma sonraya.
+- Bilgisayarla veri alışverişi şifreli yedek zip'i ile; eşitleme yok.
+
+## Kayıt ve yedek
+- Telefonda tek kullanıcı. Veri her zaman şifreli (masaüstünün `sifre.ts` zarfı), uygulamanın özel klasöründe, yarım yazmaya karşı AtomicFile.
+- Parolasız: dosya anahtarı Android Keystore ile saklanır, doğrudan açılır. Parolalı: yalnız açılışta (süreç başlarken) sorulur;
+  arka plandan dönüşte sorulmaz. Unutulursa dosya anahtarı + yeni parola.
+- İlk açılış: kullanıcı sözleşmesi → yedek yükle ya da deneme verisi.
+- Yedek biçimi masaüstüyle aynı (`yedek.ts`). Yüklenen yedek telefondaki her şeyin yerine geçer; yedeğin dosya anahtarı sürer.
+- Android bulut yedeği ve cihaz aktarımı kapalı (öğrenci verisi). Telefon değişirse ya da uygulama silinirse tek yol yedek dosyası.
+- Yerel kod: `android/app/src/main/java/.../KasaPlugin.java` (dosya, Keystore, yedeği kaydetme).
+
+## Sınıf listesi ve öğrenci profili (8.12.2026)
+- Sınıflar: "PDF'den sınıf listesi aktar" hem fotoğraflı listeyi (`../uygulama/src/pdfFoto.ts`) hem düz listeyi okur; numaraya göre
+  eşleşir, kimse silinmez, mevcut fotoğraf yalnız istenirse değişir. "+ Yeni sınıf", "+ Öğrenci ekle" elle.
+- Profil: ortada fotoğraf (dokununca menü: kameradan çek, dosyadan yükle, kaldır; seçilen ya da çekilen resim kırpma
+  ekranında kaydırılıp büyütülerek dörtgen çerçeveye alınır, `Kirp.tsx`; 240×310 JPEG), iki yanında önceki/sonraki
+  öğrenci okları; derslerin dönem notu (2. dönemde 1. dönem, 2. dönem ve yıl sonu tablosu), tarihli notlar (genel, ders içi, disiplin).
+  Sınıflar'dan ya da puan penceresinin başlığındaki ada dokununca açılır; kaydedilir kaydedilmez yazılır (taslak değil).
+- Fotoğraf ve notlar öğrencinin üstünde (`Ogrenci.foto`, `Ogrenci.gozlemler`), yani şifreli verinin ve yedeğin içinde.
+  Masaüstü bunları korur ama henüz göstermez. Kameranın şifresiz geçici dosyası hemen silinir.
+
+## Ekran düzeni
+- Alt gezinme: Derslerim, Sınıflar, Ayarlar (tablette solda).
+- Ders: üstte sekmeler; derste kapalı sekmeler görünmez.
+- Puan girişi telefonda tam ekran, 840dp ve üstünde sağda durur (düzen kullanıcının verdiği resim, 8.12.2026):
+  başlık kartında önceki/sonraki, D R İ F -, toplam, "Tümü Tam" ve doluluk; en çok 5 puanlık ölçütte 0–5 düğmeleri,
+  büyükte hazır değerler (0, %50, %75, tam), − / + ve kaydırma çubuğu; altta "Sonraki Öğrenci: no · ad".
+  Seçili düğmeye yeniden dokunmak alanı boşaltır. Varsayılan ana renk indigo.
+- Yazılıda kazanım bazlı giriş (8.12.2026): Notlar'da "Kazanım bazlı giriş kur" / "Soruları düzenle"; soru penceresi ölçüt
+  penceresiyle aynı. Kurallar masaüstüyle aynı: toplam 100, her sorunun çıktısı yazılı, tek kod G (0 sayılır). Sınav analizi yok.
+- Notlar: telefonda seçili yazılıya odaklı liste; tablette tüm sütunlu tablo.
+- Temrin: tüm ölçütler alt alta ya da doğrudan puan. Performans: toplam seçilir, ağırlığa göre dağıtılır.
+- Temrin ekleme/düzenleme/silme ("+ Yeni", "Düzenle") ve performans ölçütleri ("Ölçütleri düzenle") tam ekran pencerede;
+  başka dersten kopyalanır. Kurallar masaüstüyle aynı: toplam 100, verilmiş puanın altına inilemez, silinen ölçütün puanı silinir.
+  Bekleyen puan varken pencere açılırsa önce kaydedilmesi istenir; pencerenin "Kaydet"i doğrudan kayda yazar.
+- Devamsızlık ve temizlik: tek hafta seçilir; öğrenci tek satırdır, ada dokununca açılan pencereden işaret seçilir (pencere kapanır;
+  ikinci işaret için yeniden dokunulur). Her satırda tüm işaret düğmelerini gösteren ilk düzen karmaşık bulundu (8.12.2026).
+- Değişiklikler "Kaydet"e basılana kadar taslaktır; Android geri tuşu sırayla panel, ekran kapatır ve kaydedilmemişse sorar.
+
+## Prototipten (kullanıcının HTML'i) ayrılan yerler
+- Not girişinde G yok, `-` var (programın kodları).
+- Performans eşit değil ağırlıklı dağıtılır; dönem notu programın hesabıdır.
+
+## Henüz yok
+1. Yıl, dönem, ders ekleme; sınıf ve öğrenci düzenleme/silme/ayrıldı; ders ayarları; temrinlerin PDF'ten aktarımı.
+- Performansta elle düzeltilmiş ölçütlerin üstüne yeni toplam yazınca masaüstü sorar; mobil henüz sormuyor.
+2. Sınav analizi, ayrılan öğrencilerin gösterimi, 1. dönem notu / sene sonu / proje görevi.
+3. Uygulama simgesi, açılış ekranı, gizlilik politikası, imzalı paket (AAB).
+- Taslak, Android uygulamayı arka planda kapatırsa kaybolur (yalnız "Kaydet" denenler kalıcıdır).
+
+## Çalıştırma
+`PATH=/usr/bin:$PATH JAVA_HOME=/opt/android-studio/jbr ANDROID_HOME=~/Android/Sdk npm run apk`
+→ `android/app/build/outputs/apk/debug/app-debug.apk` (`adb install -r`). Tarayıcıda: `npm run dev`.

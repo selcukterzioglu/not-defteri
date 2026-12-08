@@ -3,7 +3,11 @@ export type Kod = 'D' | 'R' | 'İ' | 'F' | '-'
 export type Deger = number | Kod
 
 /** ayrildi: okuldan ya da sınıftan ayrılış tarihi (yyyy-aa-gg); doluysa öğrenciye giriş yapılmaz. */
-export interface Ogrenci { id: string; no: number; ad: string; ayrildi?: string }
+/** Öğrenci profilindeki tarihli not. */
+export type GozlemTuru = 'not' | 'ders' | 'disiplin'
+export interface Gozlem { id: string; tarih: string; tur: GozlemTuru; metin: string }
+/** foto: küçültülmüş JPEG (data: adresi). */
+export interface Ogrenci { id: string; no: number; ad: string; ayrildi?: string; foto?: string; gozlemler?: Gozlem[] }
 export interface Sinif { id: string; yil: string; ad: string; ogrenciler: Ogrenci[] }
 /** donem: açılmış son dönem; 0 ise yıl açılmış ama henüz dönem açılmamıştır. */
 export interface Yil {
