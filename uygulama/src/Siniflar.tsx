@@ -1,11 +1,11 @@
 import { bilgiVer, onayIste } from './ileti'
-import { useState } from 'react'
+import { useContext, useState } from 'react'
 import { listeCoz } from './giris'
 import { kilitliMi } from './hesap'
 import { yeniId, type Ogrenci, type Sinif, type Veri } from './model'
 import type { Degistir } from './ortak'
 import { PdfAktar } from './PdfAktar'
-import { Araclar, SayfaBasligi } from './arayuz'
+import { Araclar, Avatar, ProfilAc, SayfaBasligi } from './arayuz'
 import { YerlerBaglami } from './yerler'
 import { Simge } from './Simge'
 import { CizelgeOnizleme, OGRENCI_SUTUNLARI, ogrenciHucreleri } from './Yazdirma'
@@ -53,6 +53,7 @@ export function Siniflar({ veri, degistir }: { veri: Veri; degistir: Degistir })
 function SinifDuzenle({ veri, sinif: kayitli, degistir }: { veri: Veri; sinif: Sinif; degistir: Degistir }) {
   const [metin, setMetin] = useState('')
   const [atlanan, setAtlanan] = useState<string[]>([])
+  const profilAc = useContext(ProfilAc)
   const t = useTaslak(kayitli, yeni => degistir(v => {
     const silinen = kayitli.ogrenciler.filter(o => !yeni.ogrenciler.some(x => x.id === o.id))
     v.siniflar[v.siniflar.findIndex(s => s.id === yeni.id)] = yeni
@@ -94,6 +95,13 @@ function SinifDuzenle({ veri, sinif: kayitli, degistir }: { veri: Veri; sinif: S
   }
 
   const ayrilanlar = ogrenciSirasi(sinif).filter(o => o.ayrildi)
+  const profilDugmesi = (o: Ogrenci) => (
+    <button aria-label={`${o.ad} profili`} title="Fotoğraf, ortalamalar ve notlar" onClick={() => {
+      // Profil kayıtlı listeden çalışır ve hemen yazar; kaydedilmemiş liste değişiklikleri kaybolmasın
+      if (t.degisti) return bilgiVer('Profili açmadan önce sınıf listesindeki değişiklikleri kaydedin ya da geri alın.')
+      profilAc?.(o.id)
+    }}><Avatar o={o} /> Profil</button>
+  )
   const silDugmesi = (o: Ogrenci) => (
     <button className="tehlike" aria-label={`${o.ad} sil`} disabled={kilitliSinif && kayitli.ogrenciler.some(x => x.id === o.id)}
       title={kilitliSinif ? 'Salt okunur dersi olan sınıftan öğrenci silinemez' : 'Yanlış eklenen kaydı sil'} onClick={async () => {
@@ -150,6 +158,7 @@ function SinifDuzenle({ veri, sinif: kayitli, degistir }: { veri: Veri; sinif: S
                 <input aria-label={`${o.no} ad soyad`} value={o.ad} onChange={e => ogrenciDegistir(o.id, x => void (x.ad = e.target.value))} />
               </td>
               <td className="islem">
+                {profilDugmesi(o)}
                 <button aria-label={`${o.ad} ayrıldı`} onClick={() => ogrenciDegistir(o.id, x => void (x.ayrildi = bugun()))}>Ayrıldı</button>
                 {silDugmesi(o)}
               </td>
@@ -171,6 +180,7 @@ function SinifDuzenle({ veri, sinif: kayitli, degistir }: { veri: Veri; sinif: S
                     <td><input type="date" aria-label={`${o.ad} ayrılış tarihi`} value={o.ayrildi}
                       onChange={e => e.target.value && ogrenciDegistir(o.id, x => void (x.ayrildi = e.target.value))} /></td>
                     <td className="islem">
+                      {profilDugmesi(o)}
                       <button aria-label={`${o.ad} geri geldi`} onClick={() => ogrenciDegistir(o.id, x => void delete x.ayrildi)}>Geri geldi</button>
                       {silDugmesi(o)}
                     </td>

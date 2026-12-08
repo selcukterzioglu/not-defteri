@@ -4,8 +4,8 @@ export type Deger = number | Kod
 
 /** ayrildi: okuldan ya da sınıftan ayrılış tarihi (yyyy-aa-gg); doluysa öğrenciye giriş yapılmaz. */
 /** Öğrenci profilindeki tarihli not. */
-export type GozlemTuru = 'not' | 'ders' | 'disiplin'
-export interface Gozlem { id: string; tarih: string; tur: GozlemTuru; metin: string }
+/** tur: etiketlerden önceki kayıtlarda notun türü. */
+export interface Gozlem { id: string; tarih: string; metin: string; etiketler?: string[]; tur?: 'not' | 'ders' | 'disiplin' }
 /** foto: küçültülmüş JPEG (data: adresi). */
 export interface Ogrenci { id: string; no: number; ad: string; ayrildi?: string; foto?: string; gozlemler?: Gozlem[] }
 export interface Sinif { id: string; yil: string; ad: string; ogrenciler: Ogrenci[] }
@@ -180,7 +180,7 @@ export interface YillikPlan {
 }
 
 export interface Ayarlar { okul: string; ogretmen: string; mudur: string }
-export interface Veri { planlar?: YillikPlan[]; koordinatorluk?: Koordinatorluk; temizlikKodlari?: DevamKodu[]; devamKodlari?: DevamKodu[]; ayarlar: Ayarlar; yillar: Yil[]; siniflar: Sinif[]; dersler: Ders[] }
+export interface Veri { /** Öğretmenin öğrenci notları için tanımladığı etiketler. */ etiketler?: string[]; planlar?: YillikPlan[]; koordinatorluk?: Koordinatorluk; temizlikKodlari?: DevamKodu[]; devamKodlari?: DevamKodu[]; ayarlar: Ayarlar; yillar: Yil[]; siniflar: Sinif[]; dersler: Ders[] }
 
 export const bosVeri = (): Veri => ({ ayarlar: { okul: '', ogretmen: '', mudur: '' }, yillar: [], siniflar: [], dersler: [] })
 export const yeniId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8)

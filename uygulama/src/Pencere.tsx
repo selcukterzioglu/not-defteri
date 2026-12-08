@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 
-/** alt verilmezse altta yalnız "Tamam" bulunur; alt={false} alt bölümü kaldırır. */
-export function Pencere({ baslik, altBaslik, kapat, alt, genis, children }: { baslik: string; altBaslik: string; kapat: () => void; alt?: React.ReactNode; genis?: boolean; children: React.ReactNode }) {
+/** alt verilmezse altta yalnız "Tamam" bulunur; alt={false} alt bölümü kaldırır. kacis verilirse Esc tuşu pencereyi kendisi kapatmaz. */
+export function Pencere({ baslik, altBaslik, kapat, kacis, alt, genis, children }: { baslik: string; altBaslik: string; kapat: () => void; kacis?: () => void; alt?: React.ReactNode; genis?: boolean; children: React.ReactNode }) {
   const pencere = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     if (!pencere.current!.open) pencere.current!.showModal()
@@ -11,6 +11,7 @@ export function Pencere({ baslik, altBaslik, kapat, alt, genis, children }: { ba
   return (
     // Alt düğmesi olmayan pencereyi dışına (arka plana) tıklamak da kapatır
     <dialog ref={pencere} className={genis ? 'pencere genis-pencere' : 'pencere'} aria-labelledby="pencere-basligi" onClose={kapat}
+      onCancel={e => { if (kacis) { e.preventDefault(); kacis() } }}
       onClick={e => !alt && e.target === e.currentTarget && kapat()}>
       <div className="pencere-ic">
         <header>

@@ -74,6 +74,13 @@ Görünüm: Apple tarzı renk ve stiller. Aydınlık ve karanlık mod (Ayarlar'd
 
 Öğrenci tablolarında başlık satırı üstte, No ve Ad Soyad solda sabittir; tablo yana sığmıyorsa ekranın altında kaydırma çubuğu durur. Giriş ekranında parolalı kullanıcı yalnız parolası ya da kurtarma anahtarıyla silinir.
 
+**Öğrenci profili** (masaüstü ve Android): Sınıflar'daki **Profil** düğmesinden ya da ders çizelgesinde öğrencinin
+adına tıklayınca açılır. Fotoğraf (kameradan ya da dosyadan; dörtgen çerçeveye kırpılır, 240×310), o sınıfta girilen
+derslerin ortalaması (açılır kapanır kart; 2. dönemde 1. dönem, 2. dönem, yıl sonu), tarihli ve etiketli notlar.
+Etiketler çoklu seçilir: Disiplin, Veli Görüşmesi, sınıfın ders adları ve öğretmenin eklediği/sildiği özel etiketler
+(`Veri.etiketler`; silinen etiket eski notlarda kalır). Kayıtlar etikete göre süzülür.
+Değişiklikler "Kaydet" beklemeden yazılır ve yedeğe girer. Fotoğraflı PDF listesinden aktarma yalnız Android'dedir.
+
 ## 6. Yazdırma
 Yapıldı: not çizelgesi, temrin listesi, tek temrin, performans çizelgeleri, yazılı soru puanları, sınıf listesi, sınav analizi. Önizlemede dikey/yatay seçilir; kaydedilmemiş değişiklik varken yazdırılmaz.
 Her çizelge A4 (dikey/yatay) çıktı verir veya PDF kaydedilir: okul adı başlığı, ders ve sınıf bilgisi. İmza alanları isteğe bağlıdır: önizlemedeki "Öğretmen adı ekle" ve "Müdür adı ekle" kutuları varsayılan kapalıdır.

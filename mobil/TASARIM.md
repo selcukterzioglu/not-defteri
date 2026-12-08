@@ -19,9 +19,9 @@ Durum (8.12.2026): ders ekranları, şifreli kayıt ve yedek yükle/al emülatö
 ## Sınıf listesi ve öğrenci profili (8.12.2026)
 - Sınıflar: "PDF'den sınıf listesi aktar" hem fotoğraflı listeyi (`../uygulama/src/pdfFoto.ts`) hem düz listeyi okur; numaraya göre
   eşleşir, kimse silinmez, mevcut fotoğraf yalnız istenirse değişir. "+ Yeni sınıf", "+ Öğrenci ekle" elle.
-- Profil: ortada fotoğraf (dokununca menü: kameradan çek, dosyadan yükle, kaldır; seçilen ya da çekilen resim kırpma
-  ekranında kaydırılıp büyütülerek dörtgen çerçeveye alınır, `Kirp.tsx`; 240×310 JPEG), iki yanında önceki/sonraki
-  öğrenci okları; derslerin dönem notu (2. dönemde 1. dönem, 2. dönem ve yıl sonu tablosu), tarihli notlar (genel, ders içi, disiplin).
+- Profil: üstte kimlik kartı (fotoğraf, iki yanında önceki/sonraki öğrenci okları; fotoğrafa dokununca menü, ardından
+  `../uygulama/src/Kirp.tsx` ile kırpma), ortalama kartı, etiketli not kartı ve etikete göre süzülen kayıtlar.
+  Kartlar masaüstüyle ortaktır (`../uygulama/src/ProfilBolumleri.tsx`); etiket kuralları `../TASARIM.md` içinde.
   Sınıflar'dan ya da puan penceresinin başlığındaki ada dokununca açılır; kaydedilir kaydedilmez yazılır (taslak değil).
 - Fotoğraf ve notlar öğrencinin üstünde (`Ogrenci.foto`, `Ogrenci.gozlemler`), yani şifreli verinin ve yedeğin içinde.
   Masaüstü bunları korur ama henüz göstermez. Kameranın şifresiz geçici dosyası hemen silinir.

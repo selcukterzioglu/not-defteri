@@ -21,7 +21,7 @@ export function App({ oturum, veriDegis, oturumDegis, gorunum, gorunumDegis }: {
   const [dersId, setDersId] = useState<string>()
   const [profilId, setProfilId] = useState<string>()
   const profil = profilId && (
-    <Profil key={profilId} veri={veri} ogrenciId={profilId} git={setProfilId} kapat={() => setProfilId(undefined)}
+    <Profil key={profilId} veri={veri} ogrenciId={profilId} git={setProfilId} kapat={() => setProfilId(undefined)} etiketDegistir={etiketler => veriDegis({ ...veri, etiketler })}
       degistir={(islem: (o: Ogrenci) => void) => {
         const siniflar = structuredClone(veri.siniflar)
         const o = siniflar.flatMap(s => s.ogrenciler).find(o => o.id === profilId)

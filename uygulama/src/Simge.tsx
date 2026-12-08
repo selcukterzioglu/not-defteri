@@ -17,6 +17,8 @@ const CIZIMLER = {
   sil: 'M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13M10 11v5M14 11v5',
   kalem: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3',
   geri: 'M19 12H5M11 6l-6 6 6 6',
+  ileri: 'M5 12h14M13 6l6 6-6 6',
+  kamera: 'M4 8h3l2-3h6l2 3h3v11H4zM12 10a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7z',
   dosya: 'M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6',
   kilit: 'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3',
   kilitAcik: 'M6 11h12v9H6zM8 11V8a4 4 0 0 1 7.5-2',

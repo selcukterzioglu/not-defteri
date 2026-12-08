@@ -1,5 +1,5 @@
 // Ekranların ortak görünüm parçaları.
-import { Fragment, useContext, useState } from 'react'
+import { createContext, Fragment, useContext, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { bicimle, GECME_NOTU, donemNotu, sinifOzeti } from './hesap'
 import type { Ders, Ogrenci, Sinif } from './model'
@@ -49,17 +49,29 @@ export function useArama() {
   }
 }
 
+/** Ekranda bir öğrencinin adından profilini açar; sağlanmadığı yerde ad düz yazıdır. */
+export const ProfilAc = createContext<((ogrenciId: string) => void) | undefined>(undefined)
+
 const basHarfler = (ad: string) => {
   const k = ad.trim().split(/\s+/)
   return ((k[0]?.[0] ?? '') + (k.length > 1 ? k[k.length - 1][0] : '')).toLocaleUpperCase('tr')
 }
 
-export const OgrenciAdi = ({ o }: { o: Ogrenci }) => (
-  <td className="ad ayrac">
-    <span className="avatar" aria-hidden="true">{basHarfler(o.ad)}</span>{o.ad}
-    {o.ayrildi && <small className="ayrildi">Ayrıldı: {tarihMetni(o.ayrildi)}</small>}
-  </td>
-)
+export const Avatar = ({ o }: { o: Ogrenci }) => o.foto
+  ? <img className="avatar" src={o.foto} alt="" />
+  : <span className="avatar" aria-hidden="true">{basHarfler(o.ad)}</span>
+
+export function OgrenciAdi({ o }: { o: Ogrenci }) {
+  const profilAc = useContext(ProfilAc)
+  const ad = <><Avatar o={o} />{o.ad}</>
+  return (
+    <td className="ad ayrac">
+      {/* Sekme tuşuyla puan hücreleri arasında gezerken ada uğranmaz */}
+      {profilAc ? <button className="ad-dugmesi" tabIndex={-1} title="Öğrenci profili" onClick={() => profilAc(o.id)}>{ad}</button> : ad}
+      {o.ayrildi && <small className="ayrildi">Ayrıldı: {tarihMetni(o.ayrildi)}</small>}
+    </td>
+  )
+}
 
 /** Tablo satırları: ayrılan öğrenciler altta ayrı bir başlıkla gösterilir. */
 export function OgrenciSatirlari({ sinif, sutun, satir }: { sinif: Sinif; sutun: number; satir: (o: Ogrenci, sira: number) => React.ReactNode }) {

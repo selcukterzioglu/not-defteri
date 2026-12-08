@@ -1,17 +1,15 @@
 // Fotoğraf kırpma: resim büyütülüp küçültülür ve kaydırılır, çerçevenin içi alınır.
-import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type PointerEvent, type WheelEvent } from 'react'
 import { BOY, EN, fotoKes } from './foto'
-import { useGeri } from './ortak'
 
 const EN_COK = 6
 /** olcek: çerçeveyi tam dolduran boyuta göre büyütme; x, y: resim merkezinin çerçeve merkezinden uzaklığı. */
 interface Konum { olcek: number; x: number; y: number }
 interface Nokta { x: number; y: number }
 
-export function Kirp({ dosya, tamam, hata, vazgec }: {
-  dosya: Blob; tamam: (foto: string) => void; hata: (e: unknown) => void; vazgec: () => void
+export function Kirp({ dosya, ipucu, tamam, hata, vazgec }: {
+  dosya: Blob; ipucu: string; tamam: (foto: string) => void; hata: (e: unknown) => void; vazgec: () => void
 }) {
-  useGeri(true, vazgec)
   const [adres, setAdres] = useState('')
   const [resim, setResim] = useState<{ en: number; boy: number }>()
   const [cerceve, setCerceve] = useState<{ en: number; boy: number }>()
@@ -50,6 +48,11 @@ export function Kirp({ dosya, tamam, hata, vazgec }: {
     })
   }
 
+  function tekerlek(e: WheelEvent) {
+    const r = alan.current!.getBoundingClientRect()
+    oynat(Math.exp(-e.deltaY * 0.0015), { x: e.clientX - r.left - r.width / 2, y: e.clientY - r.top - r.height / 2 }, { x: 0, y: 0 })
+  }
+
   /** İlk iki parmağın orta noktası (çerçeve merkezine göre) ve aralığı. */
   function olcum() {
     const [a, b = a] = [...parmaklar.current.values()]
@@ -76,8 +79,8 @@ export function Kirp({ dosya, tamam, hata, vazgec }: {
 
   const g = sinirla(konum)
   return (
-    <div className="kirp" role="dialog" aria-label="Fotoğrafı kırp">
-      <div className="kirp-sahne" onPointerMove={surukle} onPointerUp={birak} onPointerCancel={birak}
+    <div className="kirp">
+      <div className="kirp-sahne" onPointerMove={surukle} onPointerUp={birak} onPointerCancel={birak} onWheel={tekerlek}
         onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); parmaklar.current.set(e.pointerId, { x: e.clientX, y: e.clientY }) }}>
         <div className="kirp-cerceve" ref={alan} style={{ aspectRatio: `${EN} / ${BOY}` }}>
           {adres && (
@@ -88,12 +91,12 @@ export function Kirp({ dosya, tamam, hata, vazgec }: {
         </div>
       </div>
       <div className="kirp-alt">
-        <p>Resmi parmağınızla kaydırın, iki parmakla büyütün.</p>
+        <p>{ipucu}</p>
         <input type="range" aria-label="Büyütme" min={1} max={EN_COK} step={0.01} value={g.olcek}
           onChange={e => oynat(Number(e.target.value) / g.olcek, { x: 0, y: 0 }, { x: 0, y: 0 })} />
         <div>
           <button onClick={vazgec}>Vazgeç</button>
-          <button className="ana" disabled={!resim} onClick={kullan}>Kullan</button>
+          <button className="ana koyu" disabled={!resim} onClick={kullan}>Kullan</button>
         </div>
       </div>
     </div>

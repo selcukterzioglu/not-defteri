@@ -1,9 +1,9 @@
 // Açılış: sözleşme ve ilk kurulum, parola ekranı, ardından uygulama.
 import { SystemBars, SystemBarsStyle } from '@capacitor/core'
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
-import { denemeVerisi } from '@ortak/deneme'
 import { parolaKurali } from '@ortak/sifre'
 import { SozlesmeOnayi } from '@ortak/Sozlesme'
+import { ornekVeri } from './ornek'
 import { App } from './App'
 import { anahtarlaAc, baslat, gorunumOku, gorunumYaz, kaydet, parolaylaAc, yedekYukle, yeniOturum, type Durum, type Gorunum, type Oturum } from './depo'
 import { YedekYukle } from './Yedek'
@@ -45,7 +45,7 @@ export function Kok() {
         <SozlesmeOnayi>
           <p>Bilgisayardaki Not Defteri'nde <strong>Ayarlar → Yedeği indir</strong> ile aldığınız dosyayı telefona aktarıp seçin.</p>
           <YedekYukle yukle={async y => ac(await yedekYukle(y))} />
-          <button className="genis" onClick={async () => ac(await yeniOturum(denemeVerisi()))}>Deneme verisiyle gez</button>
+          <button className="genis" onClick={async () => ac(await yeniOturum(ornekVeri()))}>Deneme verisiyle gez</button>
         </SozlesmeOnayi>
       </Sayfa>
     )

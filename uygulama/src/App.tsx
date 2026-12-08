@@ -15,7 +15,8 @@ import { DersAyarlari } from './DersAyarlari'
 import { arsivde, numarayaGore } from './yil'
 import type { Veri } from './model'
 import { Notlar } from './Notlar'
-import { OzetKartlari } from './arayuz'
+import { OzetKartlari, ProfilAc } from './arayuz'
+import { Profil } from './Profil'
 import { YerlerBaglami } from './yerler'
 import { Performans } from './Performans'
 import type { Degistir } from './ortak'
@@ -35,6 +36,7 @@ export function App({ oturum, cikis, kapat }: { oturum: Oturum; cikis: () => voi
   const [sayfa, setSayfa] = useState<Sayfa>('dersler')
   const [secilenSekme, setSekme] = useState<Sekme>('notlar')
   const [planId, setPlanId] = useState<string>()
+  const [profilId, setProfilId] = useState<string>()
   const [durumYeri, setDurumYeri] = useState<HTMLElement | null>(null)
   const [ozetYeri, setOzetYeri] = useState<HTMLElement | null>(null)
   const [aracYeri, setAracYeri] = useState<HTMLElement | null>(null)
@@ -88,6 +90,7 @@ export function App({ oturum, cikis, kapat }: { oturum: Oturum; cikis: () => voi
   return (
     <div className="kabuk">
       <KenarMenu veri={veri} sayfa={typeof sayfa === 'string' ? sayfa : arsivDersi ? 'arsiv' : undefined} dersId={ders?.id} git={git} dersAc={dersAc} cikis={() => void ayril(cikis)} kapat={kapat && (() => void ayril(kapat))} />
+      <ProfilAc.Provider value={setProfilId}>
       <div className="icerik">
       {kayit.hata && (
         <div className="kayit-hatasi yazdirma-disi" role="alert">
@@ -160,6 +163,15 @@ export function App({ oturum, cikis, kapat }: { oturum: Oturum; cikis: () => voi
         )}
       </main>
       </div>
+      </ProfilAc.Provider>
+      {profilId && (
+        <Profil key={profilId} veri={veri} ogrenciId={profilId} git={setProfilId} kapat={() => setProfilId(undefined)}
+          etiketDegistir={etiketler => degistir(v => void (v.etiketler = etiketler))}
+          degistir={islem => degistir(v => {
+            const o = v.siniflar.flatMap(s => s.ogrenciler).find(x => x.id === profilId)
+            if (o) islem(o)
+          })} />
+      )}
     </div>
   )
 }
