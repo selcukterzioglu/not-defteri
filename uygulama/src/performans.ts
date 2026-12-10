@@ -50,8 +50,14 @@ export function perfSonucu(c: Cizelge, ogrenciId: string): number | null {
   const kod = c.kodlar?.[ogrenciId]
   if (kod === 'G') return 0
   if (kod && kod !== 'D') return null
-  return perfToplami(c.olcutler, c.puanlar[ogrenciId]) ?? (kod === 'D' ? 0 : null)
+  return perfToplami(tumSorular(c), c.puanlar[ogrenciId]) ?? (kod === 'D' ? 0 : null)
 }
+
+/** Sınıfın ve BEP öğrencilerinin soruları; öğrencinin puanı yalnız kendi sorularında olur. */
+export const tumSorular = (c: Cizelge) => (c.bepOlcutler?.length ? [...c.olcutler, ...c.bepOlcutler] : c.olcutler)
+
+/** Öğrencinin cevapladığı sorular: BEP öğrencisinde BEP soruları. */
+export const ogrencininSorulari = (c: Cizelge, o: { bep?: boolean }) => (o.bep ? c.bepOlcutler ?? [] : c.olcutler)
 
 /** Tüm ölçüt ve kazanım puanlarının toplamı 100 olmalıdır. */
 export const yuzMu = (olcutler: Olcut[]) => enYuksek(olcutler) === 100

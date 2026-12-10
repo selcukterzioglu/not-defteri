@@ -7,7 +7,11 @@ export type Deger = number | Kod
 /** tur: etiketlerden önceki kayıtlarda notun türü. */
 export interface Gozlem { id: string; tarih: string; metin: string; etiketler?: string[]; tur?: 'not' | 'ders' | 'disiplin' }
 /** foto: küçültülmüş JPEG (data: adresi). */
-export interface Ogrenci { id: string; no: number; ad: string; ayrildi?: string; foto?: string; gozlemler?: Gozlem[] }
+export interface Ogrenci {
+  id: string; no: number; ad: string; ayrildi?: string; foto?: string; gozlemler?: Gozlem[]
+  /** BEP (kaynaştırma) öğrencisi: kazanım bazlı yazılılarda sınıftan ayrı sorular cevaplar. */
+  bep?: boolean
+}
 export interface Sinif { id: string; yil: string; ad: string; ogrenciler: Ogrenci[] }
 /** donem: açılmış son dönem; 0 ise yıl açılmış ama henüz dönem açılmamıştır. */
 export interface Yil {
@@ -60,6 +64,8 @@ export interface Cizelge {
   puanlar: Record<string, Record<string, number>>
   /** ogrenciId → performansta D, R ya da İ; yazılı sorularında yalnız G (sınava girmedi) */
   kodlar?: Record<string, Kod | 'G'>
+  /** Yalnız yazılıda: BEP öğrencilerinin soruları. Puanları da puanlar içindedir (soru kimlikleri ayrıdır). */
+  bepOlcutler?: Olcut[]
 }
 export type PerfTuru = 'dersIci' | 'uygulama'
 export interface PerfCizelge extends Cizelge {

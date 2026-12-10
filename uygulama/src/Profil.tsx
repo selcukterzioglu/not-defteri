@@ -80,6 +80,14 @@ export function Profil({ veri, ogrenciId, degistir, etiketDegistir, git, kapat }
               <button className="ok" aria-label="Sonraki öğrenci" title="Sonraki öğrenci" disabled={!sonraki} onClick={() => sonraki && void ayril(() => git(sonraki.id))}><Simge ad="ileri" /></button>
               <input ref={dosya} className="foto-dosyasi" type="file" accept="image/*" hidden onChange={e => { sec(e.target.files?.[0]); e.target.value = '' }} />
             </div>
+            <label className="profil-karti bep-secenegi">
+              <input type="checkbox" role="switch" checked={!!ogrenci.bep}
+                onChange={e => degistir(o => { if (e.target.checked) o.bep = true; else delete o.bep })} />
+              <span>
+                <strong>BEP / Kaynaştırma öğrencisi</strong>
+                <small>Kazanım bazlı yazılılarda sınıftan ayrı sorular cevaplar; puanları ayrı girilir.</small>
+              </span>
+            </label>
             {hata && <p className="uyari" role="alert">{hata}</p>}
             {satirlar.length > 0 && <Ortalamalar donem={donem} satirlar={satirlar} />}
           </div>

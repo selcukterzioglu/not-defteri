@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { degerPuani, katilmaz } from '@ortak/deger'
 import { bicimle, donemNotu, GECME_NOTU, ikiUygulamaVar, sekmeAcik, sinifOzeti, uygulama } from '@ortak/hesap'
 import type { Cizelge, Deger, Kod, Yazili } from '@ortak/model'
-import { cizelgeMetni, enYuksek, perfToplami, performansMetni, yaziliNotu } from '@ortak/performans'
+import { cizelgeMetni, enYuksek, ogrencininSorulari, perfToplami, performansMetni, yaziliNotu } from '@ortak/performans'
 import { Ozet, Panel, PuanKarti, kodRengi } from './Giris'
 import { SinavDuzenle } from './Duzenle'
 import { Onay, useGenis } from './ortak'
@@ -56,6 +56,8 @@ export function Notlar({ ders, ogrenciler, tumu, degistir, kilitli, tanimAc, kal
   })
   const sinav = sinavdan(odak)
   const g = !!ogrenci && sinav?.kodlar?.[ogrenci.id] === 'G'
+  /** BEP öğrencisi sınıftan ayrı sorular cevaplar; soruları bilgisayarda tanımlanır. */
+  const sorular = sinav && ogrenci ? ogrencininSorulari(sinav, ogrenci) : []
 
   const ozet = sinifOzeti(tumu.map(o => donemNotu(ders, o.id)))
   const eksik = tumu.filter(o => girilebilir(o.id, odak) && (sinav ? !cizelgeMetni(sinav, o.id) : deger(o.id, odak) === undefined)).length
@@ -156,8 +158,8 @@ export function Notlar({ ders, ogrenciler, tumu, degistir, kilitli, tanimAc, kal
               else if (sinav.puanlar[ogrenci.id]) setGirmedi(ogrenci.id)
               else girmediYaz(ogrenci.id)
             }}
-            puan={g ? 0 : perfToplami(sinav.olcutler, sinav.puanlar[ogrenci.id]) ?? undefined} enFazla={enYuksek(sinav.olcutler)}
-            tumuTam={() => sinavYaz(c => void (c.puanlar[ogrenci.id] = Object.fromEntries(c.olcutler.map(s => [s.id, s.puan]))))} />
+            puan={g ? 0 : perfToplami(sorular, sinav.puanlar[ogrenci.id]) ?? undefined} enFazla={enYuksek(sorular) || 100}
+            tumuTam={() => sinavYaz(c => void (c.puanlar[ogrenci.id] = Object.fromEntries(ogrencininSorulari(c, ogrenci).map(s => [s.id, s.puan]))))} />
         ) : (
           <Ozet kod={typeof d === 'string' ? d : undefined} kodSec={(k: Kod | undefined) => yaz(ogrenci.id, odak, k)}
             puan={typeof d === 'number' ? d : undefined} enFazla={100} tumuTam={() => yaz(ogrenci.id, odak, 100)} />
@@ -165,10 +167,11 @@ export function Notlar({ ders, ogrenciler, tumu, degistir, kilitli, tanimAc, kal
         {ogrenci && (!girilebilir(ogrenci.id, odak) ? (
           <p className="bos">Bu öğrenci proje almadı.</p>
         ) : sinav ? (
-          sinav.olcutler.map((s, i) => (
-            <PuanKarti key={s.id} etiket={`${i + 1}. soru · ${s.ad}`} puan={sinav.puanlar[ogrenci.id]?.[s.id]} enFazla={s.puan}
-              yaz={p => soruYaz(ogrenci.id, s.id, p)} kapali={g} />
-          ))
+          ogrenci.bep && !sorular.length ? <p className="bos">BEP öğrencisi: soruları henüz tanımlanmadı. BEP sorularını bilgisayarda kazanım girişinden ekleyin.</p>
+            : sorular.map((s, i) => (
+              <PuanKarti key={s.id} etiket={`${ogrenci.bep ? 'BEP · ' : ''}${i + 1}. soru · ${s.ad}`} puan={sinav.puanlar[ogrenci.id]?.[s.id]} enFazla={s.puan}
+                yaz={p => soruYaz(ogrenci.id, s.id, p)} kapali={g} />
+            ))
         ) : (
           <PuanKarti etiket={AD[odak]} puan={typeof d === 'number' ? d : undefined} enFazla={100}
             yaz={p => yaz(ogrenci.id, odak, p)} kapali={typeof d === 'string' && d !== 'D'} />

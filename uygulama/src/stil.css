@@ -292,6 +292,10 @@ input[type=file] { padding: 0; border: 0; background: none; }
 .tablo tr.ayrilan .avatar { filter: grayscale(1); opacity: .6; }
 .tablo .ayrilan-basligi th { padding-top: .9rem; border-top: 2px solid var(--cizgi); color: var(--soluk); font-size: .72rem; letter-spacing: .06em; text-align: left; text-transform: uppercase; }
 small.ayrildi { display: block; margin-left: 2.35rem; color: var(--kirmizi); font-size: .7rem; font-weight: 500; }
+.bep-isareti { display: inline-block; width: .4rem; height: .4rem; margin-left: .45rem; border-radius: 50%; background: currentColor; vertical-align: middle; }
+.bep-basligi { margin-top: 1.5rem; }
+.uyari-kutusu { margin: .8rem 0; padding: .7rem 1rem; border: 1px solid var(--sari-kenar); border-radius: .7rem; background: var(--sari-soft); }
+.uyari-kutusu p { margin: .2rem 0; }
 .liste-tablo td.islem { width: 11rem; text-align: right; white-space: nowrap; }
 .liste-tablo td.islem button + button { margin-left: .4rem; }
 .bende-degil { display: flex; align-items: center; gap: .5rem; margin-left: auto; padding: .55rem .8rem; border: 1px solid var(--cizgi); border-radius: .7rem; background: var(--kart); font-size: .82rem; cursor: pointer; }
@@ -826,6 +830,10 @@ button.ad-dugmesi:hover { color: var(--vurgu-yazi); text-decoration: underline; 
 .liste-tablo td.islem .avatar { width: 1.25rem; height: 1.25rem; margin: -.1rem 0; font-size: .5rem; }
 .profil { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 1rem; align-items: start; padding-bottom: .7rem; }
 .profil-karti { margin-bottom: .8rem; padding: .8rem; border: 1px solid var(--cizgi); border-radius: .9rem; background: var(--kart); }
+.bep-secenegi { display: flex; align-items: flex-start; gap: .6rem; cursor: pointer; }
+.bep-secenegi input { margin-top: .1rem; }
+.bep-secenegi span { display: grid; gap: .15rem; }
+.bep-secenegi small { color: var(--soluk); font-size: .75rem; }
 .kimlik-karti { display: flex; align-items: center; gap: .8rem; }
 .kimlik-karti > button.ok { flex: none; width: 2.25rem; height: 2.25rem; padding: 0; border-color: transparent; background: var(--dolgu); }
 .kimlik-yazisi { flex: 1; min-width: 0; }

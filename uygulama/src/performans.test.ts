@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { donemNotu } from './hesap'
-import type { Ders } from './model'
+import type { Cizelge, Ders } from './model'
+import { katildi } from './analiz'
 import { eskiKodlariTasi } from './tasima'
-import { yeniPuan, dagit, performansMetni, performansNotu, yaziliNotu, yuzMu, elleGirilmis, perfToplami, varsayilanCizelge } from './performans'
+import { yeniPuan, dagit, ogrencininSorulari, perfSonucu, performansMetni, performansNotu, yaziliNotu, yuzMu, elleGirilmis, perfToplami, varsayilanCizelge } from './performans'
 
 const topla = (r: Record<string, number>) => Math.round(Object.values(r).reduce((a, b) => a + b, 0) * 100) / 100
 
@@ -83,4 +84,27 @@ it('yazılıdaki eski D/R/İ kodları notları değiştirmeden taşınır', () =
 it('yeni ölçütün puanı 100\'ü aşmaz', () => {
   const o = (puan: number) => [{ id: '1', ad: '', puan }]
   expect([[], o(95), o(100), o(120)].map(yeniPuan)).toEqual([10, 5, 0, 0])
+})
+
+describe('BEP öğrencisinin yazılısı', () => {
+  const sinav: Cizelge = {
+    olcutler: [{ id: 's1', ad: 'A', puan: 50 }, { id: 's2', ad: 'B', puan: 50 }],
+    bepOlcutler: [{ id: 'b1', ad: 'Basit A', puan: 60 }, { id: 'b2', ad: 'Basit B', puan: 40 }],
+    puanlar: { a: { s1: 40, s2: 30 }, bep: { b1: 60, b2: 20 } },
+    kodlar: { g: 'G' },
+  }
+  it('notu kendi sorularından hesaplanır', () => {
+    expect(perfSonucu(sinav, 'a')).toBe(70)
+    expect(perfSonucu(sinav, 'bep')).toBe(80)
+    expect(perfSonucu(sinav, 'g')).toBe(0)
+  })
+  it('öğrencinin cevapladığı sorular', () => {
+    expect(ogrencininSorulari(sinav, {}).map(s => s.id)).toEqual(['s1', 's2'])
+    expect(ogrencininSorulari(sinav, { bep: true }).map(s => s.id)).toEqual(['b1', 'b2'])
+    expect(ogrencininSorulari({ ...sinav, bepOlcutler: undefined }, { bep: true })).toEqual([])
+  })
+  it('BEP öğrencisi sınıf analizine sınava girmiş sayılmaz', () => {
+    expect(katildi(sinav, 'a')).toBe(true)
+    expect(katildi(sinav, 'bep')).toBe(false)
+  })
 })

@@ -68,6 +68,8 @@ export function OgrenciAdi({ o }: { o: Ogrenci }) {
     <td className="ad ayrac">
       {/* Sekme tuşuyla puan hücreleri arasında gezerken ada uğranmaz */}
       {profilAc ? <button className="ad-dugmesi" tabIndex={-1} title="Öğrenci profili" onClick={() => profilAc(o.id)}>{ad}</button> : ad}
+      {/* Göze batmasın diye yalnız adla aynı renkte bir nokta; ne olduğu üzerine gelince ve ekran okuyucuda söylenir */}
+      {o.bep && <span className="bep-isareti" title="BEP / kaynaştırma öğrencisi"><span className="gizli-metin">BEP öğrencisi</span></span>}
       {o.ayrildi && <small className="ayrildi">Ayrıldı: {tarihMetni(o.ayrildi)}</small>}
     </td>
   )

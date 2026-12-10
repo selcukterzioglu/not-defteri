@@ -19,9 +19,14 @@ export function SinavRapor({ ayarlar, ders, sinif, yazili, kapat }: Ozellik) {
   const { secenekler, imzalar } = useImzalar(ayarlar, ders)
   const rapor = useRef<HTMLDivElement>(null)
   const sinav = ders.sinavlar![yazili]!
-  const katilanlar = sinif.ogrenciler.filter(o => katildi(sinav, o.id))
+  // BEP öğrencileri ayrı sorular cevaplar: sınıf analizine girmez, raporları kendi sorularından çıkar
+  const bepSinavi: Cizelge = { ...sinav, olcutler: sinav.bepOlcutler ?? [] }
+  const sinavi = (o: Ogrenci) => (o.bep ? bepSinavi : sinav)
+  const katilanlar = sinif.ogrenciler.filter(o => !o.bep && katildi(sinav, o.id))
+  const bepKatilanlar = sinif.ogrenciler.filter(o => o.bep && katildi(bepSinavi, o.id))
   const sinavAdi = `${ders.donem}. Dönem ${yazili === 'y1' ? '1' : '2'}. Yazılı Sınavı`
-  const secilenler = secim === 'hepsi' ? katilanlar : katilanlar.filter(o => o.id === secim)
+  const raporlu = [...katilanlar, ...bepKatilanlar]
+  const secilenler = secim === 'hepsi' ? raporlu : raporlu.filter(o => o.id === secim)
 
   const baslik = (rapor: string) => <RaporBaslik ayarlar={ayarlar} ders={ders} sinif={sinif} ustBilgi={sinavAdi} baslik={rapor} />
   return (
@@ -33,11 +38,11 @@ export function SinavRapor({ ayarlar, ders, sinif, yazili, kapat }: Ozellik) {
           <select value={secim} onChange={e => setSecim(e.target.value)}>
             <option value="">Sınıf analizi</option>
             <option value="hepsi">Tüm öğrenci raporları</option>
-            {katilanlar.map(o => <option key={o.id} value={o.id}>{o.no} {o.ad}</option>)}
+            {raporlu.map(o => <option key={o.id} value={o.id}>{o.no} {o.ad}{o.bep ? ' (BEP)' : ''}</option>)}
           </select>
         </label>
         <button className="kaydet" onClick={() => window.print()}>Yazdır / PDF kaydet</button>
-        <button disabled={!katilanlar.length} onClick={() => raporIndir(rapor.current!,
+        <button disabled={!raporlu.length} onClick={() => raporIndir(rapor.current!,
           `${sinif.ad} ${ders.ad} ${sinavAdi} ${secim === '' ? 'Analizi' : 'Öğrenci Raporu'}`)}>
           <Simge ad="indir" /> Excel indir
         </button>
@@ -47,13 +52,14 @@ export function SinavRapor({ ayarlar, ders, sinif, yazili, kapat }: Ozellik) {
       </div>
       <div className="rapor" ref={rapor}>
 
-      {katilanlar.length === 0 ? <p>Henüz soru puanı girilmiş öğrenci yok.</p>
+      {raporlu.length === 0 ? <p>Henüz soru puanı girilmiş öğrenci yok.</p>
         : secim === ''
-          ? <>{baslik('Sınav Analiz Raporu')}<SinifAnalizi sinav={sinav} sinif={sinif} katilanlar={katilanlar} />{imzalar}</>
+          ? katilanlar.length === 0 ? <p>Sınıf sorularına puan girilmiş öğrenci yok. BEP öğrencilerinin raporları "Rapor" listesinden seçilir.</p>
+            : <>{baslik('Sınav Analiz Raporu')}<SinifAnalizi sinav={sinav} sinif={sinif} katilanlar={katilanlar} />{imzalar}</>
           : secilenler.map(o => (
             <section className="ogrenci-raporu" key={o.id}>
               {baslik('Öğrenci Sınav Raporu')}
-              <OgrenciRaporu sinav={sinav} ogrenci={o} />
+              <OgrenciRaporu sinav={sinavi(o)} ogrenci={o} />
             </section>
           ))}
       </div>
@@ -70,7 +76,8 @@ function SinifAnalizi({ sinav, sinif, katilanlar }: { sinav: Cizelge; sinif: Sin
   const genel = ist.ortalama / sorular.reduce((a, s) => a + s.puan, 0)
   // Ayrılan öğrenci yalnız sınava girmişse mevcuda sayılır
   const mevcut = sinif.ogrenciler.filter(o => !o.ayrildi || idler.includes(o.id))
-  const girmeyen = mevcut.filter(o => !idler.includes(o.id))
+  const bepler = mevcut.filter(o => o.bep)
+  const girmeyen = mevcut.filter(o => !o.bep && !idler.includes(o.id))
   const destek = ciktilar.filter(c => duzey(c.yuzde!) === 'Düşük')
 
   return (
@@ -83,6 +90,9 @@ function SinifAnalizi({ sinav, sinif, katilanlar }: { sinav: Cizelge; sinif: Sin
       </p>
       {girmeyen.length > 0 && (
         <p className="ipucu">Analize alınmayan: {girmeyen.map(o => `${o.no} ${o.ad}${sinav.kodlar?.[o.id] ? ` (${sinav.kodlar[o.id]})` : ''}`).join(', ')}</p>
+      )}
+      {bepler.length > 0 && (
+        <p className="ipucu">Ayrı sorular cevapladığı için analize alınmayan BEP öğrencileri: {bepler.map(o => `${o.no} ${o.ad}`).join(', ')}</p>
       )}
 
       <section>

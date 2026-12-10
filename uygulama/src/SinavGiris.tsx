@@ -2,12 +2,12 @@ import { bilgiVer, onayIste } from './ileti'
 import { SabitTablo } from './SabitTablo'
 import { useState } from 'react'
 import { CizelgeOnizleme, OGRENCI_SUTUNLARI, ogrenciHucreleri } from './Yazdirma'
-import { yeniId, type Ayarlar, type Cizelge, type Ders, type Sinif, type Yazili } from './model'
+import { yeniId, type Ayarlar, type Cizelge, type Ders, type Olcut, type Sinif, type Yazili } from './model'
 import { KodKarti, SinavAciklamasi } from './KodAciklamasi'
 import { Araclar, OgrenciAdi, OgrenciSatirlari, Rozet, useArama } from './arayuz'
 import { Simge } from './Simge'
 import { Hucre, type Degistir } from './ortak'
-import { enYuksek, perfSonucu, yeniPuan, yuzMu } from './performans'
+import { enYuksek, ogrencininSorulari, perfSonucu, yeniPuan, yuzMu } from './performans'
 import { ayrilabilir, useTaslak } from './taslak'
 
 const BOS: Cizelge = { olcutler: [], puanlar: {} }
@@ -23,10 +23,17 @@ export function SinavGiris({ kilitli, ayarlar, yazili, ders, sinif, degistir, ka
   const toplam = enYuksek(sorular)
   /** Soru listesi yalnız henüz kaydedilmemiş sınavda açık gelir. */
   const [acikBaslar] = useState(!kayitli)
+  const bepSorulari = t.taslak.bepOlcutler ?? []
+  // BEP öğrencisi yoksa da önceden girilmiş BEP soruları görünür kalır
+  const bepVar = sinif.ogrenciler.some(o => o.bep && !o.ayrildi) || bepSorulari.length > 0
+  /** BEP durumu sonradan değişen öğrencinin öbür gruptaki soru puanları. */
+  const yersiz = sinif.ogrenciler.filter(o => Object.keys(puanlar[o.id] ?? {}).some(id => !ogrencininSorulari(t.taslak, o).some(x => x.id === id)))
 
   async function kaydet() {
     if (!yuzMu(sorular)) return bilgiVer(`Soru puanlarının toplamı ${toplam}. Kaydetmek için tam 100 olmalı.`)
     if (sorular.some(s => !s.ad.trim())) return bilgiVer('Her sorunun öğrenme çıktısını (kazanımını) yazın.')
+    if (bepSorulari.length && !yuzMu(bepSorulari)) return bilgiVer(`BEP soru puanlarının toplamı ${enYuksek(bepSorulari)}. Kaydetmek için tam 100 olmalı.`)
+    if (bepSorulari.some(s => !s.ad.trim())) return bilgiVer('Her BEP sorusunun öğrenme çıktısını (kazanımını) yazın.')
     const elle = sinif.ogrenciler.filter(o => ders.notlar[o.id]?.[yazili] !== undefined).length
     if (!kayitli && elle && !await onayIste(`${elle} öğrencide elle girilmiş ${baslik} notu var. Bundan sonra not sorulardan hesaplanacak. Devam edilsin mi?`)) return
     t.kaydet()
@@ -49,7 +56,8 @@ export function SinavGiris({ kilitli, ayarlar, yazili, ders, sinif, degistir, ka
       <CizelgeOnizleme ayarlar={ayarlar} ders={ders} sinif={sinif} baslik={`${baslik} Soru Puan Çizelgesi`} kapat={() => setYazdir(false)}
         sutunlar={[...OGRENCI_SUTUNLARI, ...sorular.map((s, i) => ({ ad: `S${i + 1}`, alt: s.puan })), { ad: 'Toplam', alt: toplam }]}
         satirlar={ogrenciHucreleri(sinif).map(({ o, hucreler }) => [
-          ...hucreler, ...sorular.map(s => (kodlar?.[o.id] === 'G' ? 'G' : sayi(puanlar[o.id]?.[s.id]))), sayi(perfSonucu(t.taslak, o.id)),
+          // BEP öğrencisi ayrı sorular cevapladığı için soru sütunlarında BEP yazar; toplamı kendi sorularındandır
+          ...hucreler, ...sorular.map(s => (kodlar?.[o.id] === 'G' ? 'G' : o.bep ? 'BEP' : sayi(puanlar[o.id]?.[s.id]))), sayi(perfSonucu(t.taslak, o.id)),
         ])}
         ek={
           <>
@@ -58,6 +66,19 @@ export function SinavGiris({ kilitli, ayarlar, yazili, ders, sinif, degistir, ka
               <thead><tr><th>Soru</th><th className="metin">Öğrenme çıktısı</th><th>Puan</th></tr></thead>
               <tbody>{sorular.map((s, i) => <tr key={s.id}><td>S{i + 1}</td><td className="metin">{s.ad}</td><td>{s.puan}</td></tr>)}</tbody>
             </table>
+            {bepSorulari.length > 0 && (
+              <>
+                <h4>BEP öğrencilerinin soruları ve puanları</h4>
+                <table className="genis">
+                  <thead><tr><th>Soru</th><th className="metin">Öğrenme çıktısı</th><th>Puan</th>
+                    {sinif.ogrenciler.filter(o => o.bep).map(o => <th key={o.id}>{o.no}</th>)}</tr></thead>
+                  <tbody>{bepSorulari.map((s, i) => (
+                    <tr key={s.id}><td>S{i + 1}</td><td className="metin">{s.ad}</td><td>{s.puan}</td>
+                      {sinif.ogrenciler.filter(o => o.bep).map(o => <td key={o.id}>{kodlar?.[o.id] === 'G' ? 'G' : sayi(puanlar[o.id]?.[s.id])}</td>)}</tr>
+                  ))}</tbody>
+                </table>
+              </>
+            )}
             <SinavAciklamasi />
           </>
         } />
@@ -87,9 +108,58 @@ export function SinavGiris({ kilitli, ayarlar, yazili, ders, sinif, degistir, ka
       </section>
 
       <fieldset className="kilit" disabled={kilitli}>
-      <details className="kart katlanir" open={acikBaslar}>
+      <SoruListesi baslik="Sorular ve öğrenme çıktıları" alan="olcutler" t={t} acikBaslar={acikBaslar} />
+      <h3>Öğrenci puanları{bepVar && ' · sınıf soruları'}</h3>
+      {sorular.length === 0 ? <p className="ipucu">Önce soruları ekleyin.</p>
+        : <PuanTablosu sorular={sorular} sinif={{ ...sinif, ogrenciler: sinif.ogrenciler.filter(o => !o.bep) }} t={t} arama={arama} girmediIsaretle={girmediIsaretle} />}
+
+      {bepVar && (
+        <>
+          <h3 className="bep-basligi">BEP / kaynaştırma öğrencileri</h3>
+          <p className="ipucu">
+            Bu öğrenciler sınıftan farklı sorular cevaplar; notları kendi sorularından hesaplanır ve sınıf sınav analizine alınmaz.
+            BEP öğrencisi, öğrenci profilinden işaretlenir.
+          </p>
+          <SoruListesi baslik="BEP soruları ve öğrenme çıktıları" alan="bepOlcutler" t={t} acikBaslar={!kayitli?.bepOlcutler?.length} />
+          {!bepSorulari.length ? <p className="ipucu">Önce BEP sorularını ekleyin.</p>
+            : <PuanTablosu sorular={bepSorulari} sinif={{ ...sinif, ogrenciler: sinif.ogrenciler.filter(o => o.bep) }} t={t} arama={arama} girmediIsaretle={girmediIsaretle} />}
+        </>
+      )}
+      {yersiz.length > 0 && (
+        <div className="uyari-kutusu">
+          <p>Şu öğrencilerin BEP durumu değiştiği için öbür soru grubuna girilmiş puanları var; bu puanlar da nota katılır:</p>
+          {yersiz.map(o => (
+            <p key={o.id} className="satir">
+              <span>{o.no} {o.ad} ({o.bep ? 'sınıf sorularında' : 'BEP sorularında'} puan)</span>
+              <button className="tehlike" disabled={kilitli} onClick={() => t.degistir(c => {
+                const k = c.puanlar[o.id]
+                if (!k) return
+                for (const id of Object.keys(k)) if (!ogrencininSorulari(c, o).some(x => x.id === id)) delete k[id]
+                if (!Object.keys(k).length) delete c.puanlar[o.id]
+              })}>Bu puanları sil</button>
+            </p>
+          ))}
+        </div>
+      )}
+      </fieldset>
+      <KodKarti girmedi />
+    </div>
+  )
+}
+
+type Taslak = ReturnType<typeof useTaslak<Cizelge>>
+
+/** Soru tanımları: sınıfın soruları ya da BEP soruları. Toplam 100 olmalıdır. */
+function SoruListesi({ baslik, alan, t, acikBaslar }: { baslik: string; alan: 'olcutler' | 'bepOlcutler'; t: Taslak; acikBaslar: boolean }) {
+  const sorular = t.taslak[alan] ?? []
+  const { puanlar } = t.taslak
+  const toplam = enYuksek(sorular)
+  const [acik] = useState(acikBaslar)
+  const soruDegistir = (islem: (liste: Olcut[]) => void) => t.degistir(c => islem((c[alan] ??= [])))
+  return (
+      <details className="kart katlanir" open={acik}>
         <summary>
-          Sorular ve öğrenme çıktıları <span className={`cip ${toplam === 100 ? 'yesil' : 'sari'}`}>{sorular.length} soru · {toplam} puan</span>
+          {baslik} <span className={`cip ${toplam === 100 ? 'yesil' : 'sari'}`}>{sorular.length} soru · {toplam} puan</span>
         </summary>
         <div className="govde">
       <div className="kaydir">
@@ -101,7 +171,7 @@ export function SinavGiris({ kilitli, ayarlar, yazili, ders, sinif, degistir, ka
                 <td>{i + 1}</td>
                 <td className="ad">
                   <textarea className="kazanim" rows={2} aria-label={`${i + 1}. soru öğrenme çıktısı`} value={s.ad}
-                    onChange={e => t.degistir(c => void (c.olcutler[i].ad = e.target.value))} />
+                    onChange={e => soruDegistir(l => void (l[i].ad = e.target.value))} />
                 </td>
                 <td>
                   <input type="number" min={0} max={100} className="puan" aria-label={`${i + 1}. soru maksimum puan`}
@@ -110,7 +180,7 @@ export function SinavGiris({ kilitli, ayarlar, yazili, ders, sinif, degistir, ka
                       const puan = Math.min(100, Math.max(0, Number(e.target.value)))
                       const asan = Object.values(puanlar).some(k => (k[s.id] ?? 0) > puan)
                       if (asan) bilgiVer('Bu soruda daha yüksek puan almış öğrenci var. Önce o puanları düzeltin.')
-                      else t.degistir(c => void (c.olcutler[i].puan = puan))
+                      else soruDegistir(l => void (l[i].puan = puan))
                       e.target.value = String(asan ? s.puan : puan)
                     }} />
                 </td>
@@ -118,7 +188,8 @@ export function SinavGiris({ kilitli, ayarlar, yazili, ders, sinif, degistir, ka
                   <button className="tehlike" aria-label={`${i + 1}. soruyu sil`} onClick={async () => {
                     if (Object.values(puanlar).some(k => k[s.id] !== undefined) && !await onayIste('Bu soruya girilen puanlar da silinecek. Devam edilsin mi?', { tehlike: true })) return
                     t.degistir(c => {
-                      c.olcutler = c.olcutler.filter(x => x.id !== s.id)
+                      c[alan] = (c[alan] ?? []).filter(x => x.id !== s.id)
+                      if (alan === 'bepOlcutler' && !c.bepOlcutler!.length) delete c.bepOlcutler
                       for (const [ogrenci, k] of Object.entries(c.puanlar)) {
                         delete k[s.id]
                         if (!Object.keys(k).length) delete c.puanlar[ogrenci]
@@ -137,7 +208,7 @@ export function SinavGiris({ kilitli, ayarlar, yazili, ders, sinif, degistir, ka
       </div>
       <div className="satir">
         <button disabled={toplam >= 100}
-          onClick={() => t.degistir(c => void c.olcutler.push({ id: yeniId(), ad: '', puan: yeniPuan(c.olcutler) }))}>
+          onClick={() => soruDegistir(l => void l.push({ id: yeniId(), ad: '', puan: yeniPuan(l) }))}>
           + Soru ekle
         </button>
         {toplam === 100 && <small className="ipucu">Toplam 100 puana ulaştı; soru eklemek için önce puanları azaltın.</small>}
@@ -145,9 +216,15 @@ export function SinavGiris({ kilitli, ayarlar, yazili, ders, sinif, degistir, ka
       </div>
         </div>
       </details>
+  )
+}
 
-      <h3>Öğrenci puanları</h3>
-      {sorular.length === 0 ? <p className="ipucu">Önce soruları ekleyin.</p> : (
+/** Verilen öğrencilerin verilen sorulara puanları. */
+function PuanTablosu({ sorular, sinif, t, arama, girmediIsaretle }: {
+  sorular: Olcut[]; sinif: Sinif; t: Taslak; arama: ReturnType<typeof useArama>; girmediIsaretle: (ogrenciId: string, ad: string) => Promise<false | void>
+}) {
+  const { puanlar, kodlar } = t.taslak
+  return (
         <SabitTablo>
           <table className="tablo sik">
             <thead>
@@ -184,9 +261,5 @@ export function SinavGiris({ kilitli, ayarlar, yazili, ders, sinif, degistir, ka
             </tbody>
           </table>
         </SabitTablo>
-      )}
-      </fieldset>
-      <KodKarti girmedi />
-    </div>
   )
 }
