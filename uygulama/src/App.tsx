@@ -11,6 +11,7 @@ import { kasa } from './kasa'
 import { yazmayiBekleyen } from './guncelle'
 import { kaydedici } from './kayit'
 import { birinciDonemDersi, donemKilidi, kilitleriKoru, kilitliMi, sekmeAcik } from './hesap'
+import { temrinDevamsizlari } from './devam'
 import { DersAyarlari } from './DersAyarlari'
 import { arsivde, numarayaGore } from './yil'
 import type { Veri } from './model'
@@ -45,6 +46,8 @@ export function App({ oturum, cikis, kapat }: { oturum: Oturum; cikis: () => voi
     setVeri(eski => {
       const yeni = structuredClone(eski)
       islem(yeni)
+      // Devamsızlıkta gelmeyenler aynı günün temrinine Devamsız yazılır
+      for (const d of yeni.dersler) temrinDevamsizlari(d, eski.dersler.find(x => x.id === d.id))
       return numarayaGore(kilitleriKoru(eski, yeni))
     })
   }, [])

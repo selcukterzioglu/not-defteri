@@ -45,3 +45,35 @@ export function isaretToplami(ders: Ders, ogrenciId: string, kapali: (tarih: str
 
 export const kodKullaniliyor = (veri: Veri, harf: string, tur: Tur = 'devam') =>
   veri.dersler.some(d => Object.values(d[tur] ?? {}).some(gun => Object.values(gun).some(l => l.includes(harf))))
+
+const gelmedi = (ders: Pick<Ders, 'devam'>, tarih: string, ogrenciId: string) => !!ders.devam?.[tarih]?.[ogrenciId]?.includes('D')
+
+/**
+ * Tarihli temrinde, devamsızlık çizelgesinde o gün D işaretli öğrenci Devamsız (D) yazılır. Yalnız değişen
+ * işaretlere bakılır: D yeni konduysa ya da temrinin tarihi yeni girildiyse yazılır, öğretmenin elle
+ * değiştirdiği kod sonraki kayıtlarda yeniden yazılmaz. D kalkınca (ya da tarih değişince) puanı
+ * girilmemiş D de kalkar. Tarihsiz temrinde kod öğretmence elle girilir.
+ */
+export function temrinDevamsizlari(yeni: Ders, eski: Ders | undefined) {
+  for (const t of yeni.temrinler) {
+    const eskiTarih = eski?.temrinler.find(x => x.id === t.id)?.tarih ?? ''
+    const ogrenciler = new Set([
+      ...Object.keys(yeni.devam?.[t.tarih] ?? {}),
+      ...Object.keys((eski && eski.devam?.[t.tarih]) ?? {}),
+      ...Object.keys((eski && eski.devam?.[eskiTarih]) ?? {}),
+    ])
+    for (const o of ogrenciler) {
+      const simdi = !!t.tarih && gelmedi(yeni, t.tarih, o)
+      const once = !!eskiTarih && !!eski && gelmedi(eski, eskiTarih, o)
+      if (simdi === once) continue
+      const kayitlar = (yeni.kayitlar[t.id] ??= {})
+      const k = kayitlar[o]
+      if (simdi) {
+        if (!k?.kod) kayitlar[o] = { ...k, kod: 'D' }
+      } else if (k?.kod === 'D' && k.puan === undefined && !Object.keys(k.olcut ?? {}).length) {
+        delete kayitlar[o]
+      }
+      if (!Object.keys(kayitlar).length) delete yeni.kayitlar[t.id]
+    }
+  }
+}

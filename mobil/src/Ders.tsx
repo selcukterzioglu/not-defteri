@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { kilitliMi, sekmeAcik } from '@ortak/hesap'
+import { temrinDevamsizlari } from '@ortak/devam'
 import type { Ders, Ogrenci, SecmeliSekme, Veri } from '@ortak/model'
 import { siniftakiler } from '@ortak/yil'
 import { Haftalik } from './Haftalik'
@@ -49,6 +50,7 @@ export function DersEkrani({ veri, ders, kaydet, kapat }: { veri: Veri; ders: De
     setTaslak(onceki => {
       const yeni = structuredClone(onceki ?? ders)
       islem(yeni)
+      temrinDevamsizlari(yeni, onceki ?? ders)
       return yeni
     })
   }
@@ -58,6 +60,7 @@ export function DersEkrani({ veri, ders, kaydet, kapat }: { veri: Veri; ders: De
     if (kilitli) return
     const yeni = structuredClone(ders)
     islem(yeni)
+    temrinDevamsizlari(yeni, ders)
     kaydet(yeni)
   }
 

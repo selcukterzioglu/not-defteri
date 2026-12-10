@@ -237,6 +237,11 @@ function TemrinDuzenle({ kilitli, ayarlar, ilk, ikili, ders, sinif, dersiDegisti
             </label>
           )}
         </fieldset>
+        <p className="ipucu">
+          {temrin.tarih
+            ? 'Devamsızlık çizelgesinde bu gün D işaretli öğrenciler bu temrine Devamsız (D) olarak yazılır.'
+            : 'Tarih girilirse devamsızlık çizelgesinde o gün D işaretli öğrenciler Devamsız (D) olarak yazılır; tarih yoksa kodları elle girin.'}
+        </p>
       </section>
 
       <fieldset className="kilit" disabled={kilitli}>

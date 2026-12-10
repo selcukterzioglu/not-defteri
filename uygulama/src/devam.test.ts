@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { cizelgeKodlari, isaretToplami, VARSAYILAN_GOREVLER, isaretle, kodHatasi, kodKullaniliyor } from './devam'
+import { cizelgeKodlari, isaretToplami, VARSAYILAN_GOREVLER, isaretle, kodHatasi, kodKullaniliyor, temrinDevamsizlari } from './devam'
+import type { Ders, Temrin } from './model'
 import { denemeVerisi } from './deneme'
 
 const veri = () => {
@@ -61,5 +62,37 @@ describe('temizlik', () => {
     expect(isaretToplami(v.dersler[0], 'o0', undefined, 'temizlik')).toEqual({ S: 2, D: 1 })
     expect(kodKullaniliyor(v, 'S', 'temizlik')).toBe(true)
     expect(kodKullaniliyor(v, 'S')).toBe(false)
+  })
+})
+
+describe('temrine devamsızlık', () => {
+  const temrin = (tarih: string): Temrin => ({ id: 't', ad: 'T', tarih, grup: 1, olcutler: [] })
+  const ders = (tarih: string, devam: Ders['devam'] = {}, kayit: Ders['kayitlar'][string] = {}): Ders =>
+    ({ id: 'd', yil: '2026-2027', donem: 1, sinifId: 's', ad: 'Atölye', temrinler: [temrin(tarih)], notlar: {}, kayitlar: { t: kayit }, devam })
+  const isle = (yeni: Ders, eski: Ders) => { temrinDevamsizlari(yeni, eski); return yeni.kayitlar.t }
+
+  it('o gün D olan öğrenci temrine Devamsız yazılır; G ve R yazılmaz', () => {
+    expect(isle(ders('2026-12-10', { '2026-12-10': { a: ['D'], b: ['G'], c: ['R'] } }), ders('2026-12-10'))).toEqual({ a: { kod: 'D' } })
+  })
+  it('tarihsiz temrine yazılmaz', () => {
+    expect(isle(ders('', { '2026-12-10': { a: ['D'] } }), ders(''))).toEqual({})
+  })
+  it('tarih sonradan girilince o günün devamsızları yazılır', () => {
+    const devam = { '2026-12-10': { a: ['D'] } }
+    expect(isle(ders('2026-12-10', devam), ders('', devam))).toEqual({ a: { kod: 'D' } })
+  })
+  it('elle girilmiş kodu ve öğretmenin kaldırdığı D\'yi yeniden yazmaz', () => {
+    const devam = { '2026-12-10': { a: ['D'], b: ['D'] } }
+    expect(isle(ders('2026-12-10', devam, { a: { kod: 'R' } }), ders('2026-12-10', { '2026-12-10': {} }))).toEqual({ a: { kod: 'R' }, b: { kod: 'D' } })
+    // Değişmeyen devamsızlık kaydı, öğretmenin sildiği D'yi geri getirmez
+    expect(isle(ders('2026-12-10', devam, {}), ders('2026-12-10', devam))).toEqual({})
+  })
+  it('D kalkınca puansız D kalkar, puan girilmişse kalır', () => {
+    const eski = ders('2026-12-10', { '2026-12-10': { a: ['D'], b: ['D'] } })
+    expect(isle(ders('2026-12-10', { '2026-12-10': {} }, { a: { kod: 'D' }, b: { kod: 'D', puan: 60 } }), eski)).toEqual({ b: { kod: 'D', puan: 60 } })
+  })
+  it('tarih değişince eski günün puansız D\'si kalkar, yeni günün devamsızı yazılır', () => {
+    const devam = { '2026-12-03': { a: ['D'] }, '2026-12-10': { b: ['D'] } }
+    expect(isle(ders('2026-12-10', devam, { a: { kod: 'D' } }), ders('2026-12-03', devam))).toEqual({ b: { kod: 'D' } })
   })
 })
