@@ -1,12 +1,13 @@
 import { bilgiVer, onayIste } from './ileti'
 import { Fragment, useState } from 'react'
 import { bicimle, ikiUygulamaVar, temrinSonucu, uygulama } from './hesap'
-import { yeniId, type Ders, type Grup, type Kod, type Sinif, type Temrin, type TemrinKaydi, type Veri } from './model'
+import { yeniId, type Ders, type Grup, type Sinif, type Temrin, type TemrinKaydi, type TemrinKodu, type Veri } from './model'
 import { Hucre, type Degistir } from './ortak'
 import { ayrilabilir, useTaslak } from './taslak'
 import { TemrinAktar } from './TemrinAktar'
 import { CizelgeOnizleme, OGRENCI_SUTUNLARI, ogrenciHucreleri } from './Yazdirma'
-import { KodAciklamasi, KodKarti } from './KodAciklamasi'
+import { sifirSayilir } from './deger'
+import { KodAciklamasi, KodKarti, TEMRIN_KODLARI, temrinKodRengi } from './KodAciklamasi'
 import { Araclar, OgrenciAdi, OgrenciSatirlari, Rozet, useArama } from './arayuz'
 import { SabitTablo } from './SabitTablo'
 import { Simge } from './Simge'
@@ -35,8 +36,8 @@ export function Temrinler({ kilitli, veri, ders, sinif, degistir }: Ozellik) {
   const hucreMetni = (t: Temrin, ogrenciId: string) => {
     const k = ders.kayitlar[t.id]?.[ogrenciId]
     const sonuc = temrinSonucu(t, k)
-    // Devamsız olup puan alan öğrencide ikisi birlikte görünür
-    return k?.kod === 'D' ? (sonuc ? `${bicimle(sonuc)} (D)` : 'D') : (k?.kod ?? bicimle(sonuc))
+    // Devamsız ya da deney yapmamış olup puan alan öğrencide ikisi birlikte görünür
+    return k?.kod && sifirSayilir(k.kod) ? (sonuc ? `${bicimle(sonuc)} (${k.kod})` : k.kod) : (k?.kod ?? bicimle(sonuc))
   }
 
   if (acik) {
@@ -58,7 +59,7 @@ export function Temrinler({ kilitli, veri, ders, sinif, degistir }: Ozellik) {
           ...hucreler,
           ...gruplar.flatMap(g => [...grupta(g).map(t => hucreMetni(t, o.id)), bicimle(uygulama(ders, o.id, g))]),
         ])}
-        ek={<KodAciklamasi />} />
+        ek={<KodAciklamasi temrin />} />
     )
   }
 
@@ -69,8 +70,8 @@ export function Temrinler({ kilitli, veri, ders, sinif, degistir }: Ozellik) {
     if (!k?.kod) return sonuc === null ? <span className="yok">—</span> : <strong>{bicimle(sonuc)}</strong>
     return (
       <>
-        {k.kod === 'D' && sonuc ? <strong>{bicimle(sonuc)} </strong> : null}
-        <b className={`kod ${k.kod === 'D' ? 'kod-d' : k.kod === '-' ? '' : 'kod-r'}`}>{k.kod}</b>
+        {sifirSayilir(k.kod) && sonuc ? <strong>{bicimle(sonuc)} </strong> : null}
+        <b className={`kod ${temrinKodRengi(k.kod)}`}>{k.kod}</b>
       </>
     )
   }
@@ -144,7 +145,7 @@ export function Temrinler({ kilitli, veri, ders, sinif, degistir }: Ozellik) {
           </tbody>
         </table>
       </SabitTablo>
-      <KodKarti />
+      <KodKarti temrin />
     </>
   )
 }
@@ -200,7 +201,7 @@ function TemrinDuzenle({ kilitli, ayarlar, ilk, ikili, ders, sinif, dersiDegisti
           const puanlar = olcutlu ? temrin.olcutler.map(x => k?.olcut?.[x.id]) : [k?.puan]
           return [...hucreler, ...puanlar.map(p => bicimle(p ?? null)), k?.kod ?? '', bicimle(temrinSonucu(temrin, k))]
         })}
-        ek={<KodAciklamasi />} />
+        ek={<KodAciklamasi temrin />} />
     )
   }
 
@@ -301,11 +302,11 @@ function TemrinDuzenle({ kilitli, ayarlar, ilk, ikili, ders, sinif, dersiDegisti
                     <td className="ayrac">
                       <select disabled={!!o.ayrildi} aria-label={`${o.ad} kod`} value={k?.kod ?? ''}
                         onChange={e => kayitDegistir(o.id, y => {
-                          if (e.target.value) y.kod = e.target.value as Kod
+                          if (e.target.value) y.kod = e.target.value as TemrinKodu
                           else delete y.kod
                         })}>
                         <option value="">-</option>
-                        {['D', 'R', 'İ', 'F'].map(x => <option key={x}>{x}</option>)}
+                        {TEMRIN_KODLARI.map(([x, ad]) => <option key={x} value={x} title={ad}>{x}</option>)}
                       </select>
                     </td>
                     <td className="sonuc"><Rozet not={temrinSonucu(temrin, k)} /></td>
@@ -316,7 +317,7 @@ function TemrinDuzenle({ kilitli, ayarlar, ilk, ikili, ders, sinif, dersiDegisti
           </table>
         </fieldset>
       </SabitTablo>
-      <KodKarti />
+      <KodKarti temrin />
     </div>
   )
 }

@@ -18,6 +18,10 @@ describe('uygulama ortalaması', () => {
   it('puansız D ve 0 sıfır olarak katılır', () => {
     expect(uygulama(ders(bes, { '1': { puan: 90 }, '2': { kod: 'D' }, '3': { puan: 0 } }), 'a', 1)).toBe(30)
   })
+  it('puansız DY (deney yapmadı) sıfır olarak katılır, puan girilmişse puan geçerlidir', () => {
+    expect(uygulama(ders(bes, { '1': { puan: 90 }, '2': { kod: 'DY' } }), 'a', 1)).toBe(45)
+    expect(uygulama(ders(bes, { '1': { puan: 90 }, '2': { kod: 'DY', puan: 70 } }), 'a', 1)).toBe(80)
+  })
   it('D olup puan girilmişse puan geçerlidir', () => {
     expect(uygulama(ders(bes, { '1': { puan: 90 }, '2': { kod: 'D', puan: 70 } }), 'a', 1)).toBe(80)
   })

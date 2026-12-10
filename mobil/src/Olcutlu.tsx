@@ -1,19 +1,22 @@
 // Temrin ve performansın ortak girişi: öğrenci listesi, pencerede toplam ve ölçüt ölçüt puan.
 import { useState, type ReactNode } from 'react'
-import { katilmaz } from '@ortak/deger'
+import { katilmaz, sifirSayilir } from '@ortak/deger'
 import { bicimle } from '@ortak/hesap'
-import type { Kod, Ogrenci, Olcut } from '@ortak/model'
+import type { Ogrenci, Olcut, TemrinKodu } from '@ortak/model'
 import { dagit, enYuksek, perfToplami } from '@ortak/performans'
-import { Ozet, Panel, PuanKarti, kodRengi } from './Giris'
+import { KODLAR, Ozet, Panel, PuanKarti, kodRengi } from './Giris'
 
-export interface Kayit { kod?: Kod; puan?: number; olcut?: Record<string, number> }
+export interface Kayit { kod?: TemrinKodu; puan?: number; olcut?: Record<string, number> }
+
+/** Temrinde Devamsız'ın yanında DY: deney yapmadı. */
+const TEMRIN_KODLARI: [TemrinKodu, string][] = [KODLAR[0], ['DY', 'Deney yapmadı'], ...KODLAR.slice(1)]
 
 /**
  * `dagitilir`: performansta toplam seçilince ölçütlere ağırlıklarıyla dağıtılır;
  * temrinde ölçütler tek tek girilir. Ölçüt yoksa 100 üzerinden tek puan girilir.
  */
-export function Olcutlu({ ogrenciler, olcutler, dagitilir, baslik, kayit, sonuc, yaz, ust }: {
-  ogrenciler: Ogrenci[]; olcutler: Olcut[]; dagitilir: boolean; baslik: string
+export function Olcutlu({ ogrenciler, olcutler, dagitilir, temrin, baslik, kayit, sonuc, yaz, ust }: {
+  ogrenciler: Ogrenci[]; olcutler: Olcut[]; dagitilir: boolean; temrin?: boolean; baslik: string
   kayit: (id: string) => Kayit
   sonuc: (id: string) => number | null
   yaz: (id: string, degisiklik: (k: Kayit) => void) => void
@@ -26,7 +29,7 @@ export function Olcutlu({ ogrenciler, olcutler, dagitilir, baslik, kayit, sonuc,
   const sinir = olcutler.length ? enYuksek(olcutler) : 100
   const toplam = olcutler.length ? perfToplami(olcutler, k.olcut) ?? undefined : k.puan
   // R, İ, F ve - ortalamaya katılmaz; masaüstündeki gibi puan girişi kapanır
-  const kapali = !!k.kod && k.kod !== 'D'
+  const kapali = !!k.kod && !sifirSayilir(k.kod)
 
   const toplamYaz = (p: number | undefined) => ogrenci && yaz(ogrenci.id, y => {
     if (olcutler.length) y.olcut = p === undefined ? {} : dagit(p, olcutler)
@@ -56,8 +59,8 @@ export function Olcutlu({ ogrenciler, olcutler, dagitilir, baslik, kayit, sonuc,
                 )}
               </div>
               <button className={`puan-kutusu ${katilmaz(y.kod) || y.kod === '-' ? kodRengi(y.kod) : s !== null && s < 50 ? 'kirmizi' : ''}`}>
-                {y.kod && y.kod !== 'D' ? y.kod : s === null ? '—' : bicimle(s)}
-                {y.kod === 'D' && <b className="kod kirmizi">D</b>}
+                {y.kod && !sifirSayilir(y.kod) ? y.kod : s === null ? '—' : bicimle(s)}
+                {sifirSayilir(y.kod) && <b className={`kod ${kodRengi(y.kod)}`}>{y.kod}</b>}
               </button>
             </article>
           )
@@ -67,7 +70,7 @@ export function Olcutlu({ ogrenciler, olcutler, dagitilir, baslik, kayit, sonuc,
       <Panel ogrenciler={ogrenciler} sira={sira} baslik={baslik} tam
         git={a => setSecili(ogrenciler[sira + a]?.id)} kapat={() => setSecili(undefined)}
         ozet={ogrenci && (
-          <Ozet kod={k.kod} puan={toplam} enFazla={sinir}
+          <Ozet kod={k.kod} puan={toplam} enFazla={sinir} kodlar={temrin ? TEMRIN_KODLARI : undefined}
             kodSec={kod => yaz(ogrenci.id, y => { if (kod) y.kod = kod; else delete y.kod })}
             tumuTam={() => yaz(ogrenci.id, y => {
               if (olcutler.length) y.olcut = Object.fromEntries(olcutler.map(o => [o.id, o.puan]))

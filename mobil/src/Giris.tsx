@@ -1,13 +1,14 @@
 // Puan ve kod girişi: telefonda tam ekran, tablette sağda duran bölme.
 import { useContext, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { bicimle } from '@ortak/hesap'
+import { sifirSayilir } from '@ortak/deger'
 import type { Kod, Ogrenci } from '@ortak/model'
 import { Simge, useGeri, useGenis } from './ortak'
 import { Avatar, ProfilAc } from './Profil'
 
 export const KODLAR: [Kod, string][] = [['D', 'Devamsız'], ['R', 'Raporlu'], ['İ', 'İzinli'], ['F', 'Faaliyet'], ['-', 'Kod yok']]
 
-export const kodRengi = (k: string | undefined) => (k === 'D' ? 'kirmizi' : k === 'G' ? 'mavi' : k === '-' || !k ? '' : 'sari')
+export const kodRengi = (k: string | undefined) => (k === 'D' ? 'kirmizi' : k === 'DY' ? 'sari' : k === 'G' ? 'mavi' : k === '-' || !k ? '' : 'sari')
 
 /**
  * Öğrenci penceresinin kabı. `ozet`: başlık kartının içinde duran kod ve toplam satırı.
@@ -67,7 +68,7 @@ export function Ozet<K extends string = Kod>({ kod, kodSec, puan, enFazla, tumuT
             onClick={() => kodSec(kod === k ? undefined : k)}>{k}</button>
         ))}
         <b>{puan === undefined ? '—' : bicimle(puan)}/{bicimle(enFazla)}</b>
-        <button className="tumu-tam" disabled={!!kod && kod !== 'D'} onClick={tumuTam}>Tümü Tam</button>
+        <button className="tumu-tam" disabled={!!kod && !sifirSayilir(kod)} onClick={tumuTam}>Tümü Tam</button>
       </div>
       <div className="doluluk"><span style={{ width: `${((puan ?? 0) / enFazla) * 100}%` }} /></div>
     </>

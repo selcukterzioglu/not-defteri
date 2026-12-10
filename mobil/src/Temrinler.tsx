@@ -33,7 +33,7 @@ export function Temrinler({ veri, ders, ogrenciler, tumu, degistir, kilitli, tan
   const girilen = tumu.filter(o => temrinSonucu(temrin, ders.kayitlar[temrin.id]?.[o.id]) !== null).length
   return (
     <>
-      <Olcutlu key={temrin.id} ogrenciler={ogrenciler} olcutler={temrin.olcutler} dagitilir={false} baslik={temrin.ad}
+      <Olcutlu key={temrin.id} ogrenciler={ogrenciler} olcutler={temrin.olcutler} dagitilir={false} temrin baslik={temrin.ad}
         kayit={o => ders.kayitlar[temrin.id]?.[o] ?? {}}
         sonuc={o => temrinSonucu(temrin, ders.kayitlar[temrin.id]?.[o])}
         yaz={(o, degisiklik) => degistir(d => degisiklik(((d.kayitlar[temrin.id] ??= {})[o] ??= {})))}

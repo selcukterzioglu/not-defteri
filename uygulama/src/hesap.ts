@@ -1,16 +1,16 @@
-import { degerPuani } from './deger'
+import { degerPuani, sifirSayilir } from './deger'
 import type { Ders, Grup, SecmeliSekme, Temrin, TemrinKaydi, Veri } from './model'
 import { performansNotu, yaziliNotu } from './performans'
 
 
 export function temrinSonucu(temrin: Temrin, kayit: TemrinKaydi | undefined): number | null {
   if (!kayit) return null
-  if (kayit.kod && kayit.kod !== 'D') return null
+  if (kayit.kod && !sifirSayilir(kayit.kod)) return null
   const girilen = (temrin.olcutler.length ? temrin.olcutler.map(o => kayit.olcut?.[o.id]) : [kayit.puan])
     .filter(p => p !== undefined)
   if (girilen.length) return girilen.reduce((a, b) => a + b, 0)
-  // Devamsız öğrenci temrini sonradan yazabilir: puan yoksa 0
-  return degerPuani(kayit.kod)
+  // Devamsız ya da deney yapmayan öğrenci temrini sonradan yazabilir: puan yoksa 0
+  return sifirSayilir(kayit.kod) ? 0 : null
 }
 
 export function ortalama(degerler: (number | null)[]): number | null {

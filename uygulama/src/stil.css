@@ -269,6 +269,7 @@ th.yazili button, .tablo th.temrin button { display: flex; justify-content: cent
 .kod-d { background: var(--sari-soft); color: var(--turuncu); }
 .kod-r { background: var(--mavi-soft); color: var(--mavi); }
 .kod-g { background: var(--kirmizi-soft); color: var(--kirmizi); }
+.kod.kod-uzun { width: auto; min-width: 1.2rem; padding: 0 .2rem; }
 
 /* Genel kurallardan sonra gelmesi gerekenler */
 .tablo th.temrin button { width: auto; margin: .4rem auto 0; }
