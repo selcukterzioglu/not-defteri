@@ -53,6 +53,8 @@ export function SabitTablo({ kutu: disKutu, tamEkran, children }: { kutu?: RefOb
     }
   }, [kutu])
 
+  useEffect(() => imleciIzle(kutu.current!), [kutu])
+
   /** Sabit sütunların dışında görünen alan kadar, biraz örtüşmeyle ilerler. */
   const sayfa = (yon: 1 | -1) => {
     const k = kutu.current!
@@ -81,4 +83,62 @@ export function SabitTablo({ kutu: disKutu, tamEkran, children }: { kutu?: RefOb
       )}
     </div>
   )
+}
+
+const SABIT = '.sira, .sabit-no, .ad'
+
+/**
+ * Son gelinen hücrenin (fareyle ya da klavyeyle; yoksa seçim kutusu açık olanın) öğrenci adı ve sütun
+ * başlığı işaretlenir. İşaret data-imlec ile konur: React sınıfları yenilese de silinmez. Sütun, yan yana
+ * birleşen tatil hücreleri sırayı kaydırdığından konuma göre bulunur.
+ */
+function imleciIzle(kutu: HTMLElement) {
+  let ustunde: HTMLTableCellElement | null = null
+  let odakta: HTMLTableCellElement | null = null
+  let etkin: HTMLTableCellElement | null = null
+  const hucre = (hedef: EventTarget | null) => {
+    const td = hedef instanceof Element ? hedef.closest<HTMLTableCellElement>('tbody td') : null
+    return td && kutu.contains(td) && !td.matches(SABIT) && td.rowSpan === 1 ? td : null
+  }
+  function guncelle() {
+    kutu.querySelectorAll('[data-imlec]').forEach(e => e.removeAttribute('data-imlec'))
+    const td = etkin ?? hucre(kutu.querySelector('tbody td [aria-expanded=true]'))
+    if (!td?.isConnected) return
+    const tr = td.parentElement as HTMLTableRowElement
+    tr.querySelectorAll(`:scope > :is(${SABIT})`).forEach(e => e.setAttribute('data-imlec', ''))
+    const { left, right } = td.getBoundingClientRect()
+    const orta = (left + right) / 2
+    tr.closest('table')?.tHead?.querySelectorAll<HTMLElement>(`th:not(${SABIT})`).forEach(th => {
+      const r = th.getBoundingClientRect()
+      if (r.left <= orta && orta < r.right) th.setAttribute('data-imlec', '')
+    })
+  }
+  // Klavyeyle gezerken tablo kayınca duran farenin altına gelen hücre sayılmaz: yalnız fare hareketi
+  let fare = ''
+  const uzerinde = (e: PointerEvent) => {
+    const yer = `${e.clientX},${e.clientY}`
+    const td = hucre(e.target)
+    if (yer === fare || td === ustunde) return
+    fare = yer
+    ustunde = td
+    etkin = ustunde ?? odakta
+    guncelle()
+  }
+  const ayrildi = () => { ustunde = null; etkin = odakta; guncelle() }
+  const odak = (e: FocusEvent) => { odakta = hucre(e.target); etkin = odakta ?? ustunde; guncelle() }
+  const odakGitti = () => { odakta = null; etkin = ustunde; guncelle() }
+  // Seçim kutusu açılıp kapanınca da yenilenir; odak kutuya geçse de hücre işaretli kalır
+  const kutuIzle = new MutationObserver(guncelle)
+  kutuIzle.observe(kutu, { subtree: true, attributeFilter: ['aria-expanded'] })
+  kutu.addEventListener('pointermove', uzerinde)
+  kutu.addEventListener('pointerleave', ayrildi)
+  kutu.addEventListener('focusin', odak)
+  kutu.addEventListener('focusout', odakGitti)
+  return () => {
+    kutuIzle.disconnect()
+    kutu.removeEventListener('pointermove', uzerinde)
+    kutu.removeEventListener('pointerleave', ayrildi)
+    kutu.removeEventListener('focusin', odak)
+    kutu.removeEventListener('focusout', odakGitti)
+  }
 }

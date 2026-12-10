@@ -325,6 +325,12 @@ small.ayrildi { display: block; margin-left: 2.35rem; color: var(--kirmizi); fon
 .sabit-kutu .tablo .sabit-no { left: 0; box-sizing: border-box; width: 3.4rem; min-width: 3.4rem; }
 .sabit-kutu .tablo .ad { left: 3.4rem; border-right: 2px solid var(--cizgi-2); white-space: nowrap; }
 .sabit-kutu .tablo tr.ayrilan td.sabit-no, .sabit-kutu .tablo tr.ayrilan td.ad { background: var(--zemin-2); }
+/* Üzerinde durulan hücrenin öğrencisi ve sütunu */
+.tablo tbody tr > [data-imlec] { background: var(--vurgu-soft) !important; }
+.tablo tbody tr > [data-imlec], .tablo tbody tr > [data-imlec] .ad-dugmesi { color: var(--vurgu-yazi) !important; }
+.tablo tbody tr > td.ad[data-imlec] { box-shadow: inset 3px 0 0 var(--vurgu); }
+.tablo thead th[data-imlec] { background: var(--vurgu) !important; }
+.tablo thead th[data-imlec], .tablo thead th[data-imlec] :is(button, span, small) { color: var(--vurgu-ustu) !important; }
 .ayrilan-basligi th span { position: sticky; left: .6rem; }
 .devam-tablo .avatar { display: none; }
 .devam-tablo small.ayrildi { margin-left: 0; }
