@@ -7,14 +7,23 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+// Sürüm masaüstü uygulamasıyla aynıdır (uygulama/package.json); Play'in sürüm kodu ondan türetilir: 1.2.1 → 10201
+def surum = new groovy.json.JsonSlurper().parse(rootProject.file('../../uygulama/package.json')).version
+def surumKodu = surum.tokenize('.').collect { it as int }.with { it[0] * 10000 + it[1] * 100 + it[2] }
+
+// Yükleme anahtarı depo dışında durur; yoksa yayın paketi imzasız üretilir
+def anahtarDosyasi = new File(System.getProperty('user.home'), '.android-anahtarlar/not-defteri.properties')
+def anahtar = new Properties()
+if (anahtarDosyasi.exists()) anahtarDosyasi.withInputStream { anahtar.load(it) }
+
 android {
     namespace = "com.selcukterzioglu.notdefteri"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "com.selcukterzioglu.notdefteri"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode surumKodu
+        versionName surum
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -22,8 +31,19 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            if (anahtar.storeFile) {
+                storeFile file(anahtar.storeFile)
+                storePassword anahtar.storePassword
+                keyAlias anahtar.keyAlias
+                keyPassword anahtar.keyPassword
+            }
+        }
+    }
     buildTypes {
         release {
+            if (anahtar.storeFile) signingConfig signingConfigs.release
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }

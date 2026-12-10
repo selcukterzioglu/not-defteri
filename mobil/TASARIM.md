@@ -69,9 +69,18 @@ Yıllık plan ve koordinatörlük dışında masaüstündeki işler telefonda da
 ## Henüz yok
 - Çıktılar (yazdırma, PDF, Excel) yalnız bilgisayarda.
 - Performansta elle düzeltilmiş ölçütlerin üstüne yeni toplam yazınca masaüstü sorar; mobil henüz sormuyor.
-- Uygulama simgesi, açılış ekranı, gizlilik politikası, imzalı paket (AAB).
 - Taslak, Android uygulamayı arka planda kapatırsa kaybolur (yalnız "Kaydet" denenler kalıcıdır).
 
 ## Çalıştırma
 `PATH=/usr/bin:$PATH JAVA_HOME=/opt/android-studio/jbr ANDROID_HOME=~/Android/Sdk npm run apk`
 → `android/app/build/outputs/apk/debug/app-debug.apk` (`adb install -r`). Tarayıcıda: `npm run dev`.
+
+## Google Play (10.12.2026)
+- Simge: masaüstündeki beyaz defter, mor (#5856D6) zemin; uyarlanabilir simge vektör (`drawable/ic_launcher_foreground.xml`), tek renkli
+  (Android 13 temalı simge) aynı çizim. Açılış ekranı Android 12 SplashScreen ile aynı simge ve renk; eski splash.png'ler kaldırıldı.
+- Sürüm `uygulama/package.json`'dan okunur; sürüm kodu = büyük·10000 + küçük·100 + yama (1.2.1 → 10201).
+- Yükleme anahtarı depo dışında: `~/.android-anahtarlar/not-defteri-yukleme.jks` ve `not-defteri.properties`. Yoksa yayın paketi imzasız
+  çıkar. Anahtar kaybolursa Play Console'dan yükleme anahtarı sıfırlanabilir (Play Uygulama İmzalama açıkken).
+- Yayın paketi: `./gradlew bundleRelease` → `app/build/outputs/bundle/release/app-release.aab`. Yayında WebView hata ayıklaması kapalı
+  (Capacitor yalnız debuggable pakette açar).
+- Mağaza metinleri, görseller, gizlilik politikası ve Play Console form yanıtları: `mobil/play/`.
