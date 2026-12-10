@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { kaydedici, type KayitDurumu } from './kayit'
-import { dosyaKasasi } from './kasa'
+import { BozukDosya, dosyaKasasi } from './kasa'
 
 describe('sıralı kayıt', () => {
   it('yazma sürerken gelenlerden yalnız sonuncusu, sırayla yazılır', async () => {
@@ -46,5 +46,14 @@ describe('dosya kasası', () => {
     kod = 500
     await expect(k.oku('abc')).rejects.toThrow()
     await expect(k.yaz('abc', '{}')).rejects.toThrow()
+  })
+  it('okunamayan dosyayı yedek zamanıyla bildirir, yedekten açmada başlatıcının açıklamasını verir', async () => {
+    const k = dosyaKasasi('gizli', async yol => String(yol).includes('yedekten')
+      ? new Response('Okunabilen bir yedek bulunamadı.', { status: 404 })
+      : Response.json({ bozuk: true, yedek: '2026-12-10T09:29:00+03:00' }, { status: 409 }))
+    const hata = await k.oku('abc').catch(e => e)
+    expect(hata).toBeInstanceOf(BozukDosya)
+    expect(hata).toMatchObject({ ad: 'abc', yedek: new Date('2026-12-10T06:29:00Z') })
+    await expect(k.yedektenAc('abc')).rejects.toThrow('Okunabilen bir yedek bulunamadı.')
   })
 })

@@ -1,7 +1,7 @@
 import { bilgiVer, onayIste } from './ileti'
 import { useEffect, useState } from 'react'
 import { anahtarlaGir, girisYap, kurtarmaylaGir, parolaylaGir, profilEkle, profiller, profilSil, profilYukle, type Oturum, type Profil } from './depo'
-import { kasa } from './kasa'
+import { BozukDosya, kasa, yedektenAc } from './kasa'
 import { Pencere } from './Pencere'
 import { ParolaOlcutleri } from './ParolaOlcutleri'
 import { parolaKurali } from './sifre'
@@ -21,13 +21,14 @@ const mesaj = (e: unknown) => (e instanceof Error ? e.message : String(e))
 const parolaHatasi = (parola: string, tekrar: string) => parolaKurali(parola) || (parola !== tekrar ? 'Parolalar aynı değil.' : '')
 
 type Acik = { tur: 'yeni' } | { tur: 'yedek' } | { tur: 'sartlar' } | { tur: 'parola' | 'anahtar' | 'sil'; profil: Profil }
+  | { tur: 'bozuk'; profil: Profil; hata: BozukDosya }
 
 export function Giris({ gir, kapat }: { gir: (o: Oturum) => void; kapat?: () => void }) {
   const [liste, setListe] = useState<Profil[]>()
-  const [okunamadi, setOkunamadi] = useState('')
+  const [okunamadi, setOkunamadi] = useState<unknown>()
   const [acik, setAcik] = useState<Acik>()
   const [yeni, setYeni] = useState<{ oturum: Oturum; kurtarma: string }>()
-  const yenile = () => profiller().then(setListe, e => setOkunamadi(mesaj(e)))
+  const yenile = () => profiller().then(setListe, e => setOkunamadi(e ?? 'Bilinmeyen hata'))
   useEffect(() => void yenile(), [])
   /** Yeni verilen anahtar gösterilmeden uygulamaya geçilmez. */
   const ac = (oturum: Oturum) => (oturum.yeniAnahtar ? anahtarGoster({ oturum, kurtarma: oturum.yeniAnahtar }) : gir(oturum))
@@ -43,7 +44,8 @@ export function Giris({ gir, kapat }: { gir: (o: Oturum) => void; kapat?: () => 
       if (oturum) ac(oturum)
       else setAcik({ tur: 'anahtar', profil })
     } catch (e) {
-      bilgiVer(mesaj(e))
+      if (e instanceof BozukDosya) setAcik({ tur: 'bozuk', profil, hata: e })
+      else bilgiVer(mesaj(e))
     }
   }
 
@@ -60,10 +62,15 @@ export function Giris({ gir, kapat }: { gir: (o: Oturum) => void; kapat?: () => 
   if (okunamadi || yeni || !liste) {
     return (
       <main className="giris">
-        {okunamadi ? (
+        {okunamadi instanceof BozukDosya ? (
+          <section className="kart dolgu giris-kutu">
+            <h1>Kayıtlar okunamadı</h1>
+            <BozukUyarisi hata={okunamadi} acildi={() => { setOkunamadi(undefined); void yenile() }} />
+          </section>
+        ) : okunamadi ? (
           <section className="kart dolgu giris-kutu" role="alert">
             <h1>Kayıtlar okunamadı</h1>
-            <p className="uyari">{okunamadi}</p>
+            <p className="uyari">{mesaj(okunamadi)}</p>
             <p className="ipucu">Hiçbir dosya değiştirilmedi. Sayfayı yenileyin; sürerse programı kapatıp yeniden açın.</p>
           </section>
         ) : yeni && <Kurtarma kurtarma={yeni.kurtarma} devam={() => gir(yeni.oturum)} />}
@@ -116,13 +123,14 @@ export function Giris({ gir, kapat }: { gir: (o: Oturum) => void; kapat?: () => 
 
       {acik && (
         <Pencere key={'profil' in acik ? acik.tur + acik.profil.id : acik.tur} alt={acik.tur === 'sartlar' ? undefined : false} genis={acik.tur === 'sartlar'} kapat={kapatPencere}
-          baslik={acik.tur === 'yeni' ? 'Yeni kullanıcı' : acik.tur === 'yedek' ? 'Yedekten oturum aç' : acik.tur === 'sil' ? 'Kullanıcıyı sil' : acik.tur === 'sartlar' ? 'Kullanım şartları' : acik.profil.ad}
+          baslik={acik.tur === 'yeni' ? 'Yeni kullanıcı' : acik.tur === 'bozuk' ? 'Veri dosyası okunamıyor' : acik.tur === 'yedek' ? 'Yedekten oturum aç' : acik.tur === 'sil' ? 'Kullanıcıyı sil' : acik.tur === 'sartlar' ? 'Kullanım şartları' : acik.profil.ad}
           altBaslik={'profil' in acik ? acik.profil.okul : ''}>
           {acik.tur === 'sartlar' ? <SozlesmeMetni />
             : acik.tur === 'yeni' ? <SozlesmeOnayi><YeniKullanici liste={liste} sifreliAcildi={anahtarGoster} /></SozlesmeOnayi>
             : acik.tur === 'yedek' ? <SozlesmeOnayi><YedektenAc gir={gir} sifreliAcildi={anahtarGoster} /></SozlesmeOnayi>
             : acik.tur === 'parola' ? <ParolaGirisi profil={acik.profil} gir={ac} />
             : acik.tur === 'anahtar' ? <AnahtarGirisi profil={acik.profil} gir={ac} />
+            : acik.tur === 'bozuk' ? <BozukUyarisi hata={acik.hata} acildi={() => { const p = acik.profil; setAcik(undefined); void sec(p) }} />
             : <SilmeOnayi profil={acik.profil} sil={parola => sil(acik.profil, parola)} />}
         </Pencere>
       )}
@@ -203,6 +211,7 @@ function ParolaGirisi({ profil, gir }: { profil: Profil; gir: (o: Oturum) => voi
   const [tekrar, setTekrar] = useState('')
   const [kurtarma, setKurtarma] = useState('')
   const [hata, setHata] = useState('')
+  const [bozuk, setBozuk] = useState<BozukDosya>()
   const [suruyor, setSuruyor] = useState(false)
 
   return (
@@ -217,10 +226,12 @@ function ParolaGirisi({ profil, gir }: { profil: Profil; gir: (o: Oturum) => voi
         if (oturum) return gir(oturum)
         setHata(unuttum ? 'Kurtarma anahtarı yanlış.' : 'Parola yanlış.')
       } catch (e) {
-        setHata(mesaj(e))
+        if (e instanceof BozukDosya) setBozuk(e)
+        else setHata(mesaj(e))
       }
       setSuruyor(false)
     }}>
+      {bozuk && <BozukUyarisi hata={bozuk} acildi={() => { setBozuk(undefined); setHata('Yedek açıldı. Yeniden giriş yapın.') }} />}
       {unuttum && (
         <label className="alan">Kurtarma anahtarı <input value={kurtarma} onChange={e => setKurtarma(e.target.value)} required data-odak autoFocus autoComplete="off" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" /></label>
       )}
@@ -238,6 +249,7 @@ function ParolaGirisi({ profil, gir }: { profil: Profil; gir: (o: Oturum) => voi
 function AnahtarGirisi({ profil, gir }: { profil: Profil; gir: (o: Oturum) => void }) {
   const [anahtar, setAnahtar] = useState('')
   const [hata, setHata] = useState('')
+  const [bozuk, setBozuk] = useState<BozukDosya>()
   const [suruyor, setSuruyor] = useState(false)
   return (
     <form className="giris-formu" onSubmit={async e => {
@@ -249,10 +261,12 @@ function AnahtarGirisi({ profil, gir }: { profil: Profil; gir: (o: Oturum) => vo
         if (oturum) return gir(oturum)
         setHata('Anahtar yanlış.')
       } catch (e) {
-        setHata(mesaj(e))
+        if (e instanceof BozukDosya) setBozuk(e)
+        else setHata(mesaj(e))
       }
       setSuruyor(false)
     }}>
+      {bozuk && <BozukUyarisi hata={bozuk} acildi={() => { setBozuk(undefined); setHata('Yedek açıldı. Yeniden giriş yapın.') }} />}
       <p>Bu kullanıcının saklı anahtarı bulunamadı. Dosya anahtarını bir kez yazın.</p>
       <label className="alan">Dosya anahtarı <input value={anahtar} onChange={e => setAnahtar(e.target.value)} required data-odak autoFocus autoComplete="off" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" /></label>
       {hata && <p className="uyari" role="alert">{hata}</p>}
@@ -339,5 +353,41 @@ function SilmeOnayi({ profil, sil }: { profil: Profil; sil: (parola: string) => 
       {hata && <p className="uyari" role="alert">{hata}</p>}
       <button className="tehlike" disabled={suruyor}>{suruyor ? 'Denetleniyor…' : 'Kullanıcıyı sil'}</button>
     </form>
+  )
+}
+
+/** Bellek düzgün çıkarılmadığında veri dosyası okunamaz; varsa son sağlam günlük yedekten açılır. */
+function BozukUyarisi({ hata, acildi }: { hata: BozukDosya; acildi: () => void }) {
+  const [sorun, setSorun] = useState('')
+  const [suruyor, setSuruyor] = useState(false)
+  const zaman = hata.yedek?.toLocaleString('tr-TR', { dateStyle: 'long', timeStyle: 'short' })
+  return (
+    <div className="giris-formu" role="alert">
+      <p className="uyari">Veri dosyası okunamıyor. Bellek "güvenle kaldır" denmeden çıkarılmış olabilir.</p>
+      {zaman ? (
+        <>
+          <p className="ipucu">
+            Program her gün ilk değişiklikten önce bir yedek alır. Veriler <strong>{zaman}</strong> tarihindeki hâliyle açılabilir;
+            o andan sonra yapılan değişiklikler geri gelmez. Okunamayan dosya, taşınabilirse veri klasöründeki "bozuk" klasöründe saklanır.
+          </p>
+          {sorun && <p className="uyari">{sorun}</p>}
+          <button type="button" className="kaydet" disabled={suruyor} onClick={async () => {
+            setSuruyor(true)
+            setSorun('')
+            try {
+              await yedektenAc(hata.ad)
+              acildi()
+            } catch (e) {
+              setSorun(`Yedekten açılamadı: ${mesaj(e)}`)
+              setSuruyor(false)
+            }
+          }}>{suruyor ? 'Açılıyor…' : 'Yedekten aç'}</button>
+        </>
+      ) : (
+        <p className="ipucu">
+          Okunabilen bir günlük yedek bulunamadı. Elinizde bir yedek dosyası varsa giriş ekranındaki "Yedekten oturum aç / kurtar" ile açabilirsiniz.
+        </p>
+      )}
+    </div>
   )
 }

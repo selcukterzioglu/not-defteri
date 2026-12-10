@@ -163,3 +163,44 @@ func TestAnaKlasor(t *testing.T) {
 		}
 	}
 }
+
+func TestYedektenAc(t *testing.T) {
+	s := yeni(t)
+	api := func(yontem, yol, govde string) *httptest.ResponseRecorder {
+		return iste(s, yontem, "/api/"+yol, govde, "gizli", s.adres)
+	}
+	api("PUT", "dosya/abc", `{"a":1}`)
+	api("PUT", "dosya/abc", `{"a":2}`)
+	if k := api("POST", "yedekten/abc", "").Code; k != http.StatusBadRequest {
+		t.Fatal("sağlam dosya yedekten açılmamalı:", k)
+	}
+	// fsck sonrası gibi boş kalmış dosya
+	os.WriteFile(s.dosya("abc"), nil, 0o600)
+	w := api("GET", "dosya/abc", "")
+	if w.Code != http.StatusConflict || !strings.Contains(w.Body.String(), `"bozuk":true`) || strings.Contains(w.Body.String(), `"yedek":""`) {
+		t.Fatal("bozuk dosya bildirilmeli:", w.Code, w.Body.String())
+	}
+	if k := api("PUT", "dosya/abc", `{"a":3}`).Code; k != http.StatusNoContent {
+		t.Fatal("bozuk dosyanın üzerine yazılabilmeli:", k)
+	}
+	if g, _ := os.ReadFile(s.yedekler("abc")[0]); string(g) != `{"a":1}` {
+		t.Fatal("bozuk içerik yedeğe geçmemeli:", string(g))
+	}
+	os.WriteFile(s.dosya("abc"), []byte(`{"a":`), 0o600)
+	if k := api("POST", "yedekten/abc", "").Code; k != http.StatusNoContent {
+		t.Fatal("yedekten açma:", k)
+	}
+	if g := api("GET", "dosya/abc", "").Body.String(); g != `{"a":1}` {
+		t.Fatal("yedek geri gelmeli:", g)
+	}
+	if bozuk, _ := filepath.Glob(filepath.Join(s.veri, "bozuk", "abc_*.json")); len(bozuk) != 1 {
+		t.Fatal("bozuk dosya saklanmalı:", bozuk)
+	}
+	os.WriteFile(s.dosya("yok"), []byte("x"), 0o600)
+	if w := api("GET", "dosya/yok", ""); w.Code != http.StatusConflict || !strings.Contains(w.Body.String(), `"yedek":""`) {
+		t.Fatal("yedeksiz bozuk dosya:", w.Code, w.Body.String())
+	}
+	if k := api("POST", "yedekten/yok", "").Code; k != http.StatusNotFound {
+		t.Fatal("yedek yoksa açılmamalı:", k)
+	}
+}

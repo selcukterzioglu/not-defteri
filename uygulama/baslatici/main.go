@@ -138,6 +138,10 @@ func (s *sunucu) yedekle(ad string) error {
 	if err != nil {
 		return err
 	}
+	// Yarım kalmış dosya yedeklenmez: sağlam yedeklerin yerini almasın
+	if !json.Valid(eski) {
+		return nil
+	}
 	klasor := filepath.Join(s.veri, "yedekler")
 	if err := os.MkdirAll(klasor, 0o700); err != nil {
 		return err
@@ -163,6 +167,79 @@ func (s *sunucu) yedekler(ad string) []string {
 	return liste
 }
 
+// En yeni okunabilen günlük yedek; yoksa boş.
+func (s *sunucu) sonSaglamYedek(ad string) (yol string, zaman time.Time) {
+	liste := s.yedekler(ad)
+	for i := len(liste) - 1; i >= 0; i-- {
+		icerik, err := os.ReadFile(liste[i])
+		bilgi, hata := os.Stat(liste[i])
+		if err == nil && hata == nil && json.Valid(icerik) {
+			return liste[i], bilgi.ModTime()
+		}
+	}
+	return "", time.Time{}
+}
+
+// Kilit tutulurken çağrılır. Gövde: {"bozuk":true,"yedek":"<yedeğin zamanı ya da boş>"}
+func (s *sunucu) bozukBildir(w http.ResponseWriter, ad string) {
+	yanit := map[string]any{"bozuk": true, "yedek": ""}
+	if yol, zaman := s.sonSaglamYedek(ad); yol != "" {
+		yanit["yedek"] = zaman.Format(time.RFC3339)
+	}
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(http.StatusConflict)
+	json.NewEncoder(w).Encode(yanit)
+}
+
+func saltOkunur(err error) bool {
+	var hata *fs.PathError
+	return errors.As(err, &hata) && (strings.Contains(strings.ToLower(hata.Err.Error()), "read-only") || strings.Contains(strings.ToLower(hata.Err.Error()), "write protected"))
+}
+
+// Okunamayan dosyanın yerine son sağlam yedek konur. Bozuk dosya "bozuk" klasörüne taşınır
+// (taşınamazsa silinir); sağlam dosyanın üzerine yazılmaz.
+func (s *sunucu) yedektenAc(w http.ResponseWriter, ad string) {
+	if !adKurali.MatchString(ad) {
+		http.Error(w, "geçersiz ad", http.StatusBadRequest)
+		return
+	}
+	s.kilit.Lock()
+	defer s.kilit.Unlock()
+	hedef := s.dosya(ad)
+	if icerik, err := os.ReadFile(hedef); err == nil && json.Valid(icerik) {
+		http.Error(w, "Dosya sağlam; yedekten açmaya gerek yok.", http.StatusBadRequest)
+		return
+	}
+	yol, _ := s.sonSaglamYedek(ad)
+	if yol == "" {
+		http.Error(w, "Okunabilen bir yedek bulunamadı.", http.StatusNotFound)
+		return
+	}
+	yedek, err := os.ReadFile(yol)
+	if err == nil {
+		klasor := filepath.Join(s.veri, "bozuk")
+		if os.MkdirAll(klasor, 0o700) != nil ||
+			os.Rename(hedef, filepath.Join(klasor, ad+"_"+time.Now().Format("2006-01-02_150405")+".json")) != nil {
+			if hata := os.Remove(hedef); hata != nil && !errors.Is(hata, fs.ErrNotExist) {
+				err = hata
+			}
+		}
+	}
+	if err == nil {
+		err = guvenliYaz(hedef, yedek)
+	}
+	if err != nil {
+		fmt.Println("Yedekten açılamadı:", err)
+		metin := err.Error()
+		if saltOkunur(err) {
+			metin = "Bellek yalnız okunur durumda, önce onarılmalı (Windows'ta sürücü özelliklerinden hata denetimi, Linux'ta fsck)."
+		}
+		http.Error(w, metin, http.StatusInternalServerError)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
 func (s *sunucu) dosyaIstegi(w http.ResponseWriter, r *http.Request, ad string) {
 	if !adKurali.MatchString(ad) {
 		http.Error(w, "geçersiz ad", http.StatusBadRequest)
@@ -177,8 +254,10 @@ func (s *sunucu) dosyaIstegi(w http.ResponseWriter, r *http.Request, ad string) 
 			w.WriteHeader(http.StatusNoContent)
 			return
 		}
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+		if err != nil || !json.Valid(icerik) {
+			// Bellek düzgün çıkarılmadığında dosya okunamaz ya da yarım kalır; sayfa yedekten açmayı önerir
+			fmt.Println("Okunamadı:", ad, err)
+			s.bozukBildir(w, ad)
 			return
 		}
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
@@ -247,6 +326,8 @@ func (s *sunucu) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			s.guncellemeIstegi(w, r, strings.TrimPrefix(strings.TrimPrefix(istek, "guncelleme"), "/"))
 		case istek == "telefon" && r.Method == http.MethodPost:
 			s.telefonIstegi(w, r)
+		case strings.HasPrefix(istek, "yedekten/") && r.Method == http.MethodPost:
+			s.yedektenAc(w, strings.TrimPrefix(istek, "yedekten/"))
 		case strings.HasPrefix(istek, "dosya/"):
 			s.dosyaIstegi(w, r, strings.TrimPrefix(istek, "dosya/"))
 		default:

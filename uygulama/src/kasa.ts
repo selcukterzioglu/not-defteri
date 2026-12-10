@@ -17,6 +17,13 @@ const anahtar = (ad: string) =>
       : ad === 'gorunum' ? 'not-defteri-gorunum'
         : `not-defteri-veri-${ad}`
 
+/** Veri dosyası var ama okunamıyor (bellek düzgün çıkarılmamış olabilir). yedek: son sağlam yedeğin zamanı. */
+export class BozukDosya extends Error {
+  constructor(readonly ad: string, readonly yedek?: Date) {
+    super('Veri dosyası okunamıyor.')
+  }
+}
+
 export const tarayiciKasasi: Kasa = {
   dosyada: false,
   oku: async ad => localStorage.getItem(anahtar(ad)),
@@ -27,7 +34,13 @@ export const tarayiciKasasi: Kasa = {
 export function dosyaKasasi(gizli: string, getir: typeof fetch = (...a) => fetch(...a)) {
   async function istek(yol: string, secenek: RequestInit = {}) {
     const yanit = await getir(`/api/${yol}`, { ...secenek, headers: { 'X-Anahtar': gizli } })
-    if (!yanit.ok) throw new Error(`Başlatıcı programa erişilemedi (${yanit.status}).`)
+    if (yanit.status === 409 && yol.startsWith('dosya/')) {
+      const { yedek } = await yanit.json() as { yedek: string }
+      throw new BozukDosya(yol.slice(6), yedek ? new Date(yedek) : undefined)
+    }
+    // Yedekten açmada başlatıcının açıklaması (yedek yok, bellek yalnız okunur…) gösterilir
+    const aciklama = !yanit.ok && yol.startsWith('yedekten/') ? (await yanit.text().catch(() => '')).trim() : ''
+    if (!yanit.ok) throw new Error(aciklama || `Başlatıcı programa erişilemedi (${yanit.status}).`)
     return yanit
   }
   return {
@@ -44,6 +57,8 @@ export function dosyaKasasi(gizli: string, getir: typeof fetch = (...a) => fetch
       while (!(await okuyucu.read()).done);
     },
     kapat: async () => void await istek('kapat', { method: 'POST' }),
+    /** Okunamayan dosyanın yerine son sağlam günlük yedeği koyar. */
+    yedektenAc: async (ad: string) => void await istek(`yedekten/${ad}`, { method: 'POST' }),
     istek,
   } satisfies Kasa & Record<string, unknown>
 }
@@ -81,5 +96,8 @@ export function kasaBaslat() {
 
 /** Yalnız USB sürümünde vardır. */
 export const baslaticiIstegi = () => baslatici?.istek
+
+/** Yalnız USB sürümünde vardır. */
+export const yedektenAc = (ad: string) => baslatici!.yedektenAc(ad)
 
 export const programiKapat = () => baslatici!.kapat()
