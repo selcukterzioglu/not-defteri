@@ -1,9 +1,7 @@
 import { useState } from 'react'
-import { bicimle, donemNotu, sinifOzeti } from '@ortak/hesap'
-import type { Ders, Ogrenci, Veri } from '@ortak/model'
-import { GUNLER, sonDersGunu } from '@ortak/takvim'
-import { guncelYil, siniftakiler } from '@ortak/yil'
+import type { Ogrenci, Veri } from '@ortak/model'
 import { Ayarlar } from './Ayarlar'
+import { Dersler } from './Dersler'
 import { DersEkrani } from './Ders'
 import type { Gorunum, Oturum } from './depo'
 import { Simge, useGeri } from './ortak'
@@ -20,44 +18,37 @@ export function App({ oturum, veriDegis, oturumDegis, gorunum, gorunumDegis }: {
   const [sayfa, setSayfa] = useState<Sayfa>('dersler')
   const [dersId, setDersId] = useState<string>()
   const [profilId, setProfilId] = useState<string>()
+  /** Tüm veride değişiklik: kopya üstünde yapılıp yazılır. */
+  const degistir = (islem: (v: Veri) => void) => {
+    const kopya = structuredClone(veri)
+    islem(kopya)
+    veriDegis(kopya)
+  }
+  useGeri(sayfa !== 'dersler', () => setSayfa('dersler'))
   const profil = profilId && (
-    <Profil key={profilId} veri={veri} ogrenciId={profilId} git={setProfilId} kapat={() => setProfilId(undefined)} etiketDegistir={etiketler => veriDegis({ ...veri, etiketler })}
+    <Profil key={profilId} veri={veri} ogrenciId={profilId} git={setProfilId} kapat={() => setProfilId(undefined)}
+      sil={() => degistir(v => ogrenciSil(v, profilId))} etiketDegistir={etiketler => veriDegis({ ...veri, etiketler })}
       degistir={(islem: (o: Ogrenci) => void) => {
         const siniflar = structuredClone(veri.siniflar)
-        const o = siniflar.flatMap(s => s.ogrenciler).find(o => o.id === profilId)
-        if (!o) return
+        const sinif = siniflar.find(s => s.ogrenciler.some(o => o.id === profilId))
+        const o = sinif?.ogrenciler.find(o => o.id === profilId)
+        if (!sinif || !o) return
         islem(o)
+        // Numara değişince sıra korunur
+        sinif.ogrenciler.sort((a, b) => a.no - b.no)
         veriDegis({ ...veri, siniflar })
       }} />
   )
-  useGeri(sayfa !== 'dersler', () => setSayfa('dersler'))
 
   const ders = veri.dersler.find(d => d.id === dersId)
   if (ders) {
     return (
       <ProfilAc.Provider value={setProfilId}>
         <DersEkrani veri={veri} ders={ders} kapat={() => setDersId(undefined)}
+          sil={() => { setDersId(undefined); veriDegis({ ...veri, dersler: veri.dersler.filter(d => d.id !== ders.id) }) }}
           kaydet={yeni => veriDegis({ ...veri, dersler: veri.dersler.map(d => (d.id === yeni.id ? yeni : d)) })} />
         {profil}
       </ProfilAc.Provider>
-    )
-  }
-
-  const yil = guncelYil(veri)
-  const dersler = veri.dersler.filter(d => d.yil === yil?.ad && d.donem === yil.donem)
-  const sinifAdi = (d: Ders) => veri.siniflar.find(s => s.id === d.sinifId)
-  const dersKarti = (d: Ders) => {
-    const sinif = sinifAdi(d)
-    const mevcut = siniftakiler(sinif)
-    const ozet = sinifOzeti(mevcut.map(o => donemNotu(d, o.id)))
-    const gun = sonDersGunu(d)
-    return (
-      <button key={d.id} className="ders-karti" onClick={() => setDersId(d.id)}>
-        <span className="rozet">{sinif?.ad}</span>
-        <strong>{d.ad}</strong>
-        <small>{gun ? `${GUNLER[gun - 1]} · ` : ''}{mevcut.length} öğrenci{d.mesem ? ' · MESEM' : ''}{d.kultur ? ' · Kültür' : ''}</small>
-        <span className="ort"><small>Ortalama</small><b>{bicimle(ozet.ortalama) || '—'}</b></span>
-      </button>
     )
   }
 
@@ -73,15 +64,9 @@ export function App({ oturum, veriDegis, oturumDegis, gorunum, gorunumDegis }: {
 
       <main>
         <div className="liste tek">
-          {sayfa === 'dersler' && (
-            <>
-              <h2>{yil ? `${yil.ad} · ${yil.donem}. Dönem` : 'Eğitim yılı açılmamış'}</h2>
-              <div className="kartlar">{dersler.map(dersKarti)}</div>
-              {!dersler.length && <p className="bos">Bu dönemde ders yok. Sınıf ve dersleri bilgisayarda ekleyip yeni yedek yükleyin.</p>}
-            </>
-          )}
+          {sayfa === 'dersler' && <Dersler veri={veri} degistir={degistir} ac={setDersId} siniflaraGit={() => setSayfa('siniflar')} />}
           {sayfa === 'siniflar' && <Siniflar veri={veri} veriDegis={veriDegis} />}
-          {sayfa === 'ayarlar' && <Ayarlar oturum={oturum} oturumDegis={oturumDegis} gorunum={gorunum} gorunumDegis={gorunumDegis} />}
+          {sayfa === 'ayarlar' && <Ayarlar oturum={oturum} oturumDegis={oturumDegis} gorunum={gorunum} gorunumDegis={gorunumDegis} degistir={degistir} veriDegis={veriDegis} />}
         </div>
       </main>
 
@@ -96,4 +81,21 @@ export function App({ oturum, veriDegis, oturumDegis, gorunum, gorunumDegis }: {
     {profil}
     </ProfilAc.Provider>
   )
+}
+
+/** Yanlış eklenen öğrenci: kaydı ve sınıfının derslerindeki tüm girişleri silinir. */
+function ogrenciSil(v: Veri, id: string) {
+  const sinif = v.siniflar.find(s => s.ogrenciler.some(o => o.id === id))
+  if (!sinif) return
+  sinif.ogrenciler = sinif.ogrenciler.filter(o => o.id !== id)
+  for (const d of v.dersler.filter(x => x.sinifId === sinif.id)) {
+    delete d.notlar[id]
+    for (const k of Object.values(d.kayitlar)) delete k[id]
+    for (const gun of [...Object.values(d.devam ?? {}), ...Object.values(d.temizlik ?? {})]) delete gun[id]
+    for (const c of d.kontroller ?? []) delete c.degerler[id]
+    for (const c of [...Object.values(d.performans ?? {}), ...Object.values(d.sinavlar ?? {})]) {
+      delete c.puanlar[id]
+      delete c.kodlar?.[id]
+    }
+  }
 }

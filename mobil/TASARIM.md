@@ -1,10 +1,10 @@
 # Not Defteri – Android (telefon ve tablet)
 
-Durum (8.12.2026): ders ekranları, şifreli kayıt ve yedek yükle/al emülatörde çalışıyor. Gerçek telefonda denenmedi.
+Durum (10.12.2026): yıllık plan, koordinatörlük ve çıktılar dışında masaüstündeki tüm bölümler telefonda da var.
 
 ## Kararlar
 - Altyapı: Capacitor + React. Hesaplama, takvim ve veri modeli kopyalanmaz, `../uygulama/src`ten okunur (`@ortak/...`).
-- İlk Google Play sürümü: ders içi işler (Derslerim, sınıf listesi, notlar, temrin, performans, devamsızlık, temizlik, kontrol, yedek al/yükle). Yıllık plan, koordinatörlük, sınav analizi ve yazdırma sonraya.
+- Yıllık plan, koordinatörlük ve yazdırma şimdilik yalnız bilgisayarda (10.12.2026 kararı).
 - Bilgisayarla veri alışverişi şifreli yedek zip'i ile; eşitleme yok.
 
 ## Kayıt ve yedek
@@ -49,11 +49,27 @@ Durum (8.12.2026): ders ekranları, şifreli kayıt ve yedek yükle/al emülatö
 - Not girişinde G yok, `-` var (programın kodları).
 - Performans eşit değil ağırlıklı dağıtılır; dönem notu programın hesabıdır.
 
+## Masaüstüyle eşitlenen bölümler (10.12.2026)
+Yıllık plan ve koordinatörlük dışında masaüstündeki işler telefonda da var; kurallar ortak koddan (`@ortak/...`) gelir:
+- Derslerim: yıl açma (dönem tarihleriyle), dönem tarihlerini düzeltme, 1. ve 2. dönemi açma, yeni ders (tür ve sekmeler),
+  yılı silme (dersi yoksa), arşiv (önceki yılların dersleri, katlanır bölüm).
+- Ders ekranında sağ üstte "Ders ayarları" (tam ekran): bu ders bende değil, MESEM/kültür, sekmeler, ders günü ve
+  tarihten itibaren gün değişikliği, dersi silme. Bekleyen puan varsa önce kaydetmesi istenir.
+- Sınıflar: sınıf adını değiştirme, sınıfı silme (dersi yoksa), ayrılan öğrenciler ayrı listede.
+- Profil'in altında katlanır "Öğrenci kaydı": BEP / kaynaştırma, ayrıldı / geri geldi (tarihiyle), numara ve ad düzeltme,
+  yanlış kaydı silme (notlarıyla; salt okunur dersi olan sınıfta kapalı).
+- Notlar: 2. dönemde Proje (proje aldı, görev, puan) ve "1. Dönem" (kayıttan ya da elle) sekmeleri, satırlarda sene sonu.
+  Kazanım sorularında BEP soruları (sınıfta BEP öğrencisi varsa; toplam 100). "Sınav analizi" telefon için kartlarla
+  (sınıf analizi ve öğrenci raporu); yazdırma/Excel yok.
+- Temrinler: "PDF'ten aktar" (masaüstünün şablonu; toplamı 100 olmayan burada düzeltilir).
+- Kontrol: çizelge ekleme, ad / onay tipi değiştirme, silme.
+- Ayarlar: okul, öğretmen, müdür adı; devamsızlık işaretleri ve temizlik görevleri; idari tatiller; tüm verileri silme
+  (parola ya da dosya anahtarıyla).
+
 ## Henüz yok
-1. Yıl, dönem, ders ekleme; sınıf ve öğrenci düzenleme/silme/ayrıldı; ders ayarları; temrinlerin PDF'ten aktarımı.
+- Çıktılar (yazdırma, PDF, Excel) yalnız bilgisayarda.
 - Performansta elle düzeltilmiş ölçütlerin üstüne yeni toplam yazınca masaüstü sorar; mobil henüz sormuyor.
-2. Sınav analizi, ayrılan öğrencilerin gösterimi, 1. dönem notu / sene sonu / proje görevi.
-3. Uygulama simgesi, açılış ekranı, gizlilik politikası, imzalı paket (AAB).
+- Uygulama simgesi, açılış ekranı, gizlilik politikası, imzalı paket (AAB).
 - Taslak, Android uygulamayı arka planda kapatırsa kaybolur (yalnız "Kaydet" denenler kalıcıdır).
 
 ## Çalıştırma

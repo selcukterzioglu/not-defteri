@@ -315,3 +315,46 @@ button.not-ekle { min-height: 48px; background: var(--vurgu); color: #fff; font-
 
 .esitle-ekrani { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); overflow-y: auto; background: var(--zemin); text-align: center; }
 .qr-kamera { width: 100%; max-height: 60vh; aspect-ratio: 1; object-fit: cover; border-radius: 16px; background: #000; }
+
+/* Yıl, ders ve sınıf yönetimi */
+.alt-baslik { display: block; margin: 8px 4px 0; font-size: 13px; color: var(--soluk); }
+.form .yan-yana label { flex: 1; min-width: 0; }
+.kartlar-bolumu { display: flex; flex-direction: column; gap: 8px; }
+.arsiv-yili { display: flex; flex-direction: column; gap: 8px; padding-bottom: 12px; }
+.sinif .yan-yana { margin-bottom: 8px; }
+.sinif .yan-yana button { background: var(--dolgu); }
+.sinif > small { display: block; padding: 8px 0 0; }
+.sinif li.ayrilan { opacity: .6; }
+.sinif li > button { width: 100%; justify-content: flex-start; background: none; padding: 0; min-height: 44px; font-weight: 500; text-align: left; }
+.bilgiler { padding: 8px; }
+.bilgi-govde { display: flex; flex-direction: column; gap: 8px; padding-top: 8px; }
+.bilgiler .anahtar-satiri, .bilgiler .satir { padding-left: 6px; }
+.bilgiler button.genis:not(.ana) { background: var(--dolgu); }
+.tarih-satiri, .alan-satiri { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--soluk); }
+.alan-satiri input, .tarih-satiri input { font-size: 16px; color: var(--yazi); }
+.yedek-kutusu select { min-height: 48px; }
+.yedek-kutusu small { display: block; }
+.liste > .genis + .genis { margin-top: 0; }
+.bilgiler > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; padding: 0 6px; list-style: none; }
+.bilgiler > summary::-webkit-details-marker { display: none; }
+.bilgiler > summary strong::after { content: ' ▸'; color: var(--soluk); }
+.bilgiler[open] > summary strong::after { content: ' ▾'; }
+.bilgiler > summary span { display: flex; gap: 6px; }
+
+/* Sınav analizi */
+.analiz-satiri { display: flex; flex-direction: column; gap: 4px; padding: 8px 0; border-top: 1px solid var(--cizgi); font-size: 14px; }
+.analiz-satiri:has(> b) { flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; }
+.analiz-satiri small { display: block; margin-top: 2px; }
+.analiz-cubugu { display: block; height: 6px; border-radius: 3px; background: var(--dolgu); overflow: hidden; }
+.analiz-cubugu span { display: block; height: 100%; background: var(--vurgu); }
+.analiz-cubugu .yesil { background: var(--yesil); }
+.analiz-cubugu .sari { background: var(--sari); }
+.analiz-cubugu .kirmizi { background: var(--kirmizi); }
+.dagilim { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; height: 140px; align-items: end; }
+.dagilim > div { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 2px; }
+.dagilim span { width: 100%; min-height: 2px; border-radius: 4px 4px 0 0; background: var(--vurgu); }
+.dagilim small { font-size: 10px; }
+.liste .yan-yana > button { flex: 1; }
+.yedek-kutusu button.genis:not(.ana):not(.tehlike) { background: var(--dolgu); }
+.yedek-kutusu button.genis.tehlike { background: var(--dolgu); }
+.tamami button { white-space: nowrap; }

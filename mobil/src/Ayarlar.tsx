@@ -3,11 +3,14 @@ import { parolaKurali, sirDogruMu } from '@ortak/sifre'
 import { parolaAyarla, yedekAl, yedekYukle, type Gorunum, type Oturum } from './depo'
 import { YedekYukle } from './Yedek'
 import { Esitle } from './Esitle'
+import type { Veri } from '@ortak/model'
+import { IdariTatiller, Isaretler, OkulBilgileri, TumunuSil } from './AyarBolumleri'
 
 const VURGULAR = [['mavi', '#007aff'], ['indigo', '#5856d6'], ['mor', '#8944ab'], ['turuncu', '#c45a00'], ['yesil', '#248a3d'], ['turkuaz', '#0b7a8a']]
 
-export function Ayarlar({ oturum, oturumDegis, gorunum, gorunumDegis }: {
+export function Ayarlar({ oturum, oturumDegis, gorunum, gorunumDegis, degistir, veriDegis }: {
   oturum: Oturum; oturumDegis: (o: Oturum) => void; gorunum: Gorunum; gorunumDegis: (g: Gorunum) => void
+  degistir: (islem: (v: Veri) => void) => void; veriDegis: (v: Veri) => void
 }) {
   const parolali = !oturum.kilit.baslik.parolasiz
   const [ileti, setIleti] = useState('')
@@ -26,6 +29,14 @@ export function Ayarlar({ oturum, oturumDegis, gorunum, gorunumDegis }: {
 
   return (
     <>
+      <h2>Okul bilgileri</h2>
+      <OkulBilgileri key={JSON.stringify(oturum.veri.ayarlar)} veri={oturum.veri} degistir={degistir} />
+
+      <h2>İşaretler ve tatiller</h2>
+      <Isaretler veri={oturum.veri} degistir={degistir} tur="devam" />
+      <Isaretler veri={oturum.veri} degistir={degistir} tur="temizlik" />
+      <IdariTatiller veri={oturum.veri} degistir={degistir} />
+
       <h2>Bilgisayar</h2>
       <button className="ana genis" onClick={() => setEsitleniyor(true)}>Bilgisayarla eşitle (QR)</button>
       {esitleniyor && <Esitle oturum={oturum} degis={oturumDegis} kapat={() => setEsitleniyor(false)} />}
@@ -48,6 +59,9 @@ export function Ayarlar({ oturum, oturumDegis, gorunum, gorunumDegis }: {
           <p className="ipucu">Yedekleri açar ve unutulan parolanın yerine geçer. Başkasının göremeyeceği bir yere yazın.</p>
         </div>
       )}
+
+      <h2>Tehlikeli bölge</h2>
+      <TumunuSil oturum={oturum} veriDegis={veriDegis} />
 
       <h2>Görünüm</h2>
       <label className="anahtar-satiri">

@@ -3,6 +3,7 @@ import { kilitliMi, sekmeAcik } from '@ortak/hesap'
 import { temrinDevamsizlari } from '@ortak/devam'
 import type { Ders, Ogrenci, SecmeliSekme, Veri } from '@ortak/model'
 import { siniftakiler } from '@ortak/yil'
+import { DersAyarlari } from './DersAyarlari'
 import { Haftalik } from './Haftalik'
 import { Kontrol } from './Kontrol'
 import { Notlar } from './Notlar'
@@ -31,8 +32,11 @@ const SEKMELER: [Sekme, string][] = [
   ['devam', 'Devamsızlık'], ['temizlik', 'Temizlik'], ['kontrol', 'Kontrol'],
 ]
 
-export function DersEkrani({ veri, ders, kaydet, kapat }: { veri: Veri; ders: Ders; kaydet: (d: Ders) => void; kapat: () => void }) {
-  const [sekme, setSekme] = useState<Sekme>('notlar')
+export function DersEkrani({ veri, ders, kaydet, kapat, sil }: { veri: Veri; ders: Ders; kaydet: (d: Ders) => void; kapat: () => void; sil: () => void }) {
+  const [secilenSekme, setSekme] = useState<Sekme>('notlar')
+  const [ayarlar, setAyarlar] = useState(false)
+  // Kapatılan sekmede kalınmaz
+  const sekme = secilenSekme === 'notlar' || secilenSekme === 'performans' || sekmeAcik(ders, secilenSekme) ? secilenSekme : 'notlar'
   const [taslak, setTaslak] = useState<Ders>()
   const [arama, setArama] = useState<string>()
   const [sor, setSor] = useState(false)
@@ -83,6 +87,7 @@ export function DersEkrani({ veri, ders, kaydet, kapat }: { veri: Veri; ders: De
         )}
         <button className="yuvarlak" aria-label="Öğrenci ara" aria-pressed={arama !== undefined}
           onClick={() => setArama(arama === undefined ? '' : undefined)}><Simge ad={arama === undefined ? 'ara' : 'kapat'} /></button>
+        {arama === undefined && <button className="yuvarlak" aria-label="Ders ayarları" onClick={() => tanimAc(() => setAyarlar(true))}><Simge ad="ayar" /></button>}
       </header>
 
       <nav className="sekmeler">
@@ -91,7 +96,7 @@ export function DersEkrani({ veri, ders, kaydet, kapat }: { veri: Veri; ders: De
         ))}
       </nav>
 
-      {kilitli && <p className="uyari-seridi">Bu ders salt okunur.</p>}
+      {kilitli && <p className="uyari-seridi">{ders.bendeDegil ? 'Bu ders sizde değil olarak işaretli: girişler kilitli. Ders ayarlarından kaldırabilirsiniz.' : 'Bu dersin 2. dönemi açıldığı için 1. dönem kayıtları salt okunur.'}</p>}
 
       <main>
         {sekme === 'notlar' && <Notlar {...ozellik} />}
@@ -111,6 +116,10 @@ export function DersEkrani({ veri, ders, kaydet, kapat }: { veri: Veri; ders: De
       {bekleyen && taslak && (
         <Onay metin="Devam etmek için girdiğiniz puanlar kaydedilsin mi?" evet="Kaydet ve devam" onHayir={() => setBekleyen(undefined)}
           onEvet={() => { kaydet(taslak); setTaslak(undefined); setBekleyen(undefined); bekleyen() }} />
+      )}
+      {ayarlar && (
+        <DersAyarlari veri={veri} ders={ders} kilitli={kilitli} kapat={() => setAyarlar(false)} sil={sil}
+          degistir={islem => { const yeni = structuredClone(ders); islem(yeni); kaydet(yeni) }} />
       )}
       {sor && <Onay metin="Kaydedilmemiş değişiklikler silinsin mi?" evet="Sil ve çık" onEvet={kapat} onHayir={() => setSor(false)} />}
     </div>

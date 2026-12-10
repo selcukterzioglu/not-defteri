@@ -2,7 +2,8 @@
 import { useContext, useState } from 'react'
 import { yeniId, type Sinif, type Veri } from '@ortak/model'
 import { listeyiIsle, pdfSiniflari, type BulunanSinif } from '@ortak/sinifListesi'
-import { guncelYil, siniftakiler } from '@ortak/yil'
+import { guncelYil, ogrenciSirasi, siniftakiler, tarihMetni } from '@ortak/yil'
+import { useSor } from './ortak'
 import { Avatar, ProfilAc } from './Profil'
 
 const sade = (ad: string) => ad.replace(/[^\p{L}\p{N}]/gu, '').toLocaleUpperCase('tr')
@@ -33,7 +34,7 @@ export function Siniflar({ veri, veriDegis }: { veri: Veri; veriDegis: (v: Veri)
     }
   }
 
-  if (!yil) return <p className="bos">Eğitim yılı açılmamış. Bilgisayarda yıl açıp yedek yükleyin.</p>
+  if (!yil) return <p className="bos">Eğitim yılı açılmamış. Derslerim'den yılı açın.</p>
 
   return (
     <>
@@ -50,7 +51,7 @@ export function Siniflar({ veri, veriDegis }: { veri: Veri; veriDegis: (v: Veri)
         <Aktar key={`${b.ad}-${i}`} bulunan={b} veri={veri} yil={yil} degistir={degistir} bitir={() => setBulunan(l => l.filter((_, j) => j !== i))} />
       ))}
 
-      {veri.siniflar.filter(s => s.yil === yil).map(s => <SinifKarti key={s.id} sinif={s} degistir={degistir} profilAc={profilAc} />)}
+      {veri.siniflar.filter(s => s.yil === yil).map(s => <SinifKarti key={s.id} veri={veri} sinif={s} degistir={degistir} profilAc={profilAc} />)}
 
       {yeniAd === undefined ? <button className="genis" onClick={() => setYeniAd('')}>+ Yeni sınıf</button> : (
         <form className="yedek-kutusu" onSubmit={e => {
@@ -67,9 +68,14 @@ export function Siniflar({ veri, veriDegis }: { veri: Veri; veriDegis: (v: Veri)
   )
 }
 
-function SinifKarti({ sinif, degistir, profilAc }: { sinif: Sinif; degistir: (islem: (v: Veri) => void) => void; profilAc: (id: string) => void }) {
+function SinifKarti({ veri, sinif, degistir, profilAc }: { veri: Veri; sinif: Sinif; degistir: (islem: (v: Veri) => void) => void; profilAc: (id: string) => void }) {
   const [form, setForm] = useState<{ no: string; ad: string }>()
+  const [adForm, setAdForm] = useState<string>()
+  const { sor, soru } = useSor()
   const mevcut = siniftakiler(sinif)
+  const ayrilanlar = ogrenciSirasi(sinif).filter(o => o.ayrildi)
+  const kullanan = veri.dersler.some(d => d.sinifId === sinif.id)
+  const adCakisan = adForm !== undefined && veri.siniflar.some(s => s.id !== sinif.id && s.yil === sinif.yil && sade(s.ad) === sade(adForm))
   const no = Number(form?.no)
   const cakisan = sinif.ogrenciler.some(o => o.no === no)
   return (
@@ -85,6 +91,40 @@ function SinifKarti({ sinif, degistir, profilAc }: { sinif: Sinif; degistir: (is
           </li>
         ))}
       </ul>
+      {ayrilanlar.length > 0 && (
+        <>
+          <small>Ayrılan öğrenciler: notları saklanır, yeni giriş kapalıdır.</small>
+          <ul>
+            {ayrilanlar.map(o => (
+              <li key={o.id} className="ayrilan">
+                <button onClick={() => profilAc(o.id)}>
+                  <Avatar ogrenci={o} /><i>{o.no}</i><span>{o.ad}</span><small>{tarihMetni(o.ayrildi!)}</small>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {adForm === undefined ? (
+        <div className="yan-yana">
+          <button onClick={() => setAdForm(sinif.ad)}>Sınıf adını değiştir</button>
+          <button className="tehlike" disabled={kullanan} title={kullanan ? 'Bu sınıfa bağlı ders var' : ''}
+            onClick={async () => { if (await sor(`${sinif.ad} sınıfı silinsin mi?`, 'Sil')) degistir(v => void (v.siniflar = v.siniflar.filter(s => s.id !== sinif.id))) }}>Sınıfı sil</button>
+        </div>
+      ) : (
+        <form className="yedek-kutusu" onSubmit={e => {
+          e.preventDefault()
+          degistir(v => void (v.siniflar.find(s => s.id === sinif.id)!.ad = adForm.trim()))
+          setAdForm(undefined)
+        }}>
+          <label>Sınıf adı<input autoFocus value={adForm} onChange={e => setAdForm(e.target.value)} /></label>
+          {adCakisan && <p className="hata">Bu adda sınıf var.</p>}
+          <button className="ana genis" disabled={!adForm.trim() || adCakisan}>Kaydet</button>
+          <button type="button" className="genis" onClick={() => setAdForm(undefined)}>Vazgeç</button>
+        </form>
+      )}
+      {kullanan && adForm === undefined && <p className="ipucu">Bu sınıfa bağlı ders olduğu için sınıf silinemez.</p>}
+      {soru}
       {!form ? <button className="genis" onClick={() => setForm({ no: '', ad: '' })}>+ Öğrenci ekle</button> : (
         <form className="yedek-kutusu" onSubmit={e => {
           e.preventDefault()

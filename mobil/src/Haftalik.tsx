@@ -19,7 +19,7 @@ export function Haftalik({ tur, veri, ders, ogrenciler, degistir }: SekmeOzellig
   const [tarih, setTarih] = useState(varsayilan)
   const [secili, setSecili] = useState<string>()
   const serit = useRef<HTMLDivElement>(null)
-  useEffect(() => serit.current?.querySelector('[aria-pressed=true]')?.scrollIntoView({ inline: 'center', block: 'nearest' }), [])
+  useEffect(() => void serit.current?.querySelector('[aria-pressed=true]')?.scrollIntoView({ inline: 'center', block: 'nearest' }), [])
 
   const hafta = haftalar.find(h => h.tarih === tarih)
   if (!hafta) return <Bos>Dönem takvimi ya da ders günü tanımlı değil.</Bos>

@@ -73,3 +73,27 @@ export function useGenis() {
 }
 
 export const Bos = ({ children }: { children: ReactNode }) => <p className="bos">{children}</p>
+
+/** Sorulu işlemler için: `sor` evet/hayır sözü verir, `soru` ekrana konur. */
+export function useSor() {
+  const [soru, setSoru] = useState<{ metin: string; evet: string; yanit: (e: boolean) => void }>()
+  const sor = (metin: string, evet = 'Tamam') => new Promise<boolean>(yanit => setSoru({ metin, evet, yanit }))
+  const yanitla = (e: boolean) => { setSoru(undefined); soru?.yanit(e) }
+  const ogesi = soru && <Onay metin={soru.metin} evet={soru.evet} onEvet={() => yanitla(true)} onHayir={() => yanitla(false)} />
+  return { sor, soru: ogesi }
+}
+
+/** Başlıklı tam ekran sayfa; geri tuşu kapatır. */
+export function TamEkran({ baslik, kapat, eylem, children }: { baslik: string; kapat: () => void; eylem?: ReactNode; children: ReactNode }) {
+  useGeri(true, kapat)
+  return (
+    <div className="tam-ekran" role="dialog" aria-label={baslik}>
+      <header className="ust">
+        <button className="yuvarlak" aria-label="Kapat" onClick={kapat}><Simge ad="kapat" /></button>
+        <div><h1>{baslik}</h1></div>
+        {eylem}
+      </header>
+      <div className="form">{children}</div>
+    </div>
+  )
+}

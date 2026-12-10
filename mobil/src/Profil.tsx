@@ -4,7 +4,8 @@ import { Kirp } from '@ortak/Kirp'
 import { dersAdlari, dersOrtalamalari } from '@ortak/profil'
 import { Gozlemler, Ortalamalar } from '@ortak/ProfilBolumleri'
 import type { Ogrenci, Veri } from '@ortak/model'
-import { siniftakiler } from '@ortak/yil'
+import { kilitliMi } from '@ortak/hesap'
+import { bugun, siniftakiler, tarihMetni } from '@ortak/yil'
 import { kasa } from './kasa'
 import { Onay, Simge, useGeri } from './ortak'
 
@@ -18,9 +19,11 @@ export function Avatar({ ogrenci }: { ogrenci: Ogrenci }) {
     : <span className="avatar" aria-hidden="true">{harfler[0]}{harfler.length > 1 ? harfler.at(-1) : ''}</span>
 }
 
-export function Profil({ veri, ogrenciId, degistir, etiketDegistir, git, kapat }: {
+export function Profil({ veri, ogrenciId, degistir, etiketDegistir, git, kapat, sil }: {
   veri: Veri; ogrenciId: string; degistir: (islem: (o: Ogrenci) => void) => void; etiketDegistir: (etiketler: string[]) => void
   git: (ogrenciId: string) => void; kapat: () => void
+  /** Öğrenciyi ve bu sınıfın derslerindeki notlarını siler. */
+  sil: () => void
 }) {
   const sinif = veri.siniflar.find(s => s.ogrenciler.some(o => o.id === ogrenciId))
   const ogrenci = sinif?.ogrenciler.find(o => o.id === ogrenciId)
@@ -101,6 +104,7 @@ export function Profil({ veri, ogrenciId, degistir, etiketDegistir, git, kapat }
         {satirlar.length > 0 && <Ortalamalar donem={donem} satirlar={satirlar} />}
         <Gozlemler gozlemler={ogrenci.gozlemler ?? []} dersler={dersAdlari(veri, sinif)} ozel={veri.etiketler ?? []} yarim={yarim}
           degistir={degistir} ozelDegistir={etiketDegistir} sor={sor} />
+        <Bilgiler key={ogrenci.id} veri={veri} ogrenci={ogrenci} degistir={degistir} sor={sor} sil={() => { kapat(); sil() }} />
       </div>
       {menu && (
         <div className="perde" onClick={() => setMenu(false)}>
@@ -123,5 +127,63 @@ export function Profil({ veri, ogrenciId, degistir, etiketDegistir, git, kapat }
       )}
       {soru && <Onay metin={soru.metin} evet={soru.evet} onEvet={() => yanitla(true)} onHayir={() => yanitla(false)} />}
     </div>
+  )
+}
+
+/** Okul numarası, ad, BEP, ayrıldı işareti ve yanlış eklenen kaydı silme. */
+function Bilgiler({ veri, ogrenci, degistir, sor, sil }: {
+  veri: Veri; ogrenci: Ogrenci; degistir: (islem: (o: Ogrenci) => void) => void; sor: (metin: string, evet: string) => Promise<boolean>; sil: () => void
+}) {
+  const sinif = veri.siniflar.find(s => s.ogrenciler.some(o => o.id === ogrenci.id))!
+  const [form, setForm] = useState<{ no: string; ad: string }>()
+  // Salt okunur dersi olan sınıftan öğrenci silinemez: notları da silinirdi
+  const kilitliSinif = veri.dersler.some(d => d.sinifId === sinif.id && kilitliMi(veri.dersler, d))
+  const no = Number(form?.no)
+  const cakisan = sinif.ogrenciler.some(o => o.id !== ogrenci.id && o.no === no)
+  return (
+    <details className="profil-karti bilgiler">
+      <summary>
+        <strong>Öğrenci kaydı</strong>
+        <span>{ogrenci.bep && <span className="etiket">BEP</span>}{ogrenci.ayrildi && <span className="etiket">Ayrıldı</span>}</span>
+      </summary>
+      <div className="bilgi-govde">
+      <label className="anahtar-satiri">
+        <span><strong>BEP / Kaynaştırma öğrencisi</strong><small>Kazanım bazlı yazılılarda ayrı sorular cevaplar.</small></span>
+        <input type="checkbox" role="switch" checked={!!ogrenci.bep} onChange={e => { const b = e.target.checked; degistir(o => void (o.bep = b || undefined)) }} />
+      </label>
+      {ogrenci.ayrildi ? (
+        <div className="satir">
+          <div><strong>Ayrıldı</strong><small>{tarihMetni(ogrenci.ayrildi)} · notları saklanır, yeni giriş kapalı</small></div>
+          <button onClick={() => degistir(o => void delete o.ayrildi)}>Geri geldi</button>
+        </div>
+      ) : (
+        <button className="genis" onClick={async () => {
+          if (await sor(`${ogrenci.ad} okuldan ya da sınıftan ayrıldı olarak işaretlensin mi? Notları saklanır, yeni giriş kapanır.`, 'Ayrıldı')) degistir(o => void (o.ayrildi = bugun()))
+        }}>Ayrıldı olarak işaretle</button>
+      )}
+      {ogrenci.ayrildi && (
+        <label className="tarih-satiri">Ayrıldığı tarih
+          <input type="date" value={ogrenci.ayrildi} onChange={e => { const t = e.target.value; if (t) degistir(o => void (o.ayrildi = t)) }} />
+        </label>
+      )}
+      {!form ? <button className="genis" onClick={() => setForm({ no: String(ogrenci.no), ad: ogrenci.ad })}>Numara ya da adı düzelt</button> : (
+        <form className="yedek-kutusu" onSubmit={e => {
+          e.preventDefault()
+          degistir(o => { o.no = no; o.ad = form.ad.trim() })
+          setForm(undefined)
+        }}>
+          <label>Okul numarası<input inputMode="numeric" value={form.no} onChange={e => setForm({ ...form, no: e.target.value.replace(/\D/g, '') })} /></label>
+          <label>Ad soyad<input value={form.ad} onChange={e => setForm({ ...form, ad: e.target.value })} /></label>
+          {cakisan && <p className="hata">Bu numara sınıfta başka öğrencide kayıtlı.</p>}
+          <button className="ana genis" disabled={!no || !form.ad.trim() || cakisan}>Kaydet</button>
+          <button type="button" className="genis" onClick={() => setForm(undefined)}>Vazgeç</button>
+        </form>
+      )}
+      <button className="genis tehlike" disabled={kilitliSinif} onClick={async () => {
+        if (await sor(`${ogrenci.ad} kaydı silinsin mi? Bu sınıfın derslerindeki notları da silinir. Ayrılan öğrenci için "Ayrıldı" kullanın.`, 'Sil')) sil()
+      }}>Kaydı sil</button>
+      <small>{kilitliSinif ? 'Salt okunur dersi olan sınıftan öğrenci silinemez; "Ayrıldı" kullanın.' : 'Sil yalnız yanlış eklenen kayıt içindir.'}</small>
+      </div>
+    </details>
   )
 }

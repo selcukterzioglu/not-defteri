@@ -40,8 +40,9 @@ function Pencere({ baslik, degisti, kaydet, kapat, children }: {
 
 const OLCUT = { baslik: 'Ölçütler', ad: 'ölçüt', silinen: 'ölçütü', bos: 'Yok: doğrudan puan girilir' }
 const SORU = { baslik: 'Sorular ve öğrenme çıktıları', ad: 'soru', silinen: 'soruyu', bos: 'Henüz soru yok' }
+const BEP_SORU = { baslik: 'BEP öğrencilerinin soruları', ad: 'soru', silinen: 'soruyu', bos: 'Henüz BEP sorusu yok' }
 
-function OlcutListesi({ olcutler, ekle, degistir, sil, soz = OLCUT }: {
+export function OlcutListesi({ olcutler, ekle, degistir, sil, soz = OLCUT }: {
   olcutler: Olcut[]; ekle: () => void; degistir: (id: string, alan: Partial<Olcut>) => void; sil: (id: string) => void; soz?: typeof OLCUT
 }) {
   const toplam = enYuksek(olcutler)
@@ -55,13 +56,13 @@ function OlcutListesi({ olcutler, ekle, degistir, sil, soz = OLCUT }: {
       </div>
       {olcutler.map((o, i) => (
         <div className="olcut-satiri" key={o.id}>
-          <textarea rows={1} placeholder={soz === SORU ? `${i + 1}. sorunun öğrenme çıktısı` : `${i + 1}. ölçüt`} aria-label={`${i + 1}. ${soz.ad} adı`} value={o.ad}
+          <textarea rows={1} placeholder={soz !== OLCUT ? `${i + 1}. sorunun öğrenme çıktısı` : `${i + 1}. ölçüt`} aria-label={`${i + 1}. ${soz.ad} adı`} value={o.ad}
             onChange={e => degistir(o.id, { ad: e.target.value.replace(/\n/g, ' ') })} />
           <PuanAlani etiket={`${i + 1}. ${soz.ad} puanı`} puan={o.puan} yaz={puan => degistir(o.id, { puan })} />
           <button className="yuvarlak" aria-label={`${i + 1}. ${soz.silinen} sil`} onClick={() => sil(o.id)}><Simge ad="cop" /></button>
         </div>
       ))}
-      <button className="genis" disabled={toplam >= 100} onClick={ekle}>+ {soz === SORU ? 'Soru' : 'Ölçüt'} ekle</button>
+      <button className="genis" disabled={toplam >= 100} onClick={ekle}>+ {soz === BEP_SORU ? 'BEP sorusu' : soz === SORU ? 'Soru' : 'Ölçüt'} ekle</button>
       {toplam >= 100 && <p className="ipucu">Toplam 100 puana ulaştı; yeni {soz.ad} için önce puanları azaltın.</p>}
     </section>
   )
@@ -257,8 +258,10 @@ export function PerformansDuzenle({ veri, ders, tur, kalici, kapat }: {
 }
 
 /** Yazılıyı kazanım bazlı girmek için soru tanımı. Kayıtlı sınav varsa bu yazılının notu sorulardan hesaplanır. */
-export function SinavDuzenle({ ders, yazili, kalici, kapat }: {
+export function SinavDuzenle({ ders, yazili, kalici, kapat, bepVar }: {
   ders: Ders; yazili: Yazili; kalici: Kalici; kapat: () => void
+  /** Sınıfta BEP öğrencisi var: onların ayrı soruları da tanımlanır. */
+  bepVar: boolean
 }) {
   const baslik = yazili === 'y1' ? '1. Yazılı' : '2. Yazılı'
   const kayitli = ders.sinavlar?.[yazili]
@@ -272,9 +275,12 @@ export function SinavDuzenle({ ders, yazili, kalici, kapat }: {
   }
   const puanlar = Object.values(c.puanlar)
 
+  const bep = c.bepOlcutler ?? []
   function soruSil(id: string) {
     const sil = () => degistir(x => {
       x.olcutler = x.olcutler.filter(o => o.id !== id)
+      if (x.bepOlcutler) x.bepOlcutler = x.bepOlcutler.filter(o => o.id !== id)
+      if (!x.bepOlcutler?.length) delete x.bepOlcutler
       for (const [ogrenci, p] of Object.entries(x.puanlar)) {
         delete p[id]
         if (!Object.keys(p).length) delete x.puanlar[ogrenci]
@@ -285,10 +291,11 @@ export function SinavDuzenle({ ders, yazili, kalici, kapat }: {
   }
 
   function kaydet() {
-    const asan = asilan(c.olcutler, puanlar)
+    const asan = asilan([...c.olcutler, ...bep], puanlar)
     const sorun = !c.olcutler.length ? 'En az bir soru ekleyin.'
       : !yuzMu(c.olcutler) ? `Soru puanlarının toplamı ${enYuksek(c.olcutler)}. Kaydetmek için tam 100 olmalı.`
-        : c.olcutler.some(s => !s.ad.trim()) ? 'Her sorunun öğrenme çıktısını (kazanımını) yazın.'
+        : bep.length && !yuzMu(bep) ? `BEP sorularının toplamı ${enYuksek(bep)}. Kaydetmek için tam 100 olmalı.`
+        : [...c.olcutler, ...bep].some(s => !s.ad.trim()) ? 'Her sorunun öğrenme çıktısını (kazanımını) yazın.'
           : asan ? `"${asan.ad}" sorusunda ${asan.puan} puandan yüksek almış öğrenci var. Önce o puanları düzeltin.` : ''
     if (sorun) return setHata(sorun)
     const yaz = () => {
@@ -306,6 +313,14 @@ export function SinavDuzenle({ ders, yazili, kalici, kapat }: {
       <OlcutListesi soz={SORU} olcutler={c.olcutler} sil={soruSil}
         ekle={() => degistir(x => void x.olcutler.push({ id: yeniId(), ad: '', puan: yeniPuan(x.olcutler) }))}
         degistir={(id, alan) => degistir(x => void Object.assign(x.olcutler.find(o => o.id === id)!, alan))} />
+      {(bepVar || bep.length > 0) && (
+        <>
+          <p className="ipucu">BEP / kaynaştırma öğrencileri aşağıdaki ayrı soruları cevaplar. Toplam 100 olmalı; tanımlanmadan BEP öğrencilerine puan girilemez.</p>
+          <OlcutListesi soz={BEP_SORU} olcutler={bep} sil={soruSil}
+            ekle={() => degistir(x => void (x.bepOlcutler ??= []).push({ id: yeniId(), ad: '', puan: yeniPuan(x.bepOlcutler ?? []) }))}
+            degistir={(id, alan) => degistir(x => void Object.assign(x.bepOlcutler!.find(o => o.id === id)!, alan))} />
+        </>
+      )}
       {kayitli && (
         <button className="genis tehlike" onClick={() => setSor({
           metin: `${baslik} kazanımları ve soru puanları silinsin mi? Elle not girişine dönülür.`, evet: 'Sil', islem: () => {
