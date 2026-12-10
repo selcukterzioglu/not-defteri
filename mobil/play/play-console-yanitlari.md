@@ -5,7 +5,7 @@ Uygulamanın gerçekte yaptıklarına göre yazıldı (10.12.2026). Uygulama de�
 ## Uygulama içeriği
 
 ### Gizlilik politikası
-Herkese açık bir adres gerekir. Metin: `gizlilik-politikasi.md`.
+Adres: https://selcukterzioglu.github.io/not-defteri/gizlilik/ (GitHub Pages, main dalı `docs/`). Metin: `gizlilik-politikasi.md`; değişirse `docs/gizlilik/index.html` de güncellenir.
 
 ### Uygulama erişimi
 "Tüm işlevler özel erişim gerektirmeden kullanılabilir." Giriş/hesap yok. İnceleyici açılışta sözleşmeyi kabul edip
@@ -44,7 +44,7 @@ Hayır (resmî kurum adına değil).
 
 ## Mağaza ayarları
 - Uygulama kategorisi: Eğitim
-- İletişim e-postası: (geliştirici e-postası, mağazada herkese görünür)
+- İletişim e-postası: selcuk.terzioglu@gmail.com (mağazada herkese görünür)
 - Web sitesi: isteğe bağlı
 
 ## Sürüm

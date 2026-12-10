@@ -5,6 +5,7 @@
 !/TASARIM.md
 !/uygulama/
 !/mobil/
+!/docs/
 
 # uygulama/ içine yanlışlıkla konan veri dosyaları da girmesin
 /uygulama/**/*.pdf

@@ -35,4 +35,4 @@ Kişisel Verilerin Korunması Kanunu'na (KVKK) uygun işlenmesi ve korunması ku
 Bu politika değişirse yeni hâli bu sayfada, güncelleme tarihiyle yayımlanır.
 
 ## İletişim
-Sorularınız için: [İLETİŞİM E-POSTASI]
+Sorularınız için: selcuk.terzioglu@gmail.com
