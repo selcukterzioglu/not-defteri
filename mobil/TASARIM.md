@@ -66,6 +66,10 @@ Yıllık plan ve koordinatörlük dışında masaüstündeki işler telefonda da
 - Ayarlar: okul, öğretmen, müdür adı; devamsızlık işaretleri ve temizlik görevleri; idari tatiller; tüm verileri silme
   (parola ya da dosya anahtarıyla).
 
+## Temrin sekmeleri ve not paylaşımı (11.12.2026)
+- 2. uygulama notu açıksa Temrinler'in üstünde Uygulama 1 / Uygulama 2 seçimi; şeritte yalnız o grubun temrinleri. Puan penceresinde önceki/sonraki temrin ve seçme listesi; öğrenci değişmez.
+- Ders ayarları → Not paylaşımı: masaüstüyle aynı dosya (`@ortak/paylasim`). Dosya `kasa.dosyaKaydet` ile `application/json` türünde kaydedilir (eklentiye `tur` eklendi; APK yeniden üretilmeli).
+
 ## Henüz yok
 - Çıktılar (yazdırma, PDF, Excel) yalnız bilgisayarda.
 - Performansta elle düzeltilmiş ölçütlerin üstüne yeni toplam yazınca masaüstü sorar; mobil henüz sormuyor.

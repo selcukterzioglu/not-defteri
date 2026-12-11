@@ -12,6 +12,8 @@
 /uygulama/**/*.PDF
 /uygulama/**/*.xls*
 /uygulama/**/*.png
+# Programın kendi simgesi (Android simgesinden üretilir)
+!/uygulama/baslatici/simge/simge-256.png
 /uygulama/**/*.jpg
 /uygulama/**/*.json.bak
 /uygulama/**/.env*

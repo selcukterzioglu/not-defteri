@@ -144,7 +144,7 @@ public class KasaPlugin extends Plugin {
     public void dosyaKaydet(PluginCall call) {
         Intent istek = new Intent(Intent.ACTION_CREATE_DOCUMENT);
         istek.addCategory(Intent.CATEGORY_OPENABLE);
-        istek.setType("application/zip");
+        istek.setType(call.getString("tur", "application/zip"));
         istek.putExtra(Intent.EXTRA_TITLE, call.getString("ad", "yedek.zip"));
         startActivityForResult(call, istek, "kaydedildi");
     }
@@ -164,7 +164,7 @@ public class KasaPlugin extends Plugin {
             yanit.put("kaydedildi", true);
             call.resolve(yanit);
         } catch (Exception e) {
-            call.reject("Yedek kaydedilemedi", e);
+            call.reject("Dosya kaydedilemedi", e);
         }
     }
 }

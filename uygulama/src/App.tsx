@@ -13,6 +13,7 @@ import { kaydedici } from './kayit'
 import { birinciDonemDersi, donemKilidi, kilitleriKoru, kilitliMi, sekmeAcik } from './hesap'
 import { temrinDevamsizlari } from './devam'
 import { DersAyarlari } from './DersAyarlari'
+import { NotPaylasim } from './NotPaylasim'
 import { arsivde, numarayaGore } from './yil'
 import type { Veri } from './model'
 import { Notlar } from './Notlar'
@@ -25,7 +26,7 @@ import { Siniflar } from './Siniflar'
 import { Simge } from './Simge'
 import { ayrilabilir } from './taslak'
 import { Temrinler } from './Temrinler'
-import { PlanSeridi, YillikPlan } from './YillikPlan'
+import { PlanDugmesi, YillikPlan } from './YillikPlan'
 import { yedekIndir } from './yedekIndir'
 
 type Sekme = (typeof SEKMELER)[number][0]
@@ -42,6 +43,8 @@ export function App({ oturum, cikis, kapat }: { oturum: Oturum; cikis: () => voi
   const [durumYeri, setDurumYeri] = useState<HTMLElement | null>(null)
   const [ozetYeri, setOzetYeri] = useState<HTMLElement | null>(null)
   const [aracYeri, setAracYeri] = useState<HTMLElement | null>(null)
+  const [tamBaslikYeri, setTamBaslikYeri] = useState<HTMLElement | null>(null)
+  const [tamSonYeri, setTamSonYeri] = useState<HTMLElement | null>(null)
   const degistir: Degistir = useCallback(islem => {
     setVeri(eski => {
       const yeni = structuredClone(eski)
@@ -121,6 +124,8 @@ export function App({ oturum, cikis, kapat }: { oturum: Oturum; cikis: () => voi
                 setSekme(sekme)
                 degistir(v => islem(v.dersler.find(x => x.id === ders.id)!))
               }} />
+              <NotPaylasim key={`p${ders.id}`} veri={veri} ders={ders} sinif={sinif} kilitli={kilitli}
+                degistir={islem => degistir(v => islem(v.dersler.find(x => x.id === ders.id)!))} />
               {!donemKilidi(veri.dersler, ders) && (
                 <label className="bende-degil">
                   <input type="checkbox" role="switch" checked={!!ders.bendeDegil} onChange={e => bendeDegilIsaretle(e.target.checked)} /> Bu ders bende değil
@@ -135,20 +140,25 @@ export function App({ oturum, cikis, kapat }: { oturum: Oturum; cikis: () => voi
                   <button key={hedef} className={sekme === hedef ? 'secili' : ''} onClick={() => sekmeAc(hedef)}><Simge ad={simge} /> {ad}</button>
                 ))}
               </div>
-              <div className="araclar" ref={setAracYeri} />
+              <div className="tam-yeri" ref={setTamBaslikYeri} />
+              {/* Plan düğmesi aramanın solunda, araçlarla birlikte satır değiştirir */}
+              <div className="arac-sag">
+                {dersPlani && <PlanDugmesi key={dersPlani.id} plan={dersPlani} ac={planAc} />}
+                <div className="araclar" ref={setAracYeri} />
+              </div>
+              <div className="tam-son" ref={setTamSonYeri} />
             </div>
             {kilitli && (
               <p className="kilit-uyarisi yazdirma-disi">
                 🔒 {ders.bendeDegil ? 'Bu ders sizde değil olarak işaretli: tüm girişler kilitli. Dersi geri alırsanız işareti kaldırın.' : 'Bu dersin 2. dönemi açıldığı için 1. dönem kayıtları salt okunur.'} Görüntüleyebilir ve yazdırabilirsiniz.
               </p>
             )}
-            {dersPlani && <PlanSeridi plan={dersPlani} ac={planAc} />}
             <OgretmenBaglami.Provider value={(id, adlar) => degistir(v => {
               const d = v.dersler.find(x => x.id === id)!
               d.digerOgretmenler = adlar.some(a => a.trim()) ? adlar : undefined
             })}>
             <TamEkranBaglami.Provider value={{ tam: tamEkranYeri === ekranYeri, ayarla: setTamEkran }}>
-            <YerlerBaglami.Provider value={{ durum: durumYeri, araclar: aracYeri }}>
+            <YerlerBaglami.Provider value={{ durum: durumYeri, araclar: aracYeri, tamBaslik: tamBaslikYeri, tamSon: tamSonYeri }}>
             {sekme === 'devam' || sekme === 'temizlik'
               ? <HaftalikCizelge key={`${sekme}${ders.id}${kilitli}`} tur={sekme} kilitli={kilitli} veri={veri} ders={ders} sinif={sinif} degistir={degistir} />
               : sekme === 'kontrol'

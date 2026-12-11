@@ -77,8 +77,14 @@ func baslatKomut(parcalar []string) error {
 
 // Önce kendi penceresinde; olmazsa varsayılan tarayıcının sekmesinde açılır.
 func uygulamayiAc(adres string) {
-	if p := buSistem.pencereKomutu(adres); p != nil && baslatKomut(p) == nil {
-		return
+	if p := buSistem.pencereKomutu(adres); p != nil {
+		if runtime.GOOS == "linux" {
+			// Görev çubuğunda tarayıcının değil Not Defteri'nin simgesi görünsün
+			_ = linuxSimgesiniKur(p, os.Getenv)
+		}
+		if baslatKomut(p) == nil {
+			return
+		}
 	}
 	var sekme []string
 	switch runtime.GOOS {

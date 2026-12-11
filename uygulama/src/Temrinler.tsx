@@ -22,6 +22,8 @@ const kopyala = (t: Temrin): Temrin => ({ ...t, id: yeniId(), tarih: '', olcutle
 export function Temrinler({ kilitli, veri, ders, sinif, degistir }: Ozellik) {
   /** Düzenleme ekranında açık olan temrin; yeni temrin kaydedilene kadar derste yoktur. */
   const [acik, setAcik] = useState<Temrin>()
+  /** İki uygulama notu olan derste listede görünen uygulama. */
+  const [secilenGrup, setGrup] = useState<Grup>(1)
   const dersiDegistir = (islem: (d: Ders) => void) => degistir(v => islem(v.dersler.find(x => x.id === ders.id)!))
   const ikili = ikiUygulamaVar(ders)
   const gruplar: Grup[] = ikili ? [1, 2] : [1]
@@ -30,6 +32,10 @@ export function Temrinler({ kilitli, veri, ders, sinif, degistir }: Ozellik) {
     d.temrinler.map(t => ({ t, etiket: `${veri.siniflar.find(s => s.id === d.sinifId)?.ad} ${d.ad}: ${t.ad}` })),
   )
   const grupta = (grup: Grup) => ders.temrinler.filter(t => t.grup === grup)
+  const aktifGrup: Grup = ikili ? secilenGrup : 1
+  /** Düzenleme ekranında önceki/sonraki ile gezilen sıra: önce Uygulama 1, sonra Uygulama 2. */
+  const sirali = gruplar.flatMap(grupta)
+  const temrineGit = (t: Temrin) => { setGrup(t.grup); setAcik(t) }
 
   const [yazdir, setYazdir] = useState(false)
   const arama = useArama()
@@ -42,7 +48,7 @@ export function Temrinler({ kilitli, veri, ders, sinif, degistir }: Ozellik) {
 
   if (acik) {
     return <TemrinDuzenle key={acik.id} kilitli={kilitli} ayarlar={veri.ayarlar} ilk={acik} ikili={ikili} ders={ders} sinif={sinif} dersiDegistir={dersiDegistir}
-      kapat={() => setAcik(undefined)} />
+      sirali={sirali} git={temrineGit} kapat={grup => { if (grup) setGrup(grup); setAcik(undefined) }} />
   }
 
   if (yazdir) {
@@ -64,6 +70,28 @@ export function Temrinler({ kilitli, veri, ders, sinif, degistir }: Ozellik) {
   }
 
   const tarihMetni = (t: string) => t.split('-').reverse().join('.')
+  // Uygulama sekmeleri ve temrine geçiş tablonun üstünde, tam ekran düğmesiyle aynı satırdadır; tam ekranda da görünür
+  const listeAraci = (
+    <>
+      {ikili && (
+        <div className="sekmeler grup-sekmeleri" role="tablist" aria-label="Uygulama notu">
+          {gruplar.map(g => (
+            <button key={g} role="tab" aria-selected={g === aktifGrup} className={g === aktifGrup ? 'secili' : ''} onClick={() => setGrup(g)}>
+              Uygulama {g} temrinleri <span className="cip">{grupta(g).length}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      {grupta(aktifGrup).length > 0 && (
+        <div className="satir temrin-gecis">
+          <select aria-label="Temrine git" value="" onChange={e => setAcik(grupta(aktifGrup).find(t => t.id === e.target.value))}>
+            <option value="" disabled>Temrine git…</option>
+            {grupta(aktifGrup).map(t => <option key={t.id} value={t.id}>{t.ad}{t.tarih ? ` (${tarihMetni(t.tarih)})` : ''}</option>)}
+          </select>
+        </div>
+      )}
+    </>
+  )
   const hucre = (t: Temrin, ogrenciId: string) => {
     const k = ders.kayitlar[t.id]?.[ogrenciId]
     const sonuc = temrinSonucu(t, k)
@@ -88,17 +116,15 @@ export function Temrinler({ kilitli, veri, ders, sinif, degistir }: Ozellik) {
           </label>
           {!kilitli && (
             <div className="satir">
-              {gruplar.map(grup => (
-                <button key={grup} className="kaydet"
-                  onClick={() => setAcik({ id: yeniId(), ad: `Temrin ${grupta(grup).length + 1}`, tarih: '', grup, olcutler: [] })}>
-                  <Simge ad="arti" /> Temrin ekle{ikili && ` (Uygulama ${grup})`}
-                </button>
-              ))}
+              <button className="kaydet"
+                onClick={() => setAcik({ id: yeniId(), ad: `Temrin ${grupta(aktifGrup).length + 1}`, tarih: '', grup: aktifGrup, olcutler: [] })}>
+                <Simge ad="arti" /> Temrin ekle{ikili && ` (Uygulama ${aktifGrup})`}
+              </button>
               {digerleri.length > 0 && (
                 <select value="" aria-label="Başka dersten temrin kopyala"
                   onChange={e => {
                     const t = kopyala(digerleri.find(x => x.t.id === e.target.value)!.t)
-                    setAcik(ikili ? t : { ...t, grup: 1 })
+                    setAcik({ ...t, grup: aktifGrup })
                   }}>
                   <option value="" disabled>Başka dersten kopyala…</option>
                   {digerleri.map(x => <option key={x.t.id} value={x.t.id}>{x.etiket}</option>)}
@@ -110,13 +136,13 @@ export function Temrinler({ kilitli, veri, ders, sinif, degistir }: Ozellik) {
         {ikinciDolu && !kilitli && <small className="ipucu">2. uygulamayı kapatmak için önce Uygulama 2 temrinlerini silin ya da Uygulama 1'e taşıyın.</small>}
         {!kilitli && <TemrinAktar ders={ders} ikili={ikili} ekle={yeni => dersiDegistir(d => void d.temrinler.push(...yeni))} />}
       </section>
-      {ders.temrinler.length === 0 && <p className="ipucu">Henüz temrin yok.</p>}
-      <SabitTablo tamEkran="Temrinler">
+      {grupta(aktifGrup).length === 0 && <p className="ipucu">{ikili ? `Uygulama ${aktifGrup} için henüz temrin yok.` : 'Henüz temrin yok.'}</p>}
+      <SabitTablo key={aktifGrup} tamEkran="Temrinler" arac={listeAraci}>
         <table className="tablo">
           <thead>
             <tr>
               <th className="sabit-no">No</th><th className="ad ayrac">Ad Soyad</th>
-              {gruplar.map(grup => (
+              {[aktifGrup].map(grup => (
                 <Fragment key={grup}>
                   {grupta(grup).map(t => (
                     <th key={t.id} className="temrin ayrac">
@@ -131,10 +157,10 @@ export function Temrinler({ kilitli, veri, ders, sinif, degistir }: Ozellik) {
             </tr>
           </thead>
           <tbody>
-            <OgrenciSatirlari sinif={sinif} sutun={2 + gruplar.reduce((a, g) => a + grupta(g).length + 1, 0)} satir={o => (
+            <OgrenciSatirlari sinif={sinif} sutun={3 + grupta(aktifGrup).length} satir={o => (
               <tr className={o.ayrildi ? 'ayrilan' : ''} hidden={arama.gizli(o)}>
                 <td className="soluk sabit-no">{o.no}</td><OgrenciAdi o={o} />
-                {gruplar.map(grup => (
+                {[aktifGrup].map(grup => (
                   <Fragment key={grup}>
                     {grupta(grup).map(t => <td key={t.id} className="ayrac">{hucre(t, o.id)}</td>)}
                     <td className="vurgu ayrac"><Rozet mavi not={uygulama(ders, o.id, grup)} /></td>
@@ -150,8 +176,12 @@ export function Temrinler({ kilitli, veri, ders, sinif, degistir }: Ozellik) {
   )
 }
 
-function TemrinDuzenle({ kilitli, ayarlar, ilk, ikili, ders, sinif, dersiDegistir, kapat }: {
-  kilitli: boolean; ayarlar: Veri['ayarlar']; ilk: Temrin; ikili: boolean; ders: Ders; sinif: Sinif; dersiDegistir: (islem: (d: Ders) => void) => void; kapat: () => void
+function TemrinDuzenle({ kilitli, ayarlar, ilk, ikili, ders, sinif, dersiDegistir, sirali, git, kapat }: {
+  kilitli: boolean; ayarlar: Veri['ayarlar']; ilk: Temrin; ikili: boolean; ders: Ders; sinif: Sinif; dersiDegistir: (islem: (d: Ders) => void) => void
+  /** Önceki/sonraki ile gezilen kayıtlı temrinler. */
+  sirali: Temrin[]; git: (t: Temrin) => void
+  /** Listeye dönerken açılacak uygulama sekmesi. */
+  kapat: (grup?: Grup) => void
 }) {
   const kayitliTemrin = ders.temrinler.find(x => x.id === ilk.id)
   const t = useTaslak(
@@ -184,6 +214,24 @@ function TemrinDuzenle({ kilitli, ayarlar, ilk, ikili, ders, sinif, dersiDegisti
     t.kaydet()
   }
 
+  const sira = sirali.findIndex(x => x.id === ilk.id)
+  /** Kaydedilmemiş değişiklik varsa önce sorulur. */
+  const gec = async (hedef: Temrin) => { if (hedef.id !== ilk.id && await ayrilabilir()) git(hedef) }
+
+  const gecisAraci = sirali.length > 1 && (
+    <div className="satir temrin-gecis" aria-label="Temrinler arası geçiş">
+      <button disabled={sira <= 0} aria-label="Önceki temrin" onClick={() => gec(sirali[sira - 1])}><Simge ad="geri" /> Önceki</button>
+      <select aria-label="Temrine geç" value={kayitliTemrin ? ilk.id : ''} onChange={e => gec(sirali.find(x => x.id === e.target.value)!)}>
+        {!kayitliTemrin && <option value="" disabled>Yeni temrin</option>}
+        {(ikili ? [1, 2] as Grup[] : [1 as Grup]).map(g => {
+          const secenekler = sirali.filter(x => x.grup === g).map(x => <option key={x.id} value={x.id}>{x.ad}{x.tarih ? ` (${x.tarih.split('-').reverse().join('.')})` : ''}</option>)
+          return ikili ? <optgroup key={g} label={`Uygulama ${g}`}>{secenekler}</optgroup> : secenekler
+        })}
+      </select>
+      <button disabled={sira < 0 || sira >= sirali.length - 1} aria-label="Sonraki temrin" onClick={() => gec(sirali[sira + 1])}>Sonraki <Simge ad="ileri" /></button>
+    </div>
+  )
+
   const [yazdir, setYazdir] = useState(false)
   const arama = useArama()
   if (yazdir) {
@@ -211,7 +259,7 @@ function TemrinDuzenle({ kilitli, ayarlar, ilk, ikili, ders, sinif, dersiDegisti
       <section className="kart dolgu">
         <div className="satir ara">
           <div className="satir">
-            <button className="geri-dugmesi" onClick={async () => { if (await ayrilabilir()) kapat() }}><Simge ad="geri" /> Temrin listesi</button>
+            <button className="geri-dugmesi" onClick={async () => { if (await ayrilabilir()) kapat(kayitliTemrin?.grup ?? ilk.grup) }}><Simge ad="geri" /> Temrin listesi</button>
             <span className="cip">{kilitli ? kayitliTemrin?.ad : kayitliTemrin ? 'Temrini düzenle' : 'Yeni temrin (henüz kaydedilmedi)'}</span>
           </div>
           {kayitliTemrin && !kilitli && (
@@ -265,7 +313,7 @@ function TemrinDuzenle({ kilitli, ayarlar, ilk, ikili, ders, sinif, dersiDegisti
       {olcutlu && !yuzMu(temrin.olcutler) && <p className="uyari">Ölçüt puanlarının toplamı {toplamPuan}; 100 olmalı.</p>}
 
       </fieldset>
-      <SabitTablo tamEkran={temrin.ad}>
+      <SabitTablo tamEkran={temrin.ad} arac={gecisAraci}>
         <fieldset className="kilit" disabled={kilitli}>
           <table className="tablo sik">
             <thead>

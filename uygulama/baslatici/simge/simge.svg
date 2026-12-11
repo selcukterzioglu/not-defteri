@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
+  <!-- Android simgesinin (mobil/play/simge.svg) masaüstü hali: köşeleri yuvarlak, defter biraz büyük -->
+  <rect width="108" height="108" rx="24" fill="#5856D6"/>
+  <g fill="none" stroke="#fff" stroke-width="6.9" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="34" y="28.25" width="40" height="51.5" rx="5.7"/>
+    <path d="M45.4 45.4h17.2M45.4 59.7h17.2"/>
+  </g>
+</svg>

@@ -82,6 +82,18 @@ Etiketler çoklu seçilir: Disiplin, Veli Görüşmesi, sınıfın ders adları 
 Değişiklikler "Kaydet" beklemeden yazılır ve yedeğe girer. Sınıflar'daki PDF aktarımı fotoğraflı listeyi de okur (`sinifListesi.ts`): numaraya göre eşleşir, kimse silinmez,
 mevcut fotoğraf yalnız istenirse değişir.
 
+## Temrin sekmeleri ve not paylaşımı (11.12.2026)
+- 2. uygulama notu açık derste temrin listesi "Uygulama 1 temrinleri" / "Uygulama 2 temrinleri" sekmelerine ayrılır; "Temrin ekle" ve başka dersten kopyalama açık sekmenin grubuna ekler. Yazdırılan temrin çizelgesi iki grubu birlikte gösterir.
+- Temrin düzenleme ekranında Önceki / Sonraki ve temrin seçme listesi (tablonun "Tam ekran göster" düğmesinin yanında; tam ekranda da görünür) (Uygulama 1, sonra 2); kaydedilmemiş değişiklik varsa önce sorulur. Mobilde puan penceresinde aynı öğrencide kalarak temrin değiştirilir.
+- Öğretmenler arası not paylaşımı (`paylasim.ts`, masaüstünde ders başlığındaki "Not paylaşımı", mobilde Ders ayarları): seçilen bölümler (1./2. yazılı, performans çizelgeleri, her temrin ayrı, proje) ve seçilen öğrenciler şifresiz `.json` dosyasına yazılır. Alan öğretmen öğrencileri okul numarasıyla (bulunmazsa adla) eşleştirir; ayrılan öğrenciye yazılmaz.
+- Aktarırken: dosyada notu olan öğrencinin o bölümdeki kaydı gelenle değişir, diğer öğrencilere dokunulmaz. Temrin önce kimliğiyle (daha önce paylaşılmış), sonra aynı ad + grup + ölçütlerle eşleşir; yoksa eklenir. Ölçütler farklıysa gelen ölçütler kullanılır ve kaybolacak puanlar için uyarılır (uyarılı bölümler varsayılan seçili gelmez). Kilitli derse not alınmaz.
+
+## Masaüstü simgesi (11.12.2026)
+Android simgesinden (mor #5856D6, beyaz defter) türetildi: `uygulama/baslatici/simge/simge.svg`. Sekme/pencere simgesi `index.html`'deki favicon; Windows `.exe` simgesi `baslatici/rsrc_windows_amd64.syso` (Go kendiliğinden bağlar). Linux'ta tarayıcının uygulama penceresi kimliği (Wayland app_id) adresten gelir (`brave-127.0.0.1__-Default`; `--class` dikkate alınmaz, WAYLAND_DEBUG ile görüldü); başlatıcı pencereyi açmadan önce bu adla gizli bir `.desktop` (StartupWMClass) ve `~/.local/share/icons/hicolor/256x256/apps/not-defteri.png` yazar (`linux_simge.go`). SVG değişince `python3 uygulama/baslatici/simge/uret.py` (rsvg-convert gerekir) .ico ve .syso'yu yeniden üretir.
+
+## Plan düğmesi (11.12.2026)
+Ders ekranındaki "Bu hafta" plan şeridi kaldırıldı; araç çubuğunda aramanın solunda "Plan" düğmesi var (yalnız derse plan bağlıysa). Pencerede bu haftanın (yoksa sıradaki haftanın) konusu ve tüm sütunları görünür; "Yıllık planda aç" Yıllık Plan sayfasına gider.
+
 ## 6. Yazdırma
 Yapıldı: not çizelgesi, temrin listesi, tek temrin, performans çizelgeleri, yazılı soru puanları, sınıf listesi, sınav analizi. Önizlemede dikey/yatay seçilir; kaydedilmemiş değişiklik varken yazdırılmaz.
 Her çizelge A4 (dikey/yatay) çıktı verir veya PDF kaydedilir: okul adı başlığı, ders ve sınıf bilgisi. İmza alanları isteğe bağlıdır: önizlemedeki "Öğretmen adı ekle" ve "Müdür adı ekle" kutuları varsayılan kapalıdır.

@@ -36,6 +36,7 @@ const CIZIMLER = {
   kaydet: 'M4 4h13l3 3v13H4zM8 4v5h7V4M8 20v-6h8v6',
   liste: 'M4 7l2 2 3-3M4 16l2 2 3-3M13 8h7M13 17h7',
   grafik: 'M5 20v-7M12 20V5M19 20v-10',
+  paylas: 'M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4',
   bilgi: 'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM12 11v5M12 8v.5',
 }
 

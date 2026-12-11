@@ -4,6 +4,7 @@ import { donemKilidi, sekmeAcik, sekmeIsaretle, turEngeli, type SekmeSecenekleri
 import type { Ders, SecmeliSekme, Veri } from '@ortak/model'
 import { dersGunuNe, GUNLER, gunDegistir, sonDersGunu } from '@ortak/takvim'
 import { bugun, tarihMetni } from '@ortak/yil'
+import { NotPaylasim } from './NotPaylasim'
 import { TamEkran, useSor } from './ortak'
 
 const SECMELI: [SecmeliSekme, string][] = [['devam', 'Devamsızlık'], ['temrinler', 'Temrinler'], ['temizlik', 'Temizlik'], ['kontrol', 'Kontrol Çizelgesi']]
@@ -46,7 +47,9 @@ export function DersAyarlari({ veri, ders, kilitli, degistir, sil, kapat }: {
   const { sor, soru } = useSor()
   const temrinVerisi = ders.temrinler.length > 0
   const projeVerisi = Object.values(ders.notlar).some(n => n.projeAldi)
-  const sinifAdi = veri.siniflar.find(s => s.id === ders.sinifId)?.ad
+  const sinif = veri.siniflar.find(s => s.id === ders.sinifId)
+  const sinifAdi = sinif?.ad
+  const [paylasim, setPaylasim] = useState(false)
 
   async function sekmeSec(sekme: SecmeliSekme, acik: boolean) {
     if (!acik && sekme === 'temrinler' && temrinVerisi &&
@@ -73,10 +76,18 @@ export function DersAyarlari({ veri, ders, kilitli, degistir, sil, kapat }: {
       {kilitli && <p className="uyari-seridi">Bu ders salt okunur; ayarları değiştirilemez.</p>}
       <SekmeSecimi ders={ders} turSec={turSec} sekmeSec={sekmeSec} kapali={kilitli} />
       <DersGunu ders={ders} degistir={degistir} kapali={kilitli} />
+      {sinif && (
+        <section className="yedek-kutusu">
+          <strong>Öğretmenler arası not paylaşımı</strong>
+          <p className="ipucu">Derse birlikte giren öğretmenle seçtiğiniz notları dosyayla paylaşın ya da onun gönderdiği notları alın.</p>
+          <button className="genis" onClick={() => setPaylasim(true)}>Not paylaşımı</button>
+        </section>
+      )}
       <button className="genis tehlike" disabled={kilitli} onClick={async () => {
         if (await sor(`${sinifAdi} ${ders.ad} dersi tüm notlarıyla silinsin mi?`, 'Sil')) sil()
       }}>Dersi sil</button>
       {soru}
+      {paylasim && sinif && <NotPaylasim veri={veri} ders={ders} sinif={sinif} kilitli={kilitli} degistir={degistir} kapat={() => setPaylasim(false)} />}
     </TamEkran>
   )
 }

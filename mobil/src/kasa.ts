@@ -6,7 +6,8 @@ interface Kasa {
   yaz(s: { ad: string; metin: string }): Promise<void>
   anahtarSakla(s: { anahtar: string }): Promise<void>
   anahtarAl(): Promise<{ anahtar?: string }>
-  dosyaKaydet(s: { ad: string; icerik: string }): Promise<{ kaydedildi: boolean }>
+  /** tur: dosyanın MIME türü; verilmezse zip. */
+  dosyaKaydet(s: { ad: string; icerik: string; tur?: string }): Promise<{ kaydedildi: boolean }>
   gecicileriSil(): Promise<void>
 }
 
@@ -16,9 +17,9 @@ const tarayici: Kasa = {
   anahtarSakla: async ({ anahtar }) => localStorage.setItem('nd-anahtar', anahtar),
   anahtarAl: async () => ({ anahtar: localStorage.getItem('nd-anahtar') || undefined }),
   gecicileriSil: async () => {},
-  async dosyaKaydet({ ad, icerik }) {
+  async dosyaKaydet({ ad, icerik, tur = 'application/zip' }) {
     const bag = document.createElement('a')
-    bag.href = `data:application/zip;base64,${icerik}`
+    bag.href = `data:${tur};base64,${icerik}`
     bag.download = ad
     bag.click()
     return { kaydedildi: true }

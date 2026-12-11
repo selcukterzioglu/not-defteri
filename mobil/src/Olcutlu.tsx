@@ -15,14 +15,19 @@ const TEMRIN_KODLARI: [TemrinKodu, string][] = [KODLAR[0], ['DY', 'Deney yapmad�
  * `dagitilir`: performansta toplam seçilince ölçütlere ağırlıklarıyla dağıtılır;
  * temrinde ölçütler tek tek girilir. Ölçüt yoksa 100 üzerinden tek puan girilir.
  */
-export function Olcutlu({ ogrenciler, olcutler, dagitilir, temrin, baslik, kayit, sonuc, yaz, ust }: {
+export function Olcutlu({ ogrenciler, olcutler, dagitilir, temrin, baslik, kayit, sonuc, yaz, ust, panelUst, secim }: {
   ogrenciler: Ogrenci[]; olcutler: Olcut[]; dagitilir: boolean; temrin?: boolean; baslik: string
   kayit: (id: string) => Kayit
   sonuc: (id: string) => number | null
   yaz: (id: string, degisiklik: (k: Kayit) => void) => void
   ust: ReactNode
+  /** Giriş penceresinde öğrencinin üstünde görünür (temrinler arası geçiş). */
+  panelUst?: ReactNode
+  /** Seçili öğrenci dışarıda tutulursa başka temrine geçince pencere açık kalır. */
+  secim?: [string | undefined, (id: string | undefined) => void]
 }) {
-  const [secili, setSecili] = useState<string>()
+  const yerel = useState<string>()
+  const [secili, setSecili] = secim ?? yerel
   const sira = ogrenciler.findIndex(o => o.id === secili)
   const ogrenci = ogrenciler[sira]
   const k = ogrenci ? kayit(ogrenci.id) : {}
@@ -69,14 +74,15 @@ export function Olcutlu({ ogrenciler, olcutler, dagitilir, temrin, baslik, kayit
 
       <Panel ogrenciler={ogrenciler} sira={sira} baslik={baslik} tam
         git={a => setSecili(ogrenciler[sira + a]?.id)} kapat={() => setSecili(undefined)}
-        ozet={ogrenci && (
+        ozet={ogrenci && (<>
+          {panelUst}
           <Ozet kod={k.kod} puan={toplam} enFazla={sinir} kodlar={temrin ? TEMRIN_KODLARI : undefined}
             kodSec={kod => yaz(ogrenci.id, y => { if (kod) y.kod = kod; else delete y.kod })}
             tumuTam={() => yaz(ogrenci.id, y => {
               if (olcutler.length) y.olcut = Object.fromEntries(olcutler.map(o => [o.id, o.puan]))
               else y.puan = sinir
             })} />
-        )}>
+        </>)}>
         {ogrenci && (
           <>
             {(dagitilir || !olcutler.length) && (

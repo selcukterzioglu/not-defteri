@@ -255,16 +255,31 @@ function PlanGorunumu({ veri, plan, degistir, yazdir, gunluk, yenidenHazirla }: 
 }
 
 /** Ders ekranında planın bu haftaki konusu. */
-export function PlanSeridi({ plan, ac }: { plan: Plan; ac: () => void }) {
+/** Ders ekranında araç çubuğundaki "Plan" düğmesi: bu haftanın (yoksa sıradaki haftanın) konusu ve ayrıntıları. */
+export function PlanDugmesi({ plan, ac }: { plan: Plan; ac: () => void }) {
+  const [acik, setAcik] = useState(false)
   const guncel = guncelSatirlar(plan, bugun())
+  const kapat = () => setAcik(false)
   return (
-    <div className="kart plan-seridi yazdirma-disi">
-      <Simge ad="takvim" />
-      <p>
-        <strong>{!guncel.tarih ? 'Yıllık plan tamamlandı' : guncel.buHafta ? 'Bu hafta' : `Sıradaki (${haftaAraligi(guncel.tarih)})`}</strong>
-        <span>{guncel.satirlar.map(s => satirOzeti(plan, s)).join(' · ') || plan.ad}</span>
-      </p>
-      <button onClick={ac}>Planı aç</button>
-    </div>
+    <>
+      <button className="plan-dugmesi yazdirma-disi" aria-haspopup="dialog" title={guncel.satirlar.map(s => satirOzeti(plan, s)).join(' · ')}
+        onClick={() => setAcik(true)}><Simge ad="takvim" /> Plan</button>
+      {acik && (
+        <Pencere genis baslik={!guncel.tarih ? 'Yıllık plan tamamlandı' : guncel.buHafta ? 'Bu hafta' : 'Sıradaki hafta'}
+          altBaslik={`${plan.ad}${guncel.tarih ? ` · ${haftaAraligi(guncel.tarih)}` : ''}`} kapat={kapat}
+          alt={<>
+            <button onClick={kapat}>Kapat</button>
+            <button className="kaydet" onClick={() => { kapat(); ac() }}><Simge ad="takvim" /> Yıllık planda aç</button>
+          </>}>
+          {!guncel.tarih ? <p>Planda bugünden sonra hafta kalmadı.</p>
+            : guncel.satirlar.map((s, i) => s.tatil
+              ? <p key={i}><strong>{s.tatil}</strong></p>
+              : <div key={i}>
+                  <p className="kart-basligi"><strong>{satirOzeti(plan, s)}</strong>{s.saat && <span className="cip">{s.saat} saat</span>}</p>
+                  <Ayrintilar plan={plan} satir={s} />
+                </div>)}
+        </Pencere>
+      )}
+    </>
   )
 }

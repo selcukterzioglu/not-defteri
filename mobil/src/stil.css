@@ -78,6 +78,10 @@ h2 { margin: 4px 4px 0; font-size: 13px; color: var(--soluk); font-weight: 600; 
 .bolumlu { display: flex; gap: 4px; padding: 4px; background: var(--dolgu); border-radius: 14px; }
 .bolumlu button { flex: 1; background: none; color: var(--soluk); min-height: 40px; }
 .bolumlu button[aria-pressed=true] { background: var(--kart); color: var(--yazi); box-shadow: 0 1px 4px rgba(0, 0, 0, .12); }
+.temrin-gecis { display: flex; align-items: center; gap: 6px; }
+.temrin-gecis select { flex: 1; min-width: 0; min-height: 40px; }
+.temrin-gecis button { width: 40px; min-height: 40px; padding: 0; flex: none; }
+.temrin-gecis .simge { width: 20px; height: 20px; }
 .seritli { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
 .seritli:empty { display: none; }
 .seritli button { flex: none; background: var(--kart); }
@@ -169,6 +173,7 @@ button.ileri span { min-width: 0; white-space: nowrap; overflow: hidden; text-ov
 .kaydet-cubugu span { flex: 1; font-size: 13px; font-weight: 500; }
 .kaydet-cubugu button { background: rgba(255, 255, 255, .18); }
 .kaydet-cubugu button.beyaz { background: #fff; color: #0b3d75; }
+.uyari { color: var(--kirmizi); }
 .uyari-seridi { margin: 0; padding: 8px 16px; background: var(--dolgu); font-size: 13px; }
 
 .cetvel { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--kart); border-radius: 14px; font-size: 14px; text-align: center; }

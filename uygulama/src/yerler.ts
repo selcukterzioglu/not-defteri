@@ -3,7 +3,8 @@
 import { createContext } from 'react'
 
 /** Sayfa başlığı ve araç çubuğunda açık ekranın doldurduğu yerler. */
-export interface Yerler { durum: HTMLElement | null; araclar: HTMLElement | null }
+/** tamBaslik ve tamSon: tam ekranda araç çubuğunda listenin başlığı/gezinmesi ve "Tam ekrandan çık" düğmesi. */
+export interface Yerler { durum: HTMLElement | null; araclar: HTMLElement | null; tamBaslik?: HTMLElement | null; tamSon?: HTMLElement | null }
 export const YerlerBaglami = createContext<Yerler>({ durum: null, araclar: null })
 
 /** Listenin tüm pencereyi kaplaması. Çizelge yeniden kurulsa da (Geri al) açık kalsın diye üstte tutulur. */

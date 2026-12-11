@@ -1,14 +1,17 @@
 import { useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { createPortal } from 'react-dom'
 import { Simge } from './Simge'
-import { TamEkranBaglami } from './yerler'
+import { TamEkranBaglami, YerlerBaglami } from './yerler'
 
 /**
  * Büyük çizelgeler için kutu: başlık satırı üstte, ad sütunları solda sabit kalır. Tablo yana
  * sığmıyorsa sayfanın neresinde olunursa olunsun ekranın altında kaydırma çubuğu durur.
  * tamEkran verilirse üstünde "Tam ekran göster" düğmesi olur; metin tam ekranda listenin başlığıdır.
+ * arac: düğmenin yanında duran, tam ekranda da görünen denetimler.
  */
-export function SabitTablo({ kutu: disKutu, tamEkran, children }: { kutu?: RefObject<HTMLDivElement | null>; tamEkran?: string; children: ReactNode }) {
+export function SabitTablo({ kutu: disKutu, tamEkran, arac, children }: { kutu?: RefObject<HTMLDivElement | null>; tamEkran?: string; arac?: ReactNode; children: ReactNode }) {
   const ekran = useContext(TamEkranBaglami)
+  const yerler = useContext(YerlerBaglami)
   const tam = tamEkran !== undefined && ekran.tam
   const { ayarla } = ekran
   useEffect(() => {
@@ -64,14 +67,21 @@ export function SabitTablo({ kutu: disKutu, tamEkran, children }: { kutu?: RefOb
 
   return (
     <div className={tam ? 'sabit-cerceve tam' : 'sabit-cerceve'}>
-      {tamEkran !== undefined && (
+      {tamEkran !== undefined && (tam && yerler.tamBaslik && yerler.tamSon ? (
+        // Tam ekranda başlık, gezinme ve çıkış düğmesi araç çubuğunda tek satırdadır
+        <>
+          {createPortal(<><strong>{tamEkran}</strong>{arac}</>, yerler.tamBaslik)}
+          {createPortal(<button type="button" onClick={() => ayarla(false)}><Simge ad="kucult" /> Tam ekrandan çık</button>, yerler.tamSon)}
+        </>
+      ) : (
         <div className="tam-satiri yazdirma-disi">
           {tam && <strong>{tamEkran}</strong>}
+          {arac}
           <button type="button" onClick={() => ayarla(!tam)}>
             <Simge ad={tam ? 'kucult' : 'buyut'} /> {tam ? 'Tam ekrandan çık' : 'Tam ekran göster'}
           </button>
         </div>
-      )}
+      ))}
       <div className="kaydir kart sabit-kutu" ref={kutu} onScroll={olc}>{children}</div>
       {yer.son > 0 && (
         <div className="yatay-cubuk yazdirma-disi" style={{ left: yer.x, width: yer.en }}>
