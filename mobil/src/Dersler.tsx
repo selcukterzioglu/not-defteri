@@ -5,7 +5,7 @@ import { yeniId, type Ders, type Takvim, type Veri, type Yil } from '@ortak/mode
 import { GUNLER, sonDersGunu, takvimHatasi } from '@ortak/takvim'
 import { arsivde, guncelYil, ikinciDonemiAc, siniftakiler, yilSil } from '@ortak/yil'
 import { SekmeSecimi } from './DersAyarlari'
-import { Cip, Ilerleme, Simge, TamEkran, useSor } from './ortak'
+import { BosDurum, Cip, Ilerleme, Simge, TamEkran, useSor } from './ortak'
 
 type DegistirV = (islem: (v: Veri) => void) => void
 
@@ -72,7 +72,7 @@ export function Dersler({ veri, degistir, ac, siniflaraGit, yeniDersIstegi }: { 
           <section key={donem} className="kartlar-bolumu">
             <h2>{donem}. Dönem</h2>
             {grup.length ? <div className="kartlar">{grup.map(d => <DersKarti key={d.id} veri={veri} ders={d} ac={ac} />)}</div>
-              : <p className="ipucu">Bu dönemde henüz ders yok.</p>}
+              : <BosDurum baslik="Henüz ders yok" oneri="Aşağıdaki düğmeyle bu döneme ders ekleyin." />}
           </section>
         )
       })}

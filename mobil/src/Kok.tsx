@@ -40,7 +40,7 @@ export function Kok() {
   const yaz = (oturum: Oturum) => kaydet(oturum).then(() => setYazmaHatasi(false), e => { console.error(e); setYazmaHatasi(true) })
 
   if (acilisHatasi) return <Sayfa><p className="hata">Kayıtlı veriler okunamadı. Uygulamayı kapatıp yeniden açın; veriler silinmedi.</p></Sayfa>
-  if (!durum) return null
+  if (!durum) return <div className="ekran iskelet" aria-busy="true" aria-label="Yükleniyor"><span /><span /><span /></div>
   if (durum.tur === 'kilitli') return <Sayfa><Kilit parolali={durum.parolali} ac={ac} /></Sayfa>
   if (durum.tur === 'ilk') {
     return (

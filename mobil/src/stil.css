@@ -485,3 +485,20 @@ button.not-ekle { min-height: 48px; background: var(--vurgu); color: var(--vurgu
 .karsilama h1 { text-align: center; margin: 4px 0 0; font-size: 27px; font-weight: 800; }
 .tanitim { margin: 0 0 8px; text-align: center; color: var(--soluk); }
 .yedek-kutusu { border: 0; border-radius: var(--kose-kart); box-shadow: var(--golge-kart); padding: 16px; }
+
+/* Aşama 5: erişilebilirlik ve kalite */
+.temrin-gecis button, .kimlik button, .kimlik-karti > button.ok { width: 44px; min-height: 44px; }
+.rakamlar button { width: 44px; min-height: 44px; }
+.hazir button { min-height: 44px; min-width: 44px; }
+.cubuk { height: 44px; }
+.secici-cubuk > button { width: 44px; min-height: 44px; }
+.alt-sayfa { animation: kalk .25s ease; }
+@keyframes kalk { from { transform: translateY(100%); } }
+.iskelet { gap: 12px; padding: calc(var(--ust-bosluk) + 24px) 12px; }
+.iskelet span { display: block; height: 96px; border-radius: var(--kose-kart); background: var(--kart); animation: nabiz 1.2s ease-in-out infinite alternate; }
+.iskelet span:first-child { height: 48px; width: 60%; }
+@keyframes nabiz { from { opacity: .5; } to { opacity: 1; } }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--vurgu); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
