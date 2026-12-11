@@ -6,7 +6,11 @@ import { Esitle } from './Esitle'
 import type { Veri } from '@ortak/model'
 import { IdariTatiller, Isaretler, OkulBilgileri, TumunuSil } from './AyarBolumleri'
 
-const VURGULAR = [['mavi', '#007aff'], ['indigo', '#5856d6'], ['mor', '#8944ab'], ['turuncu', '#c45a00'], ['yesil', '#248a3d'], ['turkuaz', '#0b7a8a']]
+const VURGULAR = [
+  ['mavi', '#007aff', '#0a84ff'], ['indigo', '#6366f1', '#818cf8'], ['mor', '#9333ea', '#c084fc'], ['sari', '#d97706', '#facc15'],
+  ['turuncu', '#ea580c', '#fb923c'], ['yesil', '#10b981', '#34d399'], ['turkuaz', '#0e7490', '#148296'], ['pembe', '#db2777', '#f472b6'],
+  ['mercan', '#e11d48', '#fca5a5'], ['nane', '#0d9488', '#5eead4'], ['lavanta', '#7c3aed', '#a78bfa'], ['kaya', '#475569', '#94a3b8'],
+]
 
 export function Ayarlar({ oturum, oturumDegis, gorunum, gorunumDegis, degistir, veriDegis }: {
   oturum: Oturum; oturumDegis: (o: Oturum) => void; gorunum: Gorunum; gorunumDegis: (g: Gorunum) => void
@@ -71,7 +75,7 @@ export function Ayarlar({ oturum, oturumDegis, gorunum, gorunumDegis, degistir, 
       <div className="satir dikey">
         <strong>Ana renk</strong>
         <div className="renkler">
-          {VURGULAR.map(([ad, renk]) => <button key={ad} aria-label={ad} aria-pressed={gorunum.vurgu === ad} style={{ background: renk }} onClick={() => gorunumDegis({ ...gorunum, vurgu: ad })} />)}
+          {VURGULAR.map(([ad, acik, koyu]) => <button key={ad} aria-label={ad} aria-pressed={gorunum.vurgu === ad} style={{ background: gorunum.tema === 'koyu' ? koyu : acik }} onClick={() => gorunumDegis({ ...gorunum, vurgu: ad })} />)}
         </div>
       </div>
     </>

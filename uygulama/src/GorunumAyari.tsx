@@ -15,9 +15,9 @@ export function GorunumAyari() {
       <div className="gorunum-satiri">
         <strong>Ana renk</strong>
         <div className="renkler" role="group" aria-label="Ana renk">
-          {VURGULAR.map(([vurgu, ad, renk]) => (
+          {VURGULAR.map(([vurgu, ad, acik, koyu]) => (
             <button key={vurgu} aria-pressed={g.vurgu === vurgu} onClick={() => gorunumSec({ vurgu })}>
-              <span className="renk-noktasi" style={{ background: renk }} aria-hidden="true" /> {ad}
+              <span className="renk-noktasi" style={{ background: g.tema === 'koyu' ? koyu : acik }} aria-hidden="true" /> {ad}
             </button>
           ))}
         </div>

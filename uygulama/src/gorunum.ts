@@ -3,10 +3,12 @@ import { useSyncExternalStore } from 'react'
 import { kasa } from './kasa'
 
 export type Tema = 'acik' | 'koyu'
-/** [anahtar, ad, örnek renk]; renk tonları stil.css'tedir. */
+/** [anahtar, ad, aydınlık örnek, karanlık örnek]; renk tonları stil.css'tedir. */
 export const VURGULAR = [
-  ['mavi', 'Mavi', '#007aff'], ['indigo', 'İndigo', '#5856d6'], ['mor', 'Mor', '#8944ab'], ['sari', 'Sarı', '#ffcc00'],
-  ['turuncu', 'Turuncu', '#c45a00'], ['yesil', 'Yeşil', '#248a3d'], ['turkuaz', 'Turkuaz', '#0b7a8a'],
+  ['mavi', 'Mavi', '#007aff', '#0a84ff'], ['indigo', 'İndigo', '#6366f1', '#818cf8'], ['mor', 'Mor', '#9333ea', '#c084fc'],
+  ['sari', 'Sarı', '#d97706', '#facc15'], ['turuncu', 'Turuncu', '#ea580c', '#fb923c'], ['yesil', 'Yeşil', '#10b981', '#34d399'],
+  ['turkuaz', 'Turkuaz', '#0e7490', '#148296'], ['pembe', 'Gül / Pembe', '#db2777', '#f472b6'], ['mercan', 'Mercan', '#e11d48', '#fca5a5'],
+  ['nane', 'Nane', '#0d9488', '#5eead4'], ['lavanta', 'Lavanta', '#7c3aed', '#a78bfa'], ['kaya', 'Kaya / Gri', '#475569', '#94a3b8'],
 ] as const
 export type Vurgu = (typeof VURGULAR)[number][0]
 export interface Gorunum { tema: Tema; vurgu: Vurgu }

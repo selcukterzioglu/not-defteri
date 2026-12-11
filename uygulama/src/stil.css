@@ -16,12 +16,17 @@
 }
 /* Ana renk: --vurgu dolgu, --vurgu-yazi kart üstündeki yazı rengi */
 :root { --vurgu: #007aff; --vurgu-yazi: #0064d2; --vurgu-ustu: #fff; }
-:root[data-vurgu=indigo] { --vurgu: #5856d6; --vurgu-yazi: #4745b8; }
-:root[data-vurgu=mor] { --vurgu: #8944ab; --vurgu-yazi: #7a3a9a; }
-:root[data-vurgu=sari] { --vurgu: #ffcc00; --vurgu-yazi: #7d5c00; --vurgu-ustu: #1d1d1f; }
-:root[data-vurgu=turuncu] { --vurgu: #c45a00; --vurgu-yazi: #a04800; }
-:root[data-vurgu=yesil] { --vurgu: #248a3d; --vurgu-yazi: #1d7a34; }
-:root[data-vurgu=turkuaz] { --vurgu: #0b7a8a; --vurgu-yazi: #0a6775; }
+:root[data-vurgu=indigo] { --vurgu: #6366f1; --vurgu-yazi: #4f46e5; --vurgu-ustu: #fff; }
+:root[data-vurgu=mor] { --vurgu: #9333ea; --vurgu-yazi: #7e22ce; --vurgu-ustu: #fff; }
+:root[data-vurgu=sari] { --vurgu: #d97706; --vurgu-yazi: #b45309; --vurgu-ustu: #1d1d1f; }
+:root[data-vurgu=turuncu] { --vurgu: #ea580c; --vurgu-yazi: #c2410c; --vurgu-ustu: #1d1d1f; }
+:root[data-vurgu=yesil] { --vurgu: #10b981; --vurgu-yazi: #047857; --vurgu-ustu: #1d1d1f; }
+:root[data-vurgu=turkuaz] { --vurgu: #0e7490; --vurgu-yazi: #0e7490; --vurgu-ustu: #fff; }
+:root[data-vurgu=pembe] { --vurgu: #db2777; --vurgu-yazi: #be185d; --vurgu-ustu: #fff; }
+:root[data-vurgu=mercan] { --vurgu: #e11d48; --vurgu-yazi: #be123c; --vurgu-ustu: #fff; }
+:root[data-vurgu=nane] { --vurgu: #0d9488; --vurgu-yazi: #0f766e; --vurgu-ustu: #1d1d1f; }
+:root[data-vurgu=lavanta] { --vurgu: #7c3aed; --vurgu-yazi: #6d28d9; --vurgu-ustu: #fff; }
+:root[data-vurgu=kaya] { --vurgu: #475569; --vurgu-yazi: #475569; --vurgu-ustu: #fff; }
 @media screen {
   :root[data-tema=koyu] {
     color-scheme: dark;
@@ -38,14 +43,19 @@
     --turuncu-soft: color-mix(in srgb, #ff9f0a 24%, var(--kart)); --mavi-soft: color-mix(in srgb, #0a84ff 22%, var(--kart)); --mor-soft: color-mix(in srgb, #bf5af2 24%, var(--kart));
     --vurgu-soft: color-mix(in srgb, var(--vurgu) 24%, var(--kart)); --vurgu-iz: color-mix(in srgb, var(--vurgu) 8%, var(--kart));
     --vurgu-kenar: color-mix(in srgb, var(--vurgu) 45%, var(--kart));
-    --vurgu: #0a84ff; --vurgu-yazi: #64b5ff;
+    --vurgu: #0a84ff; --vurgu-yazi: #64b5ff; --vurgu-ustu: #fff;
   }
-  :root[data-tema=koyu][data-vurgu=indigo] { --vurgu: #5e5ce6; --vurgu-yazi: #a5a4ff; }
-  :root[data-tema=koyu][data-vurgu=mor] { --vurgu: #9d4fc9; --vurgu-yazi: #da8fff; }
-  :root[data-tema=koyu][data-vurgu=sari] { --vurgu: #ffd60a; --vurgu-yazi: #ffd60a; }
-  :root[data-tema=koyu][data-vurgu=turuncu] { --vurgu: #c96a0a; --vurgu-yazi: #ffb340; }
-  :root[data-tema=koyu][data-vurgu=yesil] { --vurgu: #248a3d; --vurgu-yazi: #30d158; }
-  :root[data-tema=koyu][data-vurgu=turkuaz] { --vurgu: #11808f; --vurgu-yazi: #5ac8f5; }
+  :root[data-tema=koyu][data-vurgu=indigo] { --vurgu: #818cf8; --vurgu-yazi: #818cf8; --vurgu-ustu: #1d1d1f; }
+  :root[data-tema=koyu][data-vurgu=mor] { --vurgu: #c084fc; --vurgu-yazi: #c084fc; --vurgu-ustu: #1d1d1f; }
+  :root[data-tema=koyu][data-vurgu=sari] { --vurgu: #facc15; --vurgu-yazi: #facc15; --vurgu-ustu: #1d1d1f; }
+  :root[data-tema=koyu][data-vurgu=turuncu] { --vurgu: #fb923c; --vurgu-yazi: #fb923c; --vurgu-ustu: #1d1d1f; }
+  :root[data-tema=koyu][data-vurgu=yesil] { --vurgu: #34d399; --vurgu-yazi: #34d399; --vurgu-ustu: #1d1d1f; }
+  :root[data-tema=koyu][data-vurgu=turkuaz] { --vurgu: #148296; --vurgu-yazi: #5ac8f5; --vurgu-ustu: #fff; }
+  :root[data-tema=koyu][data-vurgu=pembe] { --vurgu: #f472b6; --vurgu-yazi: #f472b6; --vurgu-ustu: #1d1d1f; }
+  :root[data-tema=koyu][data-vurgu=mercan] { --vurgu: #fca5a5; --vurgu-yazi: #fca5a5; --vurgu-ustu: #1d1d1f; }
+  :root[data-tema=koyu][data-vurgu=nane] { --vurgu: #5eead4; --vurgu-yazi: #5eead4; --vurgu-ustu: #1d1d1f; }
+  :root[data-tema=koyu][data-vurgu=lavanta] { --vurgu: #a78bfa; --vurgu-yazi: #a78bfa; --vurgu-ustu: #1d1d1f; }
+  :root[data-tema=koyu][data-vurgu=kaya] { --vurgu: #94a3b8; --vurgu-yazi: #94a3b8; --vurgu-ustu: #1d1d1f; }
 }
 
 :root { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter Variable', Inter, system-ui, sans-serif; color-scheme: light; color: var(--yazi); -webkit-font-smoothing: antialiased; }
