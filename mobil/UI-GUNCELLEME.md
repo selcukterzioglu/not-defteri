@@ -22,5 +22,6 @@ Kaynak: `ui tasarım/mobil-ui-paketi-v1.1.zip` (şartname, token, 11 ekran). Hed
 ## Durum (12.12.2026)
 - Aşama 0–2 yapıldı ve emülatörde denendi (Ana Sayfa, Takvim, Profil, ⊕ sayfası, ders kartı, segment sekmeler, özet kartları).
 - Aşama 3: Yoklama (devamsızlık) görünümü yenilendi: kodlar aynı, satırda avatar, özet çipleri, işaret penceresi aynı. Performans: kullanıcının puan penceresi korunduğu için yalnız segment/kart stili.
-- Sırada: Aşama 4 (Ana Sayfa ince ayar, Öğrenci profili zaman çizelgesi, Giriş kartı), Aşama 5 (erişilebilirlik, 1.3.0, AAB).
+- Aşama 4 yapıldı: Ana Sayfa kısayolları, öğrenci profili kartları (etiketli yapı korundu), açılış ekranı logosu.
+- Sırada: Aşama 5 (erişilebilirlik, iskelet/boş durumlar, 1.3.0, AAB).
 - Emülatör denemesi: `adb install -r` ile; ilk açılışta "Deneme verisiyle gez".

@@ -35,7 +35,12 @@ function DersSatiri({ veri, ders, ac }: { veri: Veri; ders: Ders; ac: Ac }) {
   )
 }
 
-export function AnaSayfa({ veri, ac, derslereGit }: { veri: Veri; ac: Ac; derslereGit: () => void }) {
+export type Kisayol = 'notlar' | 'devam' | 'ders' | 'siniflar'
+const KISAYOLLAR: [Kisayol, string, 'kalem' | 'onayCizgi' | 'arti' | 'sinif'][] = [
+  ['notlar', 'Not Gir', 'kalem'], ['devam', 'Yoklama', 'onayCizgi'], ['ders', 'Ders Ekle', 'arti'], ['siniflar', 'Sınıflar', 'sinif'],
+]
+
+export function AnaSayfa({ veri, ac, derslereGit, kisayol }: { veri: Veri; ac: Ac; derslereGit: () => void; kisayol: (k: Kisayol) => void }) {
   const simdi = new Date()
   const t = bugun(simdi)
   const yil = guncelYil(veri)
@@ -65,6 +70,12 @@ export function AnaSayfa({ veri, ac, derslereGit }: { veri: Veri; ac: Ac; dersle
         <div><dt>Girilecek not</dt><dd>{eksik}</dd></div>
         <div><dt>Baraj altı</dt><dd className={ozet.kalan ? 'dusuk' : undefined}>{ozet.kalan}</dd></div>
       </dl>
+      <h2>Hızlı işlemler</h2>
+      <div className="kisayollar">
+        {KISAYOLLAR.map(([k, ad, simge]) => (
+          <button key={k} onClick={() => kisayol(k)}><span><Simge ad={simge} /></span>{ad}</button>
+        ))}
+      </div>
       <button className="genis" onClick={derslereGit}>Derslerime git</button>
     </>
   )

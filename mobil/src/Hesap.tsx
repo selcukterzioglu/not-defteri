@@ -7,7 +7,7 @@ export function Hesap({ veri, git }: { veri: Veri; git: (s: 'siniflar' | 'ayarla
   const bas = (ogretmen || '?').split(' ').filter(Boolean).slice(0, 2).map(k => k[0]).join('').toLocaleUpperCase('tr')
   return (
     <>
-      <div className="profil-karti">
+      <div className="hesap-karti">
         <span className="hesap-avatar">{bas}</span>
         <div><strong>{ogretmen || 'Öğretmen'}</strong><small>{okul || 'Okul bilgisi girilmedi'}</small></div>
       </div>

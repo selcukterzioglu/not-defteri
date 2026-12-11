@@ -15,6 +15,7 @@ const CIZIM = {
   kapat: 'M6 6l12 12M18 6L6 18',
   sil: 'M9 6h11v12H9l-6-6zM12 9l6 6M18 9l-6 6',
   onay: 'M5 12l5 5 9-10',
+  kalem: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3',
   ev: 'M4 11l8-7 8 7M6 10v10h12V10M10 20v-6h4v6',
   takvim: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
   kullanici: 'M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM4 20c0-4 3.500-6 8-6s8 2 8 6',

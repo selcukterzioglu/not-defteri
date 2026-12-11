@@ -245,8 +245,8 @@ button.ileri span { min-width: 0; white-space: nowrap; overflow: hidden; text-ov
 .hafta-seridi button[aria-pressed=true] { background: var(--vurgu); color: var(--vurgu-ustu); }
 .hafta-seridi button[aria-pressed=true] small { color: inherit; }
 .yaklasan { display: flex; justify-content: space-between; gap: 8px; }
-.profil-karti { display: flex; align-items: center; gap: 14px; padding: 16px; background: var(--kart); border-radius: var(--kose-kart); box-shadow: var(--golge-kart); }
-.profil-karti > div { display: flex; flex-direction: column; min-width: 0; }
+.hesap-karti { display: flex; align-items: center; gap: 14px; padding: 16px; background: var(--kart); border-radius: var(--kose-kart); box-shadow: var(--golge-kart); }
+.hesap-karti > div { display: flex; flex-direction: column; min-width: 0; }
 .hesap-avatar { display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 50%; background: var(--vurgu); color: var(--vurgu-ustu); font-weight: 800; flex: none; }
 .menu-listesi { display: flex; flex-direction: column; background: var(--kart); border-radius: var(--kose-kart); overflow: hidden; }
 .menu-listesi button { justify-content: flex-start; gap: 12px; min-height: 64px; border-radius: 0; background: none; text-align: left; font-weight: 500; }
@@ -471,3 +471,17 @@ button.not-ekle { min-height: 48px; background: var(--vurgu); color: var(--vurgu
 .ust button.hesap-avatar { height: 44px; min-height: 44px; }
 .gezinme button { padding: 0; min-width: 0; font-size: 11px; }
 .gezinme button span { padding: 3px 10px; }
+
+/* Aşama 4: Ana Sayfa kısayolları, profil kartları, açılış ekranı */
+.kisayollar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.kisayollar button { flex-direction: column; gap: 6px; min-height: 84px; padding: 8px 2px; background: var(--kart); border-radius: var(--kose-buton); box-shadow: var(--golge-kart); font-size: 12px; font-weight: 700; }
+.kisayollar button span { display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 14px; background: color-mix(in srgb, var(--vurgu) 14%, var(--kart)); color: var(--vurgu-yazi); }
+.form.profil .profil-karti, .panel .profil-karti { border: 0; border-radius: var(--kose-kart); box-shadow: var(--golge-kart); padding: 16px; }
+.kimlik-karti .avatar { border-radius: 50%; width: 74px; height: 74px; }
+.kimlik-yazisi strong { font-size: 18px; }
+.karsilama { align-items: stretch; }
+.logo-karosu { align-self: center; display: flex; align-items: center; justify-content: center; width: 74px; height: 74px; margin-top: 24px; border-radius: 22px; background: linear-gradient(135deg, var(--vurgu), color-mix(in srgb, var(--vurgu) 60%, #8b5cf6)); color: var(--vurgu-ustu); box-shadow: var(--golge-fab); }
+.logo-karosu .simge { width: 38px; height: 38px; }
+.karsilama h1 { text-align: center; margin: 4px 0 0; font-size: 27px; font-weight: 800; }
+.tanitim { margin: 0 0 8px; text-align: center; color: var(--soluk); }
+.yedek-kutusu { border: 0; border-radius: var(--kose-kart); box-shadow: var(--golge-kart); padding: 16px; }

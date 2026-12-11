@@ -5,6 +5,7 @@ import { parolaKurali } from '@ortak/sifre'
 import { SozlesmeOnayi } from '@ortak/Sozlesme'
 import { ornekVeri } from './ornek'
 import { App } from './App'
+import { Simge } from './ortak'
 import { anahtarlaAc, baslat, gorunumOku, gorunumYaz, kaydet, parolaylaAc, yedekYukle, yeniOturum, type Durum, type Gorunum, type Oturum } from './depo'
 import { YedekYukle } from './Yedek'
 import { Esitle } from './Esitle'
@@ -71,7 +72,9 @@ export function Kok() {
 
 const Sayfa = ({ children }: { children: ReactNode }) => (
   <div className="ekran karsilama">
+    <span className="logo-karosu" aria-hidden="true"><Simge ad="ders" /></span>
     <h1>Not Defteri</h1>
+    <p className="tanitim">Ders notlarınız, yoklamanız ve temrinleriniz cebinizde.</p>
     {children}
   </div>
 )

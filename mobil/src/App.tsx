@@ -92,7 +92,11 @@ export function App({ oturum, veriDegis, oturumDegis, gorunum, gorunumDegis }: {
 
       <main>
         <div className="liste tek">
-          {sayfa === 'ana' && <AnaSayfa veri={veri} ac={dersAc} derslereGit={() => setSayfa('dersler')} />}
+          {sayfa === 'ana' && <AnaSayfa veri={veri} ac={dersAc} derslereGit={() => setSayfa('dersler')} kisayol={k => {
+            if (k === 'notlar' || k === 'devam') setHizli(k)
+            else if (k === 'ders') { setSayfa('dersler'); setYeniDers(n => n + 1) }
+            else { setSayfa('profil'); setAlt('siniflar') }
+          }} />}
           {sayfa === 'dersler' && <Dersler veri={veri} degistir={degistir} ac={id => setDersId(id)} siniflaraGit={() => { setSayfa('profil'); setAlt('siniflar') }} yeniDersIstegi={yeniDers} />}
           {sayfa === 'takvim' && <Takvim veri={veri} ac={dersAc} />}
           {sayfa === 'profil' && !alt && <Hesap veri={veri} git={setAlt} />}
