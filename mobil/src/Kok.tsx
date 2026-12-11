@@ -3,10 +3,9 @@ import { SystemBars, SystemBarsStyle } from '@capacitor/core'
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { parolaKurali } from '@ortak/sifre'
 import { SozlesmeOnayi } from '@ortak/Sozlesme'
-import { ornekVeri } from './ornek'
 import { App } from './App'
 import { Simge } from './ortak'
-import { anahtarlaAc, baslat, gorunumOku, gorunumYaz, kaydet, parolaylaAc, yedekYukle, yeniOturum, type Durum, type Gorunum, type Oturum } from './depo'
+import { anahtarlaAc, baslat, gorunumOku, gorunumYaz, kaydet, parolaylaAc, yedekYukle, type Durum, type Gorunum, type Oturum } from './depo'
 import { YedekYukle } from './Yedek'
 import { Esitle } from './Esitle'
 
@@ -50,7 +49,6 @@ export function Kok() {
           <YedekYukle yukle={async y => ac(await yedekYukle(y))} />
           <button className="genis" onClick={() => setEsitleniyor(true)}>Bilgisayardan QR ile aktar</button>
           {esitleniyor && <Esitle degis={o => { setEsitleniyor(false); ac(o) }} kapat={() => setEsitleniyor(false)} />}
-          <button className="genis" onClick={async () => ac(await yeniOturum(ornekVeri()))}>Deneme verisiyle gez</button>
         </SozlesmeOnayi>
       </Sayfa>
     )
