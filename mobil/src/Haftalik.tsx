@@ -65,9 +65,20 @@ export function Haftalik({ tur, veri, ders, ogrenciler, degistir }: SekmeOzellig
         <input type="checkbox" checked={!!gun} disabled={!!gun && Object.keys(gun).length > 0} onChange={e => yapildi(e.target.checked)} />
       </label>
 
+      {gun && (
+        <div className="yoklama-ozeti" role="status">
+          {kodlar.map(k => {
+            const n = ogrenciler.filter(o => gun[o.id]?.includes(k.harf)).length
+            return n > 0 && <span key={k.harf} className="cip"><b className={`kod ${renk(k.harf)}`}>{k.harf}</b>{k.ad} {n}</span>
+          })}
+          <span className="cip">İşaretsiz {ogrenciler.filter(o => !gun[o.id]?.length).length}</span>
+        </div>
+      )}
+
       <div className="yoklama">
         {ogrenciler.map(o => (
           <button key={o.id} className={o.id === secili ? 'secili' : ''} onClick={() => setSecili(o.id)}>
+            <span className="harf-avatar" aria-hidden="true">{o.ad.split(' ').filter(Boolean).slice(0, 2).map(k => k[0]).join('').toLocaleUpperCase('tr')}</span>
             <span><i>{o.no}</i>{o.ad}</span>
             {(gun?.[o.id] ?? []).map(h => <b key={h} className={`kod ${renk(h)}`}>{h}</b>)}
           </button>

@@ -434,3 +434,12 @@ button.not-ekle { min-height: 48px; background: var(--vurgu); color: var(--vurgu
 .cipler { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
 .cipler button { flex: none; min-height: 40px; border-radius: 999px; background: var(--kart); font-size: 13px; }
 .cipler button[aria-pressed=true] { background: color-mix(in srgb, var(--vurgu) 16%, var(--kart)); color: var(--vurgu-yazi); }
+
+/* Aşama 3: yoklama */
+.haftalar button { border-radius: 14px; box-shadow: var(--golge-kart); }
+.haftalar button[aria-pressed=true] { background: var(--vurgu); color: var(--vurgu-ustu); }
+.yoklama-ozeti { display: flex; flex-wrap: wrap; gap: 6px; }
+.yoklama-ozeti .cip { gap: 6px; background: var(--kart); }
+.yoklama { border-radius: var(--kose-kart); box-shadow: var(--golge-kart); }
+.yoklama button { gap: 10px; }
+.yoklama .harf-avatar { flex: none; width: 38px; overflow: visible; }
