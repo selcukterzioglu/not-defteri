@@ -197,7 +197,7 @@ button.ileri span { min-width: 0; white-space: nowrap; overflow: hidden; text-ov
 
 .ders-karti { display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto auto; gap: 2px 12px; justify-content: stretch; text-align: left; background: var(--kart); padding: 14px; border-radius: 18px; }
 .ders-karti .rozet { grid-row: span 2; align-self: center; min-width: 56px; text-align: center; padding: 8px; border-radius: 12px; background: color-mix(in srgb, var(--vurgu) 14%, var(--kart)); color: var(--vurgu-yazi); font-size: 13px; }
-.ders-karti strong { align-self: end; }
+.ders-karti strong { align-self: flex-start; }
 .ders-karti .ort { grid-column: 3; grid-row: 1 / span 2; display: flex; flex-direction: column; align-items: end; justify-content: center; }
 .ders-karti .ort b { font-size: 18px; }
 .sinif { background: var(--kart); border-radius: 14px; padding: 0 14px; }
@@ -416,3 +416,21 @@ button.not-ekle { min-height: 48px; background: var(--vurgu); color: var(--vurgu
 .yedek-kutusu button.genis:not(.ana):not(.tehlike) { background: var(--dolgu); }
 .yedek-kutusu button.genis.tehlike { background: var(--dolgu); }
 .tamami button { white-space: nowrap; }
+
+/* Aşama 2: ders kartı, segment sekmeler, özet kartları, öğrenci satırı */
+.sekmeler { margin: 8px 12px 0; padding: 4px; gap: 2px; border: 0; border-radius: 14px; background: var(--dolgu); }
+.sekmeler button { min-height: 40px; border: 0; border-radius: 11px; font-size: 14px; }
+.sekmeler button[aria-current] { background: var(--kart); color: var(--vurgu-yazi); box-shadow: 0 1px 4px rgba(0, 0, 0, .12); }
+.ozet div { border-radius: var(--kose-kart); box-shadow: var(--golge-kart); }
+.ozet dd { font-size: 22px; font-weight: 800; }
+.satir { border-radius: var(--kose-buton); box-shadow: var(--golge-kart); }
+.harf-avatar { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 38px; height: 38px; border-radius: 50%; background: color-mix(in srgb, var(--vurgu) 16%, var(--kart)); color: var(--vurgu-yazi); font-size: 13px; font-weight: 750; }
+.ders-karti { display: flex; flex-direction: column; align-items: stretch; gap: 8px; border-radius: var(--kose-kart); box-shadow: var(--golge-kart); }
+.ders-karti strong { font-size: 15.500px; align-self: flex-start; text-align: left; }
+.ders-ust { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.not-rozeti { margin-left: auto; min-width: 42px; padding: 4px 10px; border-radius: 10px; text-align: center; font-size: 13px; font-weight: 750; background: var(--dolgu); }
+.not-rozeti.yesil { background: color-mix(in srgb, var(--yesil) 14%, var(--kart)); }
+.not-rozeti.kirmizi { background: color-mix(in srgb, var(--kirmizi) 14%, var(--kart)); }
+.cipler { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.cipler button { flex: none; min-height: 40px; border-radius: 999px; background: var(--kart); font-size: 13px; }
+.cipler button[aria-pressed=true] { background: color-mix(in srgb, var(--vurgu) 16%, var(--kart)); color: var(--vurgu-yazi); }

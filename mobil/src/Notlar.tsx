@@ -119,9 +119,10 @@ export function Notlar({ veri, ders, ogrenciler, tumu, degistir, kilitli, tanimA
       <div className="liste">
         <dl className="ozet">
           <div><dt>Sınıf ort.</dt><dd>{bicimle(ozet.ortalama) || '—'}</dd></div>
-          <div><dt>50 altı</dt><dd>{ozet.kalan}</dd></div>
-          <div><dt>{AD[odak]} boş</dt><dd>{eksik}</dd></div>
+          <div><dt>Geçen</dt><dd className="yesil">{ozet.gecen}</dd></div>
+          <div><dt>Baraj altı</dt><dd className={ozet.kalan ? 'dusuk' : undefined}>{ozet.kalan}</dd></div>
         </dl>
+        {eksik > 0 && <p className="ipucu">{AD[odak]}: {eksik} öğrenci için henüz girilmedi.</p>}
 
         {genis && (
           <div className="yan-yana">
@@ -171,6 +172,7 @@ export function Notlar({ veri, ders, ogrenciler, tumu, degistir, kilitli, tanimA
             )}
             {ogrenciler.map(o => (
               <article key={o.id} className="satir">
+                <span className="harf-avatar" aria-hidden="true">{o.ad.split(' ').filter(Boolean).slice(0, 2).map(k => k[0]).join('').toLocaleUpperCase('tr')}</span>
                 <div onClick={() => secilebilir(o.id, odak) && setSecili(o.id)}>
                   <strong><i>{o.no}</i>{o.ad}</strong>
                   <small>

@@ -1,11 +1,11 @@
 // Derslerim: eğitim yılı ve dönem açma, dönem tarihleri, ders ekleme ve arşiv. Kurallar masaüstüyle aynıdır.
 import { useEffect, useState } from 'react'
-import { bicimle, donemNotu, kilitliMi, sekmeAcik, sekmeIsaretle, sinifOzeti, takvimYili, yilGecerli, yillaraGore, type SekmeSecenekleri } from '@ortak/hesap'
+import { bicimle, donemNotu, GECME_NOTU, kilitliMi, sekmeAcik, sekmeIsaretle, sinifOzeti, takvimYili, yilGecerli, yillaraGore, type SekmeSecenekleri } from '@ortak/hesap'
 import { yeniId, type Ders, type Takvim, type Veri, type Yil } from '@ortak/model'
 import { GUNLER, sonDersGunu, takvimHatasi } from '@ortak/takvim'
 import { arsivde, guncelYil, ikinciDonemiAc, siniftakiler, yilSil } from '@ortak/yil'
 import { SekmeSecimi } from './DersAyarlari'
-import { TamEkran, useSor } from './ortak'
+import { Cip, Ilerleme, TamEkran, useSor } from './ortak'
 
 type DegistirV = (islem: (v: Veri) => void) => void
 
@@ -16,7 +16,13 @@ export function Dersler({ veri, degistir, ac, siniflaraGit, yeniDersIstegi }: { 
   const [yilAc, setYilAc] = useState(false)
   const [tarihler, setTarihler] = useState(false)
   const yil = guncelYil(veri)
+  const [ara, setAra] = useState('')
+  const [donemFiltre, setDonemFiltre] = useState<'tumu' | 1 | 2 | 'arsiv'>('tumu')
   const arsiv = yillaraGore(veri.dersler.filter(d => arsivde(veri, d)))
+  const uyar = (d: Ders) => {
+    const q = ara.toLocaleLowerCase('tr').trim()
+    return !q || d.ad.toLocaleLowerCase('tr').includes(q) || (veri.siniflar.find(x => x.id === d.sinifId)?.ad ?? '').toLocaleLowerCase('tr').includes(q)
+  }
 
   if (!yil) {
     return (
@@ -51,10 +57,16 @@ export function Dersler({ veri, degistir, ac, siniflaraGit, yeniDersIstegi }: { 
           <button className="ana genis" disabled={!siniflar.length || !yil.takvim} onClick={() => donemiAc(1)}>1. Dönemi aç</button>
         </div>
       )}
+      <input type="search" placeholder="Ders ya da sınıf ara" aria-label="Ders ara" value={ara} onChange={e => setAra(e.target.value)} />
+      <div className="cipler" role="group" aria-label="Dönem">
+        {([['tumu', 'Tümü'], ...(yil.donem >= 1 ? [[1, '1. Dönem']] : []), ...(yil.donem >= 2 ? [[2, '2. Dönem']] : []), ...(arsiv.length ? [['arsiv', 'Arşiv']] : [])] as ['tumu' | 1 | 2 | 'arsiv', string][]).map(([f, ad]) => (
+          <button key={f} aria-pressed={donemFiltre === f} onClick={() => setDonemFiltre(f)}>{ad}</button>
+        ))}
+      </div>
       <button className="genis" onClick={() => setTarihler(true)}>Dönem tarihleri{yil.takvim ? '' : ' (girilmedi)'}</button>
 
-      {donemler.map(donem => {
-        const grup = dersler.filter(d => d.donem === donem)
+      {donemler.filter(d => donemFiltre === 'tumu' || donemFiltre === d).map(donem => {
+        const grup = dersler.filter(d => d.donem === donem && uyar(d))
         return (
           <section key={donem} className="kartlar-bolumu">
             <h2>{donem}. Dönem</h2>
@@ -73,15 +85,15 @@ export function Dersler({ veri, degistir, ac, siniflaraGit, yeniDersIstegi }: { 
         ? <button className="genis tehlike" onClick={async () => { if (await sor(`${yil.ad} yılı ve bu yılın sınıfları silinsin mi?`, 'Sil')) degistir(v => yilSil(v, yil.ad)) }}>{yil.ad} yılını sil</button>
         : <button className="genis" onClick={() => setYilAc(true)}>+ Yeni eğitim öğretim yılı aç</button>}
 
-      {arsiv.length > 0 && (
-        <details className="sinif">
+      {arsiv.length > 0 && (donemFiltre === 'tumu' || donemFiltre === 'arsiv') && (
+        <details className="sinif" open={donemFiltre === 'arsiv'}>
           <summary><strong>Arşiv</strong><small>Önceki yılların dersleri</small></summary>
           {arsiv.map(y => (
             <div key={y.yil} className="arsiv-yili">
               {y.donemler.map(g => (
                 <div key={g.donem}>
                   <h2>{y.yil} · {g.donem}. Dönem</h2>
-                  <div className="kartlar">{g.dersler.map(d => <DersKarti key={d.id} veri={veri} ders={d} ac={ac} />)}</div>
+                  <div className="kartlar">{g.dersler.filter(uyar).map(d => <DersKarti key={d.id} veri={veri} ders={d} ac={ac} />)}</div>
                 </div>
               ))}
             </div>
@@ -100,18 +112,25 @@ export function Dersler({ veri, degistir, ac, siniflaraGit, yeniDersIstegi }: { 
 export function DersKarti({ veri, ders: d, ac }: { veri: Veri; ders: Ders; ac: (id: string) => void }) {
   const sinif = veri.siniflar.find(s => s.id === d.sinifId)
   const mevcut = siniftakiler(sinif)
-  const ozet = sinifOzeti(mevcut.map(o => donemNotu(d, o.id)))
+  const notlar = mevcut.map(o => donemNotu(d, o.id))
+  const ozet = sinifOzeti(notlar)
+  const yuzde = mevcut.length ? (ozet.sayi / mevcut.length) * 100 : 0
   const gun = sonDersGunu(d)
   const kilitli = kilitliMi(veri.dersler, d)
   return (
     <button className="ders-karti" onClick={() => ac(d.id)}>
-      <span className="rozet">{sinif?.ad}</span>
+      <span className="ders-ust">
+        <Cip>{sinif?.ad}</Cip>
+        {d.mesem && <Cip renk="mor">MESEM</Cip>}{d.kultur && <Cip renk="mavi">Kültür</Cip>}
+        {kilitli && <Cip renk="sari">{d.bendeDegil ? 'Bende değil' : 'Salt okunur'}</Cip>}
+        <b className={`not-rozeti ${ozet.ortalama === null ? '' : ozet.ortalama < GECME_NOTU ? 'kirmizi' : 'yesil'}`}>{bicimle(ozet.ortalama) || '—'}</b>
+      </span>
       <strong>{d.ad}</strong>
+      <Ilerleme yuzde={yuzde} />
       <small>
-        {gun ? `${GUNLER[gun - 1]} · ` : ''}{mevcut.length} öğrenci{d.mesem ? ' · MESEM' : ''}{d.kultur ? ' · Kültür' : ''}
-        {sekmeAcik(d, 'temrinler') ? ` · ${d.temrinler.length} temrin` : ''}{kilitli ? (d.bendeDegil ? ' · bende değil' : ' · salt okunur') : ''}
+        {ozet.sayi}/{mevcut.length} not girildi · %{Math.round(yuzde)}
+        {gun ? ` · ${GUNLER[gun - 1]}` : ''}{sekmeAcik(d, 'temrinler') ? ` · ${d.temrinler.length} temrin` : ''}
       </small>
-      <span className="ort"><small>Ortalama</small><b>{bicimle(ozet.ortalama) || '—'}</b></span>
     </button>
   )
 }
