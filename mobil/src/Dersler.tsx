@@ -1,5 +1,5 @@
 // Derslerim: eğitim yılı ve dönem açma, dönem tarihleri, ders ekleme ve arşiv. Kurallar masaüstüyle aynıdır.
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { bicimle, donemNotu, kilitliMi, sekmeAcik, sekmeIsaretle, sinifOzeti, takvimYili, yilGecerli, yillaraGore, type SekmeSecenekleri } from '@ortak/hesap'
 import { yeniId, type Ders, type Takvim, type Veri, type Yil } from '@ortak/model'
 import { GUNLER, sonDersGunu, takvimHatasi } from '@ortak/takvim'
@@ -9,9 +9,10 @@ import { TamEkran, useSor } from './ortak'
 
 type DegistirV = (islem: (v: Veri) => void) => void
 
-export function Dersler({ veri, degistir, ac, siniflaraGit }: { veri: Veri; degistir: DegistirV; ac: (id: string) => void; siniflaraGit: () => void }) {
+export function Dersler({ veri, degistir, ac, siniflaraGit, yeniDersIstegi }: { veri: Veri; degistir: DegistirV; ac: (id: string) => void; siniflaraGit: () => void; yeniDersIstegi?: number }) {
   const { sor, soru } = useSor()
   const [yeniDers, setYeniDers] = useState(false)
+  useEffect(() => { if (yeniDersIstegi) setYeniDers(true) }, [yeniDersIstegi])
   const [yilAc, setYilAc] = useState(false)
   const [tarihler, setTarihler] = useState(false)
   const yil = guncelYil(veri)

@@ -4,19 +4,31 @@ import { Ayarlar } from './Ayarlar'
 import { Dersler } from './Dersler'
 import { DersEkrani } from './Ders'
 import type { Gorunum, Oturum } from './depo'
-import { Simge, useGeri } from './ortak'
+import { AltSayfa, Simge, useGeri } from './ortak'
+import type { Sekme } from './Ders'
+import { AnaSayfa, Takvim } from './Bugun'
+import { Hesap } from './Hesap'
+import { guncelYil } from '@ortak/yil'
 import { Profil, ProfilAc } from './Profil'
 import { Siniflar } from './Siniflar'
 
-type Sayfa = 'dersler' | 'siniflar' | 'ayarlar'
-const SAYFALAR: [Sayfa, string, 'ders' | 'sinif' | 'ayar'][] = [['dersler', 'Derslerim', 'ders'], ['siniflar', 'Sınıflar', 'sinif'], ['ayarlar', 'Ayarlar', 'ayar']]
+type Sayfa = 'ana' | 'dersler' | 'takvim' | 'profil'
+type Alt = 'siniflar' | 'ayarlar'
+const SAYFALAR: [Sayfa, string, 'ev' | 'ders' | 'takvim' | 'kullanici'][] = [
+  ['ana', 'Ana Sayfa', 'ev'], ['dersler', 'Dersler', 'ders'], ['takvim', 'Takvim', 'takvim'], ['profil', 'Profil', 'kullanici'],
+]
 
 export function App({ oturum, veriDegis, oturumDegis, gorunum, gorunumDegis }: {
   oturum: Oturum; veriDegis: (v: Veri) => void; oturumDegis: (o: Oturum) => void; gorunum: Gorunum; gorunumDegis: (g: Gorunum) => void
 }) {
   const { veri } = oturum
-  const [sayfa, setSayfa] = useState<Sayfa>('dersler')
-  const [dersId, setDersId] = useState<string>()
+  const [sayfa, setSayfa] = useState<Sayfa>('ana')
+  const [alt, setAlt] = useState<Alt>()
+  const [hizli, setHizli] = useState<'secenek' | Sekme>()
+  const [yeniDers, setYeniDers] = useState(0)
+  const [dersId, setDersIdAyar] = useState<string>()
+  const [ilkSekme, setIlkSekme] = useState<Sekme>()
+  const setDersId = (id: string | undefined, sekme?: Sekme) => { setIlkSekme(sekme); setDersIdAyar(id) }
   const [profilId, setProfilId] = useState<string>()
   /** Tüm veride değişiklik: kopya üstünde yapılıp yazılır. */
   const degistir = (islem: (v: Veri) => void) => {
@@ -24,7 +36,7 @@ export function App({ oturum, veriDegis, oturumDegis, gorunum, gorunumDegis }: {
     islem(kopya)
     veriDegis(kopya)
   }
-  useGeri(sayfa !== 'dersler', () => setSayfa('dersler'))
+  useGeri(sayfa !== 'ana' || !!alt, () => (alt ? setAlt(undefined) : setSayfa('ana')))
   const profil = profilId && (
     <Profil key={profilId} veri={veri} ogrenciId={profilId} git={setProfilId} kapat={() => setProfilId(undefined)}
       sil={() => degistir(v => ogrenciSil(v, profilId))} etiketDegistir={etiketler => veriDegis({ ...veri, etiketler })}
@@ -44,7 +56,7 @@ export function App({ oturum, veriDegis, oturumDegis, gorunum, gorunumDegis }: {
   if (ders) {
     return (
       <ProfilAc.Provider value={setProfilId}>
-        <DersEkrani veri={veri} ders={ders} kapat={() => setDersId(undefined)}
+        <DersEkrani key={ders.id} ilkSekme={ilkSekme} veri={veri} ders={ders} kapat={() => setDersId(undefined)}
           sil={() => { setDersId(undefined); veriDegis({ ...veri, dersler: veri.dersler.filter(d => d.id !== ders.id) }) }}
           kaydet={yeni => veriDegis({ ...veri, dersler: veri.dersler.map(d => (d.id === yeni.id ? yeni : d)) })} />
         {profil}
@@ -52,31 +64,67 @@ export function App({ oturum, veriDegis, oturumDegis, gorunum, gorunumDegis }: {
     )
   }
 
+  const yil = guncelYil(veri)
+  const donemDersleri = yil ? veri.dersler.filter(d => d.yil === yil.ad && d.donem === yil.donem) : []
+  const baslik = alt === 'siniflar' ? 'Sınıflar' : alt === 'ayarlar' ? 'Ayarlar' : sayfa === 'ana' ? 'Ana Sayfa' : sayfa === 'dersler' ? 'Derslerim' : sayfa === 'takvim' ? 'Takvim' : 'Profil'
+  const dersAc = (id: string, sekme?: Sekme) => { setHizli(undefined); setSayfa('dersler'); setDersId(id, sekme) }
+  const nav = (s: Sayfa, ad: string, simge: (typeof SAYFALAR)[number][2]) => (
+    <button key={s} aria-current={s === sayfa ? 'page' : undefined} onClick={() => { setSayfa(s); setAlt(undefined) }}>
+      <span><Simge ad={simge} /></span>{ad}
+    </button>
+  )
+
   return (
     <ProfilAc.Provider value={setProfilId}>
     <div className="ekran ana-sayfa">
       <header className="ust">
+        {alt && <button className="yuvarlak" aria-label="Geri" onClick={() => setAlt(undefined)}><Simge ad="geri" /></button>}
         <div>
           <small>{veri.ayarlar.okul}</small>
-          <h1>{SAYFALAR.find(([s]) => s === sayfa)![1]}</h1>
+          <h1>{baslik}</h1>
         </div>
       </header>
 
       <main>
         <div className="liste tek">
-          {sayfa === 'dersler' && <Dersler veri={veri} degistir={degistir} ac={setDersId} siniflaraGit={() => setSayfa('siniflar')} />}
-          {sayfa === 'siniflar' && <Siniflar veri={veri} veriDegis={veriDegis} />}
-          {sayfa === 'ayarlar' && <Ayarlar oturum={oturum} oturumDegis={oturumDegis} gorunum={gorunum} gorunumDegis={gorunumDegis} degistir={degistir} veriDegis={veriDegis} />}
+          {sayfa === 'ana' && <AnaSayfa veri={veri} ac={dersAc} derslereGit={() => setSayfa('dersler')} />}
+          {sayfa === 'dersler' && <Dersler veri={veri} degistir={degistir} ac={id => setDersId(id)} siniflaraGit={() => { setSayfa('profil'); setAlt('siniflar') }} yeniDersIstegi={yeniDers} />}
+          {sayfa === 'takvim' && <Takvim veri={veri} ac={dersAc} />}
+          {sayfa === 'profil' && !alt && <Hesap veri={veri} git={setAlt} />}
+          {sayfa === 'profil' && alt === 'siniflar' && <Siniflar veri={veri} veriDegis={veriDegis} />}
+          {sayfa === 'profil' && alt === 'ayarlar' && <Ayarlar oturum={oturum} oturumDegis={oturumDegis} gorunum={gorunum} gorunumDegis={gorunumDegis} degistir={degistir} veriDegis={veriDegis} />}
         </div>
       </main>
 
       <nav className="gezinme">
-        {SAYFALAR.map(([s, ad, simge]) => (
-          <button key={s} aria-current={s === sayfa ? 'page' : undefined} onClick={() => setSayfa(s)}>
-            <span><Simge ad={simge} /></span>{ad}
-          </button>
-        ))}
+        {nav(SAYFALAR[0][0], SAYFALAR[0][1], SAYFALAR[0][2])}
+        {nav(SAYFALAR[1][0], SAYFALAR[1][1], SAYFALAR[1][2])}
+        <button className="fab" aria-label="Hızlı işlem" onClick={() => setHizli('secenek')}><Simge ad="arti" /></button>
+        {nav(SAYFALAR[2][0], SAYFALAR[2][1], SAYFALAR[2][2])}
+        {nav(SAYFALAR[3][0], SAYFALAR[3][1], SAYFALAR[3][2])}
       </nav>
+
+      {hizli === 'secenek' && (
+        <AltSayfa baslik="Hızlı işlem" kapat={() => setHizli(undefined)}>
+          <div className="menu-listesi">
+            <button onClick={() => setHizli('notlar')}><span><strong>Not gir</strong><small>Ders seçin, notlar açılır</small></span></button>
+            <button onClick={() => setHizli('devam')}><span><strong>Yoklama al</strong><small>Ders seçin, devamsızlık açılır</small></span></button>
+            <button onClick={() => { setHizli(undefined); setSayfa('dersler'); setYeniDers(n => n + 1) }}><span><strong>Ders ekle</strong><small>Güncel dönemde yeni ders</small></span></button>
+          </div>
+        </AltSayfa>
+      )}
+      {hizli && hizli !== 'secenek' && (
+        <AltSayfa baslik={hizli === 'devam' ? 'Yoklama alınacak ders' : 'Notu girilecek ders'} kapat={() => setHizli(undefined)}>
+          <div className="menu-listesi">
+            {donemDersleri.map(d => (
+              <button key={d.id} onClick={() => dersAc(d.id, hizli)}>
+                <span><strong>{d.ad}</strong><small>{veri.siniflar.find(s => s.id === d.sinifId)?.ad}</small></span>
+              </button>
+            ))}
+            {!donemDersleri.length && <p className="bos">Bu dönemde henüz ders yok.</p>}
+          </div>
+        </AltSayfa>
+      )}
     </div>
     {profil}
     </ProfilAc.Provider>

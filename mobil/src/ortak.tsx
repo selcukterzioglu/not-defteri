@@ -15,6 +15,11 @@ const CIZIM = {
   kapat: 'M6 6l12 12M18 6L6 18',
   sil: 'M9 6h11v12H9l-6-6zM12 9l6 6M18 9l-6 6',
   onay: 'M5 12l5 5 9-10',
+  ev: 'M4 11l8-7 8 7M6 10v10h12V10M10 20v-6h4v6',
+  takvim: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
+  kullanici: 'M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM4 20c0-4 3.500-6 8-6s8 2 8 6',
+  arti: 'M12 5v14M5 12h14',
+  onayCizgi: 'M4 12l5 5L20 6',
   cop: 'M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13M10 11v5M14 11v5',
 }
 
@@ -97,3 +102,33 @@ export function TamEkran({ baslik, kapat, eylem, children }: { baslik: string; k
     </div>
   )
 }
+
+// Tasarım paketi bileşenleri (mobil-ui-paketi v1.1)
+
+/** Alttan açılan sayfa; dışına dokununca ya da geri tuşuyla kapanır. */
+export function AltSayfa({ baslik, kapat, children }: { baslik?: string; kapat: () => void; children: ReactNode }) {
+  useGeri(true, kapat)
+  return (
+    <div className="perde" onClick={kapat}>
+      <div className="alt-sayfa" role="dialog" aria-modal="true" aria-label={baslik} onClick={e => e.stopPropagation()}>
+        <span className="tutamac" aria-hidden="true" />
+        {baslik && <h2 className="sayfa-baslik">{baslik}</h2>}
+        {children}
+      </div>
+    </div>
+  )
+}
+
+export const Cip = ({ children, renk }: { children: ReactNode; renk?: 'yesil' | 'kirmizi' | 'sari' | 'mavi' | 'mor' }) => (
+  <span className={`cip${renk ? ' ' + renk : ''}`}>{children}</span>
+)
+
+export const Ilerleme = ({ yuzde }: { yuzde: number }) => (
+  <span className="ilerleme" role="progressbar" aria-valuenow={Math.round(yuzde)} aria-valuemin={0} aria-valuemax={100}>
+    <span style={{ width: `${Math.max(0, Math.min(100, yuzde))}%` }} />
+  </span>
+)
+
+export const BosDurum = ({ baslik, oneri, children }: { baslik: string; oneri?: string; children?: ReactNode }) => (
+  <div className="bos-durum"><strong>{baslik}</strong>{oneri && <p>{oneri}</p>}{children}</div>
+)

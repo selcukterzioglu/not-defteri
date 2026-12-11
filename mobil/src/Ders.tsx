@@ -26,14 +26,14 @@ export interface SekmeOzelligi {
   kalici: (islem: (d: Ders) => void) => void
 }
 
-type Sekme = 'notlar' | 'performans' | SecmeliSekme
+export type Sekme = 'notlar' | 'performans' | SecmeliSekme
 const SEKMELER: [Sekme, string][] = [
   ['notlar', 'Notlar'], ['temrinler', 'Temrinler'], ['performans', 'Performans'],
   ['devam', 'Devamsızlık'], ['temizlik', 'Temizlik'], ['kontrol', 'Kontrol'],
 ]
 
-export function DersEkrani({ veri, ders, kaydet, kapat, sil }: { veri: Veri; ders: Ders; kaydet: (d: Ders) => void; kapat: () => void; sil: () => void }) {
-  const [secilenSekme, setSekme] = useState<Sekme>('notlar')
+export function DersEkrani({ veri, ders, kaydet, kapat, sil, ilkSekme }: { veri: Veri; ders: Ders; ilkSekme?: Sekme; kaydet: (d: Ders) => void; kapat: () => void; sil: () => void }) {
+  const [secilenSekme, setSekme] = useState<Sekme>(ilkSekme ?? 'notlar')
   const [ayarlar, setAyarlar] = useState(false)
   // Kapatılan sekmede kalınmaz
   const sekme = secilenSekme === 'notlar' || secilenSekme === 'performans' || sekmeAcik(ders, secilenSekme) ? secilenSekme : 'notlar'
