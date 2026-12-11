@@ -80,9 +80,14 @@ export function App({ oturum, veriDegis, oturumDegis, gorunum, gorunumDegis }: {
       <header className="ust">
         {alt && <button className="yuvarlak" aria-label="Geri" onClick={() => setAlt(undefined)}><Simge ad="geri" /></button>}
         <div>
-          <small>{veri.ayarlar.okul}</small>
           <h1>{baslik}</h1>
+          <small>{sayfa === 'dersler' && !alt && yil ? `${yil.ad}${yil.donem ? ` · ${yil.donem}. Dönem` : ''}` : veri.ayarlar.okul}</small>
         </div>
+        {sayfa === 'dersler' && !alt && (
+          <button className="hesap-avatar" aria-label="Profil" onClick={() => setSayfa('profil')}>
+            {(veri.ayarlar.ogretmen || '?').split(' ').filter(Boolean).slice(0, 2).map(k => k[0]).join('').toLocaleUpperCase('tr')}
+          </button>
+        )}
       </header>
 
       <main>

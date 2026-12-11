@@ -5,7 +5,7 @@ import { yeniId, type Ders, type Takvim, type Veri, type Yil } from '@ortak/mode
 import { GUNLER, sonDersGunu, takvimHatasi } from '@ortak/takvim'
 import { arsivde, guncelYil, ikinciDonemiAc, siniftakiler, yilSil } from '@ortak/yil'
 import { SekmeSecimi } from './DersAyarlari'
-import { Cip, Ilerleme, TamEkran, useSor } from './ortak'
+import { Cip, Ilerleme, Simge, TamEkran, useSor } from './ortak'
 
 type DegistirV = (islem: (v: Veri) => void) => void
 
@@ -46,7 +46,6 @@ export function Dersler({ veri, degistir, ac, siniflaraGit, yeniDersIstegi }: { 
 
   return (
     <>
-      <h2>{yil.ad} Eğitim Öğretim Yılı{yil.donem ? ` · ${yil.donem}. Dönem` : ''}</h2>
       {yil.donem === 0 && (
         <div className="yedek-kutusu">
           <strong>Yıla başlarken</strong>
@@ -57,9 +56,11 @@ export function Dersler({ veri, degistir, ac, siniflaraGit, yeniDersIstegi }: { 
           <button className="ana genis" disabled={!siniflar.length || !yil.takvim} onClick={() => donemiAc(1)}>1. Dönemi aç</button>
         </div>
       )}
-      <input type="search" placeholder="Ders ya da sınıf ara" aria-label="Ders ara" value={ara} onChange={e => setAra(e.target.value)} />
+      <label className="arama"><Simge ad="ara" />
+        <input type="search" placeholder="Ders ya da sınıf ara..." aria-label="Ders ara" value={ara} onChange={e => setAra(e.target.value)} />
+      </label>
       <div className="cipler" role="group" aria-label="Dönem">
-        {([['tumu', 'Tümü'], ...(yil.donem >= 1 ? [[1, '1. Dönem']] : []), ...(yil.donem >= 2 ? [[2, '2. Dönem']] : []), ...(arsiv.length ? [['arsiv', 'Arşiv']] : [])] as ['tumu' | 1 | 2 | 'arsiv', string][]).map(([f, ad]) => (
+        {([['tumu', 'Tümü'], [1, '1. Dönem'], [2, '2. Dönem'], ['arsiv', 'Arşiv']] as ['tumu' | 1 | 2 | 'arsiv', string][]).map(([f, ad]) => (
           <button key={f} aria-pressed={donemFiltre === f} onClick={() => setDonemFiltre(f)}>{ad}</button>
         ))}
       </div>
@@ -117,20 +118,23 @@ export function DersKarti({ veri, ders: d, ac }: { veri: Veri; ders: Ders; ac: (
   const yuzde = mevcut.length ? (ozet.sayi / mevcut.length) * 100 : 0
   const gun = sonDersGunu(d)
   const kilitli = kilitliMi(veri.dersler, d)
+  const notlu = ozet.ortalama === null ? '' : ozet.ortalama < GECME_NOTU ? 'kirmizi' : 'yesil'
   return (
     <button className="ders-karti" onClick={() => ac(d.id)}>
-      <span className="ders-ust">
-        <Cip>{sinif?.ad}</Cip>
-        {d.mesem && <Cip renk="mor">MESEM</Cip>}{d.kultur && <Cip renk="mavi">Kültür</Cip>}
-        {kilitli && <Cip renk="sari">{d.bendeDegil ? 'Bende değil' : 'Salt okunur'}</Cip>}
-        <b className={`not-rozeti ${ozet.ortalama === null ? '' : ozet.ortalama < GECME_NOTU ? 'kirmizi' : 'yesil'}`}>{bicimle(ozet.ortalama) || '—'}</b>
+      <span className="ders-baslik">
+        <Cip renk={d.mesem ? 'sari' : undefined}>{sinif?.ad}</Cip>
+        <strong>{d.ad}</strong>
+        <Simge ad="sag" />
       </span>
-      <strong>{d.ad}</strong>
+      <span className="ders-ilerleme"><span>{ozet.sayi}/{mevcut.length} not girildi</span><b>%{Math.round(yuzde)}</b></span>
       <Ilerleme yuzde={yuzde} />
-      <small>
-        {ozet.sayi}/{mevcut.length} not girildi · %{Math.round(yuzde)}
-        {gun ? ` · ${GUNLER[gun - 1]}` : ''}{sekmeAcik(d, 'temrinler') ? ` · ${d.temrinler.length} temrin` : ''}
-      </small>
+      <span className="ders-alt">
+        <small>
+          {mevcut.length} öğrenci{sekmeAcik(d, 'temrinler') ? ` · ${d.temrinler.length} temrin` : ''}{d.mesem ? ' · MESEM' : ''}{d.kultur ? ' · Kültür' : ''}
+          {gun ? ` · ${GUNLER[gun - 1]}` : ''}{kilitli ? (d.bendeDegil ? ' · bende değil' : ' · salt okunur') : ''}
+        </small>
+        <b className={`not-rozeti ${notlu}`}>{bicimle(ozet.ortalama) || '—'}</b>
+      </span>
     </button>
   )
 }

@@ -219,7 +219,7 @@ button.ileri span { min-width: 0; white-space: nowrap; overflow: hidden; text-ov
 .gezinme { align-items: flex-end; }
 .gezinme .fab { flex: none; width: 56px; min-height: 56px; margin: 0 4px 6px; padding: 0; border-radius: 18px; background: var(--vurgu); color: var(--vurgu-ustu); box-shadow: var(--golge-fab); }
 .gezinme .fab .simge { width: 28px; height: 28px; }
-.gezinme button[aria-current] span::after { content: none; }
+
 .alt-sayfa { position: fixed; left: 0; right: 0; bottom: 0; max-width: 560px; margin: 0 auto; max-height: 85%; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 8px 16px calc(var(--alt-bosluk, 0px) + 16px); background: var(--kart); border-radius: 28px 28px 0 0; box-shadow: 0 -12px 40px rgba(14, 16, 22, .25); }
 .tutamac { align-self: center; width: 40px; height: 5px; border-radius: 3px; background: var(--dolgu); flex: none; }
 .sayfa-baslik { margin: 4px 0 0; font-size: 18px; color: var(--yazi); }
@@ -443,3 +443,31 @@ button.not-ekle { min-height: 48px; background: var(--vurgu); color: var(--vurgu
 .yoklama { border-radius: var(--kose-kart); box-shadow: var(--golge-kart); }
 .yoklama button { gap: 10px; }
 .yoklama .harf-avatar { flex: none; width: 38px; overflow: visible; }
+
+/* Derslerim (kullanıcının verdiği resme göre) */
+.ana-sayfa .ust { background: transparent; align-items: flex-start; }
+.ana-sayfa .ust h1 { font-size: 27px; font-weight: 800; letter-spacing: -.02em; }
+.ana-sayfa .ust > div { display: flex; flex-direction: column-reverse; }
+.ust button.hesap-avatar { width: 44px; min-height: 44px; padding: 0; margin: 4px 4px 0 0; flex: none; background: linear-gradient(135deg, var(--vurgu), color-mix(in srgb, var(--vurgu) 60%, #8b5cf6)); color: var(--vurgu-ustu); }
+.arama { display: flex; align-items: center; gap: 8px; padding: 0 14px; background: var(--kart); border-radius: var(--kose-buton); box-shadow: var(--golge-kart); color: var(--soluk); }
+.arama input { border: 0; background: none; padding: 0; min-height: 48px; }
+.ders-karti { gap: 10px; padding: 16px; text-align: left; }
+.ders-baslik { display: flex; align-items: center; gap: 10px; }
+.ders-baslik strong { flex: 1; min-width: 0; font-size: 17px; }
+.ders-baslik .cip { background: none; border: 1px solid var(--cizgi); font-size: 13px; }
+.ders-baslik .cip.sari { background: color-mix(in srgb, var(--sari) 14%, var(--kart)); border-color: transparent; }
+.ders-baslik > .simge { color: var(--soluk); width: 20px; height: 20px; }
+.ders-ilerleme { display: flex; justify-content: space-between; font-size: 13px; font-weight: 650; }
+.ders-ilerleme b { color: var(--vurgu-yazi); }
+.ilerleme span { background: linear-gradient(90deg, var(--vurgu), color-mix(in srgb, var(--vurgu) 65%, #8b5cf6)); }
+.ders-alt { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ders-alt small { font-size: 13px; }
+.ders-alt .not-rozeti { margin: 0; font-size: 15px; padding: 6px 14px; }
+.gezinme { margin: 0 12px calc(var(--alt-bosluk) + 8px); padding: 8px 4px; border: 0; border-radius: 24px; background: color-mix(in srgb, var(--kart) 94%, transparent); box-shadow: 0 14px 34px rgba(23, 24, 28, .16); }
+.gezinme button[aria-current] span { background: none; color: var(--vurgu-yazi); position: relative; }
+.gezinme button[aria-current] span::after { content: ''; position: absolute; bottom: -4px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--vurgu-yazi); }
+.gezinme button[aria-current] { color: var(--vurgu-yazi); }
+@media (min-width: 840px) { .gezinme { margin: 0; border-radius: 0; box-shadow: none; } }
+.ust button.hesap-avatar { height: 44px; min-height: 44px; }
+.gezinme button { padding: 0; min-width: 0; font-size: 11px; }
+.gezinme button span { padding: 3px 10px; }
