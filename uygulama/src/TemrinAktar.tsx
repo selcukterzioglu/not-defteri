@@ -3,6 +3,7 @@ import { useState } from 'react'
 import sablonAdresi from './temrin-sablonu.docx?url'
 import { yeniId, type Ders, type Grup, type Olcut, type Temrin } from './model'
 import { OlcutDuzenle } from './OlcutDuzenle'
+import { Pencere } from './Pencere'
 import { Simge } from './Simge'
 import { enYuksek, yeniPuan, yuzMu } from './performans'
 import { pdfTemrinCoz, solSutunuAt, type PdfTemrin } from './pdfTemrin'
@@ -28,9 +29,21 @@ function hazirla(t: PdfTemrin, varOlan: boolean): Bulunan {
   return { ad: t.ad, olcutler, uyarilar: t.uyarilar, varOlan, secili: !varOlan && uygun, duzeltmeli: !uygun }
 }
 
-export function TemrinAktar({ ders, ikili, ekle }: { ders: Ders; ikili: boolean; ekle: (temrinler: Temrin[]) => void }) {
+/** "PDF'ten temrin ekle" düğmesi; dosya seçimi, açıklama ve bulunan temrinler pencerede. */
+export function TemrinAktar({ ders, ikili, ilkGrup, ekle }: { ders: Ders; ikili: boolean; ilkGrup: Grup; ekle: (temrinler: Temrin[]) => void }) {
+  const [acik, setAcik] = useState(false)
+  return (
+    <>
+      <button onClick={() => setAcik(true)} aria-haspopup="dialog"><Simge ad="dosya" /> PDF'ten temrin ekle</button>
+      {acik && <AktarPenceresi ders={ders} ikili={ikili} ilkGrup={ilkGrup} kapat={() => setAcik(false)}
+        ekle={yeni => { ekle(yeni); setAcik(false); bilgiVer(`${yeni.length} temrin eklendi.`) }} />}
+    </>
+  )
+}
+
+function AktarPenceresi({ ders, ikili, ilkGrup, ekle, kapat }: { ders: Ders; ikili: boolean; ilkGrup: Grup; ekle: (temrinler: Temrin[]) => void; kapat: () => void }) {
   const [bulunan, setBulunan] = useState<Bulunan[]>([])
-  const [grup, setGrup] = useState<Grup>(1)
+  const [grup, setGrup] = useState<Grup>(ilkGrup)
   const [durum, setDurum] = useState('')
 
   async function oku(dosya: File) {
@@ -65,23 +78,34 @@ export function TemrinAktar({ ders, ikili, ekle }: { ders: Ders; ikili: boolean;
       id: yeniId(), ad: t.ad, tarih: '', grup: ikili ? grup : 1,
       olcutler: t.olcutler,
     })))
-    setBulunan([])
-    setDurum(`✓ ${secilen.length} temrin eklendi.`)
   }
 
   return (
+    <Pencere genis baslik="PDF'ten temrin ekle" altBaslik={ders.ad} kapat={kapat}
+      alt={<>
+        {ikili && bulunan.length > 0 && (
+          <label>Eklenecek grup{' '}
+            <select value={grup} onChange={e => setGrup(Number(e.target.value) as Grup)}>
+              <option value={1}>Uygulama 1</option>
+              <option value={2}>Uygulama 2</option>
+            </select>
+          </label>
+        )}
+        <button onClick={kapat}>Vazgeç</button>
+        <button className="kaydet" disabled={!secilen.length} onClick={kaydet}>Kaydet ({secilen.length} temrin)</button>
+      </>}>
     <div className="aktar">
       <div className="satir">
-        <label><Simge ad="dosya" /> PDF'ten temrin aktar:{' '}
-          <input type="file" accept=".pdf,application/pdf" onChange={e => {
+        <label className="dosya-dugmesi"><Simge ad="dosya" /> PDF dosyası seç
+          <input type="file" accept=".pdf,application/pdf" data-odak onChange={e => {
             const dosya = e.target.files?.[0]
             e.target.value = ''
             if (dosya) void oku(dosya)
           }} />
         </label>
-        {durum && <span role="status" className={durum.startsWith('✓') ? 'tamam' : 'uyari'}>{durum}</span>}
+        {durum && <span role="status" className="uyari">{durum}</span>}
       </div>
-      <details>
+      <details open={!bulunan.length}>
         <summary>PDF nasıl hazırlanır?</summary>
         <ol>
           <li><a href={sablonAdresi} download="temrin-sablonu.docx">Boş şablonu indirin</a> (Word ya da LibreOffice ile açılır).</li>
@@ -89,6 +113,7 @@ export function TemrinAktar({ ders, ikili, ekle }: { ders: Ders; ikili: boolean;
           <li>Ölçütleri her satıra bir tane, <code>AD:puan</code> biçiminde yazın (ör. <code>ÖNLÜK:5</code>). Puanların toplamı 100 olmalı.</li>
           <li>Ölçüt adında <code>:</code> ve <code>,</code> kullanmayın. Tablonun dışına yazı eklemeyin.</li>
           <li>Kullanmadığınız tablo satırlarını silin, belgeyi PDF olarak kaydedip yukarıdan seçin.</li>
+          <li>Bulunan temrinler aşağıda listelenir; eklenecekleri işaretleyip Kaydet'e basın. Aynı adda temrin varsa işaretsiz gelir.</li>
         </ol>
       </details>
       {bulunan.length > 0 && (
@@ -111,35 +136,20 @@ export function TemrinAktar({ ders, ikili, ekle }: { ders: Ders; ikili: boolean;
                   .map(u => <div key={u} className="uyari">{u}</div>)}
                 {t.duzeltmeli && uygun && <div className="tamam">✓ Toplam 100 oldu, aktarılabilir.</div>}
                 <details open={t.duzeltmeli}>
-                  <summary>{t.duzeltmeli ? 'Ölçütleri düzelt' : 'Ölçütleri göster'}</summary>
-                  {t.duzeltmeli ? (
-                    <OlcutDuzenle
-                      olcutler={t.olcutler}
-                      asan={() => false}
-                      degistir={(id, islem) => olcutDegistir(i, l => { islem(l.find(o => o.id === id)!); return l })}
-                      ekle={() => olcutDegistir(i, l => [...l, { id: yeniId(), ad: '', puan: yeniPuan(l) }])}
-                      sil={id => olcutDegistir(i, l => l.filter(o => o.id !== id))} />
-                  ) : (
-                    <ul>{t.olcutler.map(o => <li key={o.id}>{o.ad}: {o.puan}</li>)}</ul>
-                  )}
+                  <summary>{t.duzeltmeli ? 'Ölçütleri düzelt' : 'Ölçütleri düzenle'}</summary>
+                  <OlcutDuzenle
+                    olcutler={t.olcutler}
+                    asan={() => false}
+                    degistir={(id, islem) => olcutDegistir(i, l => { islem(l.find(o => o.id === id)!); return l })}
+                    ekle={() => olcutDegistir(i, l => [...l, { id: yeniId(), ad: '', puan: yeniPuan(l) }])}
+                    sil={id => olcutDegistir(i, l => l.filter(o => o.id !== id))} />
                 </details>
               </div>
             )
           })}
-          <div className="satir">
-            {ikili && (
-              <label>Eklenecek grup{' '}
-                <select value={grup} onChange={e => setGrup(Number(e.target.value) as Grup)}>
-                  <option value={1}>Uygulama 1</option>
-                  <option value={2}>Uygulama 2</option>
-                </select>
-              </label>
-            )}
-            <button className="kaydet" disabled={!secilen.length} onClick={kaydet}>Kaydet ({secilen.length} temrin)</button>
-            <button onClick={() => setBulunan([])}>Vazgeç</button>
-          </div>
         </fieldset>
       )}
     </div>
+    </Pencere>
   )
 }

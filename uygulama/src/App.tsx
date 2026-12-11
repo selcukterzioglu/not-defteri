@@ -114,10 +114,14 @@ export function App({ oturum, cikis, kapat }: { oturum: Oturum; cikis: () => voi
           <>
             <div className="ders-basligi yazdirma-disi">
               <div>
-                <p className="yol">
-                  <button onClick={() => git(arsivDersi ? 'arsiv' : 'dersler')}>← {arsivDersi ? 'Arşiv' : 'Derslerim'}</button> / <span className="sinif">{sinif.ad}</span> · {ders.yil}, {ders.donem}. dönem
-                </p>
-                <div className="baslik"><h1>{ders.ad}</h1><div ref={setDurumYeri} /></div>
+                {/* Uzun ders adı düğmeleri kaydırmasın diye ad, sınıfla aynı biçimde yol satırındadır */}
+                <div className="yol ders-yolu">
+                  <span className="yol-geri"><button onClick={() => git(arsivDersi ? 'arsiv' : 'dersler')}>← {arsivDersi ? 'Arşiv' : 'Derslerim'}</button> /</span>
+                  <span className="sinif">{sinif.ad}</span>
+                  <h1 className="sinif ders-adi">{ders.ad}</h1>
+                  <span>{ders.yil}, {ders.donem}. dönem</span>
+                  <span className="durum-yeri" ref={setDurumYeri} />
+                </div>
               </div>
               <DersAyarlari key={ders.id} veri={veri} ders={ders} kilitli={kilitli} degistir={islem => {
                 // Kapatılan sekme sonradan açılınca ekran kendiliğinden oraya atlamasın

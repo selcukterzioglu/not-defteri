@@ -137,6 +137,8 @@ fieldset.kilit.alanlar { margin-top: .9rem; }
 .aktar summary { color: var(--vurgu-yazi); font-size: .8rem; cursor: pointer; }
 .kart.dolgu > .aktar { margin-top: .9rem; padding-top: .5rem; border-top: 1px solid var(--dolgu); }
 .kart.aktar p { margin: .2rem 0; }
+.pencere .aktar details, .pencere .aktar fieldset { margin-top: .8rem; }
+.pencere .aktar fieldset > div + div { margin-top: .5rem; }
 
 .katlanir { margin-bottom: 1rem; }
 .katlanir > summary { padding: .85rem 1rem; font-size: .875rem; font-weight: 600; cursor: pointer; }
@@ -219,6 +221,16 @@ textarea.yapistir { display: block; width: 100%; margin-bottom: .7rem; backgroun
 .yol { margin: 0 0 .5rem; color: var(--soluk); font-size: .8rem; }
 .yol button { border: 0; padding: 0; background: none; color: var(--vurgu-yazi); font-weight: 600; cursor: pointer; }
 .yol .sinif { margin: 0 .3rem; padding: .15rem .5rem; border: 1px solid var(--vurgu-kenar); border-radius: .35rem; background: var(--vurgu-soft); color: var(--vurgu-yazi); font-weight: 600; }
+.ders-basligi:has(.ders-yolu) { align-items: center; }
+.ders-basligi:has(.ders-yolu) > * { order: 2; }
+.ders-basligi > div:has(> .ders-yolu) { order: 0; flex-basis: 100%; }
+/* Özet kartları solda, düğmeler sağda */
+.ders-basligi:has(.ders-yolu) > :last-child { order: 1; margin-right: auto; }
+.ders-basligi:has(.ders-yolu) .ayar-dugmesi { margin-left: 0; }
+.ders-yolu { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin: 0; }
+.ders-yolu .sinif { margin: 0; }
+.ders-yolu h1.ders-adi { font-size: inherit; letter-spacing: normal; line-height: inherit; overflow-wrap: anywhere; }
+.durum-yeri:empty { display: none; }
 .baslik { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; }
 .baslik h1 { margin: 0; font-size: 1.5rem; }
 .durum { padding: .2rem .7rem; border: 1px solid; border-radius: 2rem; font-size: .8rem; }
@@ -387,7 +399,7 @@ main:has(.yatay-cubuk) { padding-bottom: 5rem; }
 .tam-yeri .grup-sekmeleri { margin-right: 0; }
 .tam-son { display: flex; align-items: center; }
 @media screen {
-  .kabuk:has(.sabit-cerceve.tam) :is(.kenar, .ust-cubuk, .yol, .ders-basligi > :not(:first-child), .sekmeler:not(.grup-sekmeleri), .plan-seridi, main .kart.dolgu, .katlanir, .kod-karti, main .ipucu) { display: none; }
+  .kabuk:has(.sabit-cerceve.tam) :is(.kenar, .ust-cubuk, .yol:not(.ders-yolu), .yol-geri, .ders-basligi > :not(:first-child), .sekmeler:not(.grup-sekmeleri), .plan-seridi, main .kart.dolgu, .katlanir, .kod-karti, main .ipucu) { display: none; }
   .kabuk:has(.sabit-cerceve.tam) main { max-width: none; padding-top: 0; padding-bottom: 1rem; }
   .kabuk:has(.sabit-cerceve.tam) main:has(.yatay-cubuk) { padding-bottom: 5rem; }
   .kabuk:has(.sabit-cerceve.tam) .ders-basligi { margin: .8rem 0 .6rem; }

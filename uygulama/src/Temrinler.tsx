@@ -10,6 +10,7 @@ import { sifirSayilir } from './deger'
 import { KodAciklamasi, KodKarti, TEMRIN_KODLARI, temrinKodRengi } from './KodAciklamasi'
 import { Araclar, OgrenciAdi, OgrenciSatirlari, Rozet, useArama } from './arayuz'
 import { SabitTablo } from './SabitTablo'
+import { Pencere } from './Pencere'
 import { Simge } from './Simge'
 import { katilmaz } from './deger'
 import { OlcutDuzenle, PuanCipi } from './OlcutDuzenle'
@@ -116,6 +117,7 @@ export function Temrinler({ kilitli, veri, ders, sinif, degistir }: Ozellik) {
           </label>
           {!kilitli && (
             <div className="satir">
+              <TemrinAktar ders={ders} ikili={ikili} ilkGrup={aktifGrup} ekle={yeni => dersiDegistir(d => void d.temrinler.push(...yeni))} />
               <button className="kaydet"
                 onClick={() => setAcik({ id: yeniId(), ad: `Temrin ${grupta(aktifGrup).length + 1}`, tarih: '', grup: aktifGrup, olcutler: [] })}>
                 <Simge ad="arti" /> Temrin ekle{ikili && ` (Uygulama ${aktifGrup})`}
@@ -134,7 +136,6 @@ export function Temrinler({ kilitli, veri, ders, sinif, degistir }: Ozellik) {
           )}
         </div>
         {ikinciDolu && !kilitli && <small className="ipucu">2. uygulamayı kapatmak için önce Uygulama 2 temrinlerini silin ya da Uygulama 1'e taşıyın.</small>}
-        {!kilitli && <TemrinAktar ders={ders} ikili={ikili} ekle={yeni => dersiDegistir(d => void d.temrinler.push(...yeni))} />}
       </section>
       {grupta(aktifGrup).length === 0 && <p className="ipucu">{ikili ? `Uygulama ${aktifGrup} için henüz temrin yok.` : 'Henüz temrin yok.'}</p>}
       <SabitTablo key={aktifGrup} tamEkran="Temrinler" arac={listeAraci}>
@@ -214,6 +215,7 @@ function TemrinDuzenle({ kilitli, ayarlar, ilk, ikili, ders, sinif, dersiDegisti
     t.kaydet()
   }
 
+  const [olcutPenceresi, setOlcutPenceresi] = useState(false)
   const sira = sirali.findIndex(x => x.id === ilk.id)
   /** Kaydedilmemiş değişiklik varsa önce sorulur. */
   const gec = async (hedef: Temrin) => { if (hedef.id !== ilk.id && await ayrilabilir()) git(hedef) }
@@ -260,6 +262,7 @@ function TemrinDuzenle({ kilitli, ayarlar, ilk, ikili, ders, sinif, dersiDegisti
         <div className="satir ara">
           <div className="satir">
             <button className="geri-dugmesi" onClick={async () => { if (await ayrilabilir()) kapat(kayitliTemrin?.grup ?? ilk.grup) }}><Simge ad="geri" /> Temrin listesi</button>
+            <button aria-haspopup="dialog" onClick={() => setOlcutPenceresi(true)}><Simge ad="liste" /> Ölçütler <PuanCipi adet={temrin.olcutler.length} toplam={toplamPuan} /></button>
             <span className="cip">{kilitli ? kayitliTemrin?.ad : kayitliTemrin ? 'Temrini düzenle' : 'Yeni temrin (henüz kaydedilmedi)'}</span>
           </div>
           {kayitliTemrin && !kilitli && (
@@ -292,10 +295,9 @@ function TemrinDuzenle({ kilitli, ayarlar, ilk, ikili, ders, sinif, dersiDegisti
         </p>
       </section>
 
-      <fieldset className="kilit" disabled={kilitli}>
-      <details className="kart katlanir" open={!kayitliTemrin}>
-        <summary>Değerlendirme ölçütleri <PuanCipi adet={temrin.olcutler.length} toplam={toplamPuan} /></summary>
-        <div className="govde">
+      {olcutPenceresi && (
+        <Pencere genis baslik="Değerlendirme ölçütleri" altBaslik={temrin.ad} kapat={() => setOlcutPenceresi(false)}>
+        <fieldset className="kilit" disabled={kilitli}>
         <OlcutDuzenle
           olcutler={temrin.olcutler}
           asan={(id, sinir) => kayitlar.some(k => (k.olcut?.[id] ?? 0) > sinir)}
@@ -308,11 +310,12 @@ function TemrinDuzenle({ kilitli, ayarlar, ilk, ikili, ders, sinif, dersiDegisti
               for (const k of Object.values(y.kayitlar)) delete k.olcut?.[id]
             })
           }} />
-        </div>
-      </details>
+        </fieldset>
+        {olcutlu && !yuzMu(temrin.olcutler) && <p className="uyari">Ölçüt puanlarının toplamı {toplamPuan}; 100 olmalı.</p>}
+        <p className="ipucu">Ölçüt yoksa temrine doğrudan 100 üzerinden puan girilir. Değişiklikler temrinle birlikte "Kaydet" ile kaydedilir.</p>
+        </Pencere>
+      )}
       {olcutlu && !yuzMu(temrin.olcutler) && <p className="uyari">Ölçüt puanlarının toplamı {toplamPuan}; 100 olmalı.</p>}
-
-      </fieldset>
       <SabitTablo tamEkran={temrin.ad} arac={gecisAraci}>
         <fieldset className="kilit" disabled={kilitli}>
           <table className="tablo sik">

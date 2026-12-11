@@ -1,5 +1,7 @@
 import { bilgiVer, onayIste } from './ileti'
 import { SabitTablo } from './SabitTablo'
+import { Pencere } from './Pencere'
+import { Simge } from './Simge'
 import { useState } from 'react'
 import { OlcutDuzenle, PuanCipi } from './OlcutDuzenle'
 import { yeniId, type Ders, type Kod, type PerfCizelge, type PerfTuru, type Sinif, type Veri } from './model'
@@ -68,6 +70,7 @@ function Cizelge({ tur, sekmeler, kilitli, veri, ders, sinif, degistir }: Ozelli
   }
 
   const [yazdir, setYazdir] = useState(false)
+  const [olcutPenceresi, setOlcutPenceresi] = useState(false)
   const arama = useArama()
   if (yazdir) {
     const sayi = (n: number | null | undefined) => n?.toLocaleString('tr-TR') ?? ''
@@ -90,7 +93,10 @@ function Cizelge({ tur, sekmeler, kilitli, veri, ders, sinif, degistir }: Ozelli
       <Araclar taslak={t} kaydet={kaydet} kilitli={kilitli} arama={arama.kutu} yazdir={() => setYazdir(true)} />
       <section className="kart dolgu">
         <div className="satir ara">
-          {sekmeler}
+          <div className="satir">
+            {sekmeler}
+            <button aria-haspopup="dialog" onClick={() => setOlcutPenceresi(true)}><Simge ad="liste" /> Ölçütler <PuanCipi adet={olcutler.length} toplam={sinir} /></button>
+          </div>
           <div className="satir">
             <label>Bu çizelgenin notu:{' '}
               <select value={hedef} disabled={kilitli} onChange={e => t.degistir(c => void (c.hedef = e.target.value as PerfCizelge['hedef']))}>
@@ -106,10 +112,9 @@ function Cizelge({ tur, sekmeler, kilitli, veri, ders, sinif, degistir }: Ozelli
           {!ders.performans?.[tur] && ' Çizelge henüz kaydedilmedi; ölçütler örnek olarak hazır geldi.'}
         </p>
       </section>
+      {olcutPenceresi && (
+      <Pencere genis baslik="Ölçütler" altBaslik={tur === 'dersIci' ? 'Ders içi performans' : 'Performans uygulama'} kapat={() => setOlcutPenceresi(false)}>
       <fieldset className="kilit" disabled={kilitli}>
-      <details className="kart katlanir">
-        <summary>Ölçütler <PuanCipi adet={olcutler.length} toplam={sinir} /></summary>
-        <div className="govde">
         {digerleri.length > 0 && (
           <div className="satir">
             <select value="" aria-label="Başka dersten ölçüt kopyala" onChange={async e => {
@@ -140,10 +145,12 @@ function Cizelge({ tur, sekmeler, kilitli, veri, ders, sinif, degistir }: Ozelli
               }
             })
           }} />
-        </div>
-      </details>
-      {!yuzMu(olcutler) && <p className="uyari">Ölçüt puanlarının toplamı {sinir}; 100 olmalı.</p>}
       </fieldset>
+      {!yuzMu(olcutler) && <p className="uyari">Ölçüt puanlarının toplamı {sinir}; 100 olmalı.</p>}
+      <p className="ipucu">Değişiklikler puanlarla birlikte "Kaydet" ile kaydedilir.</p>
+      </Pencere>
+      )}
+      {!yuzMu(olcutler) && <p className="uyari">Ölçüt puanlarının toplamı {sinir}; 100 olmalı.</p>}
       <SabitTablo tamEkran={tur === 'dersIci' ? 'Ders içi performans' : 'Performans uygulama'}>
         <fieldset className="kilit" disabled={kilitli}>
           <table className="tablo sik">
