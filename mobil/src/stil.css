@@ -548,3 +548,15 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 /* Kutu içindeki açma/kapama satırı, kutunun dikey etiket ve giriş kutusu stillerini almasın */
 .yedek-kutusu label.anahtar-satiri { flex-direction: row; align-items: center; }
 .yedek-kutusu .anahtar-satiri input[type=checkbox] { min-height: 0; height: 30px; flex: none; }
+/* Baş harf yuvarlağı olan satırda ad sütunu daralır; uzun ad alt satıra geçer, not kutusu kartta kalır */
+.satir > .harf-avatar + div { flex: 1; min-width: 0; }
+.satir > .harf-avatar + div strong { white-space: normal; overflow-wrap: break-word; }
+/* Büyük yazıda uzun ders adı iki satıra sığar */
+.ust h1 { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+/* Öğrenci adı hiçbir listede kesilmez */
+.satir strong { white-space: normal; overflow-wrap: break-word; }
+.yoklama span:not(.harf-avatar) { white-space: normal; overflow-wrap: break-word; }
+/* Puan penceresi: büyük yazıda "Tümü Tam" alt satıra iner, öğrenci adı tam görünür */
+.ozet-satiri { flex-wrap: wrap; }
+.tumu-tam { margin-left: auto; }
+.kimlik strong { white-space: normal; overflow-wrap: break-word; font-size: 15px; line-height: 1.25; }
