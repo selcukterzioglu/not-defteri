@@ -80,6 +80,32 @@ export function Esitle({ oturum, degis, kapat }: { oturum?: Oturum; degis: (o: O
   )
 }
 
+/**
+ * Yalnız `facingMode: environment` istenince bazı telefonlarda yardımcı kamera seçiliyor ve açılamıyor
+ * (POCO X3: camera 6). Arka kameralar küçük numaradan (ana kamera 0) başlanarak denenir.
+ */
+async function arkaKamera(): Promise<MediaStream> {
+  const { mediaDevices } = navigator
+  const kameralar = async () => (await mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput')
+  let liste = await kameralar()
+  // Adlar ancak kamera bir kez açılınca görünür; bunun için ön kamera yeterli
+  let on: MediaStream | undefined
+  if (!liste.some(d => d.label)) {
+    on = await mediaDevices.getUserMedia({ video: { facingMode: 'user' } }).catch(() => undefined)
+    liste = await kameralar()
+    on?.getTracks().forEach(t => t.stop())
+  }
+  const no = (d: MediaDeviceInfo) => Number(/(\d+), facing back/.exec(d.label)?.[1] ?? NaN)
+  for (const d of liste.filter(d => !Number.isNaN(no(d))).sort((a, b) => no(a) - no(b))) {
+    try {
+      return await mediaDevices.getUserMedia({ video: { deviceId: { exact: d.deviceId }, width: { ideal: 1280 } } })
+    } catch (e) {
+      console.warn(d.label, e)
+    }
+  }
+  return mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 } } })
+}
+
 function Tarayici({ okundu }: { okundu: (qr: string) => void }) {
   const video = useRef<HTMLVideoElement>(null)
   const [hata, setHata] = useState('')
@@ -105,7 +131,7 @@ function Tarayici({ okundu }: { okundu: (qr: string) => void }) {
       sayac = setTimeout(() => void tara(), 200)
     }
     async function ac() {
-      akis = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 } } })
+      akis = await arkaKamera()
       if (bitti) return akis.getTracks().forEach(t => t.stop())
       video.current!.srcObject = akis
       void tara()
