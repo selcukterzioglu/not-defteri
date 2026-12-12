@@ -424,7 +424,6 @@ button.not-ekle { min-height: 48px; background: var(--vurgu); color: var(--vurgu
 .ozet div { border-radius: var(--kose-kart); box-shadow: var(--golge-kart); }
 .ozet dd { font-size: 22px; font-weight: 800; }
 .satir { border-radius: var(--kose-buton); box-shadow: var(--golge-kart); }
-.harf-avatar { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 38px; height: 38px; border-radius: 50%; background: color-mix(in srgb, var(--vurgu) 16%, var(--kart)); color: var(--vurgu-yazi); font-size: 13px; font-weight: 750; }
 .ders-karti { display: flex; flex-direction: column; align-items: stretch; gap: 8px; border-radius: var(--kose-kart); box-shadow: var(--golge-kart); }
 .ders-karti strong { font-size: 15.500px; align-self: flex-start; text-align: left; }
 .ders-ust { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
@@ -442,7 +441,6 @@ button.not-ekle { min-height: 48px; background: var(--vurgu); color: var(--vurgu
 .yoklama-ozeti .cip { gap: 6px; background: var(--kart); }
 .yoklama { border-radius: var(--kose-kart); box-shadow: var(--golge-kart); }
 .yoklama button { gap: 10px; }
-.yoklama .harf-avatar { flex: none; width: 38px; overflow: visible; }
 
 /* Derslerim (kullanıcının verdiği resme göre) */
 .ana-sayfa .ust { background: transparent; align-items: flex-start; }
@@ -548,15 +546,15 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 /* Kutu içindeki açma/kapama satırı, kutunun dikey etiket ve giriş kutusu stillerini almasın */
 .yedek-kutusu label.anahtar-satiri { flex-direction: row; align-items: center; }
 .yedek-kutusu .anahtar-satiri input[type=checkbox] { min-height: 0; height: 30px; flex: none; }
-/* Baş harf yuvarlağı olan satırda ad sütunu daralır; uzun ad alt satıra geçer, not kutusu kartta kalır */
-.satir > .harf-avatar + div { flex: 1; min-width: 0; }
-.satir > .harf-avatar + div strong { white-space: normal; overflow-wrap: break-word; }
 /* Büyük yazıda uzun ders adı iki satıra sığar */
 .ust h1 { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-/* Öğrenci adı hiçbir listede kesilmez */
-.satir strong { white-space: normal; overflow-wrap: break-word; }
-.yoklama span:not(.harf-avatar) { white-space: normal; overflow-wrap: break-word; }
 /* Puan penceresi: büyük yazıda "Tümü Tam" alt satıra iner, öğrenci adı tam görünür */
 .ozet-satiri { flex-wrap: wrap; }
 .tumu-tam { margin-left: auto; }
 .kimlik strong { white-space: normal; overflow-wrap: break-word; font-size: 15px; line-height: 1.25; }
+/* Öğrenci adı: numara solda ortalı, ad ve soyad ayrı satırda; hiçbir listede kesilmez */
+.satir strong.ogrenci-adi, .yoklama .ogrenci-adi, .anahtar-satiri .ogrenci-adi { display: flex; align-items: center; gap: 12px; white-space: normal; }
+.ogrenci-adi i { flex: none; min-width: 4ch; margin: 0; }
+.ogrenci-adi.ogrenci-adi > span { flex: 1; min-width: 0; white-space: normal; overflow-wrap: break-word; }
+.yoklama .ogrenci-adi { flex: 1; min-width: 0; font-weight: 600; }
+.yoklama button { padding-block: 6px; }

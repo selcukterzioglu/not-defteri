@@ -5,7 +5,7 @@ import { dersHaftalari } from '@ortak/takvim'
 import { bugun, tarihMetni } from '@ortak/yil'
 import type { SekmeOzelligi } from './Ders'
 import { kodRengi, Panel } from './Giris'
-import { Bos } from './ortak'
+import { Bos, OgrenciAdi } from './ortak'
 
 const AY = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara']
 const gunAy = (t: string) => `${Number(t.slice(8))} ${AY[Number(t.slice(5, 7)) - 1]}`
@@ -78,8 +78,7 @@ export function Haftalik({ tur, veri, ders, ogrenciler, degistir }: SekmeOzellig
       <div className="yoklama">
         {ogrenciler.map(o => (
           <button key={o.id} className={o.id === secili ? 'secili' : ''} onClick={() => setSecili(o.id)}>
-            <span className="harf-avatar" aria-hidden="true">{o.ad.split(' ').filter(Boolean).slice(0, 2).map(k => k[0]).join('').toLocaleUpperCase('tr')}</span>
-            <span><i>{o.no}</i>{o.ad}</span>
+            <OgrenciAdi no={o.no} ad={o.ad} />
             {(gun?.[o.id] ?? []).map(h => <b key={h} className={`kod ${renk(h)}`}>{h}</b>)}
           </button>
         ))}

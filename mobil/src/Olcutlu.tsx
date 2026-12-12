@@ -5,6 +5,7 @@ import { bicimle } from '@ortak/hesap'
 import type { Ogrenci, Olcut, TemrinKodu } from '@ortak/model'
 import { dagit, enYuksek, perfToplami } from '@ortak/performans'
 import { KODLAR, Ozet, Panel, PuanKarti, kodRengi } from './Giris'
+import { OgrenciAdi } from './ortak'
 
 export interface Kayit { kod?: TemrinKodu; puan?: number; olcut?: Record<string, number> }
 
@@ -58,10 +59,8 @@ export function Olcutlu({ ogrenciler, olcutler, dagitilir, temrin, baslik, kayit
           return (
             <article key={o.id} className={`satir ${o.id === secili ? 'secili' : ''}`} onClick={() => setSecili(o.id)}>
               <div>
-                <strong><i>{o.no}</i>{o.ad}</strong>
-                {olcutler.length > 0 && (
-                  <span className="doluluk"><span style={{ width: `${((s ?? 0) / sinir) * 100}%` }} /></span>
-                )}
+                <OgrenciAdi no={o.no} ad={o.ad} />
+                <span className="doluluk"><span style={{ width: `${((s ?? 0) / sinir) * 100}%` }} /></span>
               </div>
               <button className={`puan-kutusu ${katilmaz(y.kod) || y.kod === '-' ? kodRengi(y.kod) : s !== null && s < 50 ? 'kirmizi' : ''}`}>
                 {y.kod && !sifirSayilir(y.kod) ? y.kod : s === null ? '—' : bicimle(s)}

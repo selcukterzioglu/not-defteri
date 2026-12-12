@@ -133,3 +133,14 @@ export const Ilerleme = ({ yuzde }: { yuzde: number }) => (
 export const BosDurum = ({ baslik, oneri, children }: { baslik: string; oneri?: string; children?: ReactNode }) => (
   <div className="bos-durum"><strong>{baslik}</strong>{oneri && <p>{oneri}</p>}{children}</div>
 )
+
+/** Listelerde öğrenci: numara solda ortalı, ad üst satırda, soyad alt satırda. */
+export function OgrenciAdi({ no, ad }: { no: ReactNode; ad: string }) {
+  const bosluk = ad.trim().lastIndexOf(' ')
+  return (
+    <strong className="ogrenci-adi">
+      <i>{no}</i>
+      <span>{bosluk < 0 ? ad : <>{ad.trim().slice(0, bosluk)} <br />{ad.trim().slice(bosluk + 1)}</>}</span>
+    </strong>
+  )
+}

@@ -6,7 +6,7 @@ import { cizelgeMetni, enYuksek, ogrencininSorulari, perfToplami, performansMetn
 import { Ozet, Panel, PuanKarti, kodRengi } from './Giris'
 import { SinavDuzenle } from './Duzenle'
 import { SinavAnalizi } from './SinavAnalizi'
-import { Onay, useGenis, useSor } from './ortak'
+import { Onay, useGenis, useSor, OgrenciAdi } from './ortak'
 import type { SekmeOzelligi } from './Ders'
 
 type Alan = 'y1' | 'y2' | 'proje' | 'birinciDonem'
@@ -98,9 +98,11 @@ export function Notlar({ veri, ders, ogrenciler, tumu, degistir, kilitli, tanimA
     ...(ders.donem === 2 ? [['Sene sonu', (id: string) => bicimle(seneSonu(kayittan(id) ?? ders.notlar[id]?.birinciDonem, donemNotu(ders, id)))] as [string, (id: string) => string]] : []),
   ]
 
+  const notPuani = (id: string, a: Alan) =>
+    sinavdan(a) ? yaziliNotu(ders, id, a as 'y1') : a === 'birinciDonem' && kayittan(id) !== null ? kayittan(id) : degerPuani(deger(id, a))
   const kutu = (id: string, a: Alan) => {
     const m = metin(id, a)
-    const puan = sinavdan(a) ? yaziliNotu(ders, id, a as 'y1') : a === 'birinciDonem' && kayittan(id) !== null ? kayittan(id) : degerPuani(deger(id, a))
+    const puan = notPuani(id, a)
     const renk = /^[0-9]/.test(m) ? (puan !== null && puan < GECME_NOTU ? 'kirmizi' : '') : kodRengi(m)
     return (
       <button className={`puan-kutusu ${renk} ${secili === id && odak === a ? 'secili' : ''}`} disabled={kilitli ? !m : !secilebilir(id, a)}
@@ -172,9 +174,9 @@ export function Notlar({ veri, ders, ogrenciler, tumu, degistir, kilitli, tanimA
             )}
             {ogrenciler.map(o => (
               <article key={o.id} className="satir">
-                <span className="harf-avatar" aria-hidden="true">{o.ad.split(' ').filter(Boolean).slice(0, 2).map(k => k[0]).join('').toLocaleUpperCase('tr')}</span>
                 <div onClick={() => secilebilir(o.id, odak) && setSecili(o.id)}>
-                  <strong><i>{o.no}</i>{o.ad}</strong>
+                  <OgrenciAdi no={o.no} ad={o.ad} />
+                  <span className="doluluk"><span style={{ width: `${notPuani(o.id, odak) ?? 0}%` }} /></span>
                   <small>
                     {parcalar.map(([ad, al]) => <span key={ad}>{ad} {al(o.id) || '—'}</span>)}
                     <span>Dönem {sonuc(o.id)}</span>

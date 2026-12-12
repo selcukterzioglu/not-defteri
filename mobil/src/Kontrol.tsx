@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { degerYaz, doluSayisi, KONTROL_TURLERI } from '@ortak/kontrol'
 import { yeniId, type Ders, type KontrolCizelgesi } from '@ortak/model'
 import type { SekmeOzelligi } from './Ders'
-import { TamEkran, useSor } from './ortak'
+import { TamEkran, useSor, OgrenciAdi } from './ortak'
 
 export function Kontrol({ ders, ogrenciler, tumu, degistir, kilitli, tanimAc, kalici }: SekmeOzelligi) {
   const [id, setId] = useState(ders.kontroller?.[0]?.id)
@@ -45,12 +45,12 @@ export function Kontrol({ ders, ogrenciler, tumu, degistir, kilitli, tanimAc, ka
       <div className="kartlar">
         {ogrenciler.map(o => c.tur === 'onay' ? (
           <label key={o.id} className="anahtar-satiri">
-            <strong><i>{o.no}</i>{o.ad}</strong>
+            <OgrenciAdi no={o.no} ad={o.ad} />
             <input type="checkbox" disabled={kilitli} checked={c.degerler[o.id] === true} onChange={e => yaz(o.id, e.target.checked)} />
           </label>
         ) : (
           <article key={o.id} className="satir dikey">
-            <strong><i>{o.no}</i>{o.ad}</strong>
+            <OgrenciAdi no={o.no} ad={o.ad} />
             <input type="text" disabled={kilitli} value={String(c.degerler[o.id] ?? '')} placeholder="Yazın ya da aşağıdan seçin" onChange={e => yaz(o.id, e.target.value)} />
             <div className="seritli">
               {oneriler.map(m => <button key={m} aria-pressed={c.degerler[o.id] === m} onClick={() => yaz(o.id, m)}>{m}</button>)}
