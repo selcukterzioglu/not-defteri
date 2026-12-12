@@ -113,15 +113,6 @@ export function Giris({ gir, kapat }: { gir: (o: Oturum) => void; kapat?: () => 
       </p>
       <div className="satir giris-alt">
         <button onClick={() => setAcik({ tur: 'yedek' })}><Simge ad="yukle" /> Yedekten oturum aç / kurtar</button>
-        {/* Yalnız `npm run dev` sırasında görünür; yayımlanan programda yoktur */}
-        {import.meta.env.DEV && (
-          <button onClick={async () => {
-            try {
-              const { ornekKullanici } = await import('./projeDeneme')
-              gir((await ornekKullanici()).oturum)
-            } catch (e) { bilgiVer(mesaj(e)) }
-          }}><Simge ad="proje" /> Proje test verisiyle aç (yalnız geliştirme)</button>
-        )}
         {kapat && <button onClick={kapat}><Simge ad="kapat" /> Uygulamayı kapat</button>}
       </div>
 

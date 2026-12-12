@@ -426,15 +426,6 @@ function Havuz({ veri, degistir }: { veri: Veri; degistir: Degistir }) {
     degistir(v => void (v.projeHavuzu = [...(v.projeHavuzu ?? []), ...yeni]))
   }
 
-  /** Yalnız geliştirme: incelenen Excel'deki konuları açık kullanıcının havuzuna ekler. */
-  async function testKonulariniEkle() {
-    const { testKonulari } = await import('./projeDeneme')
-    const var_ = new Set(havuz.map(konuAnahtari))
-    const yeni = testKonulari().filter(k => !var_.has(konuAnahtari(k)))
-    if (!yeni.length) return bilgiVer('Test konularının hepsi zaten havuzda.')
-    degistir(v => void (v.projeHavuzu = [...(v.projeHavuzu ?? []), ...yeni.map(k => ({ ...k, id: yeniId() }))]))
-  }
-
   function indir(konular: ProjeKonusu[], ad: string) {
     const adres = URL.createObjectURL(new Blob([havuzXlsx(konular)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }))
     const a = document.createElement('a')
@@ -483,7 +474,6 @@ function Havuz({ veri, degistir }: { veri: Veri; degistir: Degistir }) {
           <span className="ipucu">{gorunen.length} konu</span>
         </div>
         <div className="satir">
-          {import.meta.env.DEV && <button className="ekle" onClick={() => void testKonulariniEkle()}>Test konularını ekle (yalnız geliştirme)</button>}
           <button onClick={() => setDuzenlenen({ ...BOS_HAVUZ_KONUSU, ders: secili })}><Simge ad="arti" /> Konu ekle</button>
           <button onClick={() => indir(gorunen.length ? gorunen : [], gorunen.length ? 'proje-konulari.xlsx' : 'proje-konusu-sablonu.xlsx')} title="Listedekileri Excel dosyası olarak indirir"><Simge ad="indir" /> Excel indir</button>
           <button onClick={() => indir([], 'proje-konusu-sablonu.xlsx')}><Simge ad="dosya" /> Boş şablon</button>

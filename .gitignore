@@ -26,6 +26,3 @@
 /mobil/**/.env*
 /mobil/**/*.jks
 /mobil/**/*.keystore
-
-# Deneme amaçlı konu havuzu yalnız bu bilgisayarda kalır
-/uygulama/src/*.deneme.json
