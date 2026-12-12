@@ -512,7 +512,8 @@ th.yazili button, .tablo th.temrin button { border-color: transparent; backgroun
 /* Yan menü */
 .kabuk { display: flex; align-items: flex-start; }
 .icerik { flex: 1; min-width: 0; }
-.kenar { position: sticky; top: 0; display: flex; flex-direction: column; flex: none; box-sizing: border-box; width: 15.5rem; height: 100vh; padding: 1.2rem 1rem; gap: 1.2rem; border-right: 1px solid var(--cizgi); background: var(--kenar); }
+/* Menü de kartlar gibi köşeleri yuvarlak, kenarlardan ayrık bir paneldir */
+.kenar { position: sticky; top: .75rem; display: flex; flex-direction: column; flex: none; box-sizing: border-box; width: 15.5rem; height: calc(100vh - 1.5rem); margin: .75rem 0 .75rem .75rem; padding: 1.1rem 1rem; gap: 1.2rem; border: 1px solid var(--cizgi); border-radius: .9rem; background: var(--kenar); box-shadow: 0 1px 2px var(--golge-renk); }
 .marka { display: flex; align-items: center; gap: .7rem; padding: 0 .35rem; font-size: 1.07rem; letter-spacing: -.01em; }
 .marka span { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: .65rem; background: var(--vurgu); color: var(--vurgu-ustu); box-shadow: 0 2px 6px var(--vurgu-golge); }
 .kenar nav, .kenar section { display: flex; flex-direction: column; gap: .15rem; }
@@ -740,7 +741,7 @@ label:has(> input[role=switch]) { cursor: pointer; }
   .kayit-hatasi { top: calc(3.75rem + env(safe-area-inset-top)); }
   .ust-cubuk span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .95rem; }
   .perde { position: fixed; inset: 0; z-index: 30; display: block; background: var(--perde); }
-  .kenar { position: fixed; inset: 0 auto 0 0; z-index: 31; width: min(19rem, 85vw); height: auto; overflow-y: auto; padding-top: calc(1.2rem + env(safe-area-inset-top)); padding-bottom: calc(1.2rem + env(safe-area-inset-bottom)); visibility: hidden; transform: translateX(-100%); transition: transform .2s, visibility .2s; }
+  .kenar { position: fixed; inset: 0 auto 0 0; z-index: 31; width: min(19rem, 85vw); height: auto; margin: 0; border-width: 0 1px 0 0; border-radius: 0 .9rem .9rem 0; overflow-y: auto; padding-top: calc(1.2rem + env(safe-area-inset-top)); padding-bottom: calc(1.2rem + env(safe-area-inset-bottom)); visibility: hidden; transform: translateX(-100%); transition: transform .2s, visibility .2s; }
   .kenar.acik { visibility: visible; transform: none; box-shadow: 0 0 40px var(--golge-koyu); }
   .kenar .kenar-dersler { flex: 1 0 auto; overflow: visible; }
   .kenar nav button { min-height: 2.75rem; font-size: .95rem; }
