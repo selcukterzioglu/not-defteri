@@ -7,6 +7,7 @@ import { App } from './App'
 import { Simge } from './ortak'
 import { anahtarlaAc, baslat, gorunumOku, gorunumYaz, kaydet, parolaylaAc, yedekYukle, type Durum, type Gorunum, type Oturum } from './depo'
 import { YedekYukle } from './Yedek'
+import { AnahtarEkrani, YeniKullanici } from './YeniKullanici'
 import { Esitle } from './Esitle'
 
 const ilkGorunum = (): Gorunum => ({ tema: matchMedia('(prefers-color-scheme: dark)').matches ? 'koyu' : 'acik', vurgu: 'indigo' })
@@ -15,6 +16,9 @@ export function Kok() {
   const [durum, setDurum] = useState<Durum>()
   const [acilisHatasi, setAcilisHatasi] = useState(false)
   const [esitleniyor, setEsitleniyor] = useState(false)
+  const [kuruluyor, setKuruluyor] = useState(false)
+  /** Yeni kullanıcı kaydedildi; anahtarı gösterilene kadar uygulamaya geçilmez. */
+  const [yeni, setYeni] = useState<Oturum>()
   const [yazmaHatasi, setYazmaHatasi] = useState(false)
   const [gorunum, setGorunum] = useState<Gorunum>(ilkGorunum)
 
@@ -41,14 +45,20 @@ export function Kok() {
   if (acilisHatasi) return <Sayfa><p className="hata">Kayıtlı veriler okunamadı. Uygulamayı kapatıp yeniden açın; veriler silinmedi.</p></Sayfa>
   if (!durum) return <div className="ekran iskelet" aria-busy="true" aria-label="Yükleniyor"><span /><span /><span /></div>
   if (durum.tur === 'kilitli') return <Sayfa><Kilit parolali={durum.parolali} ac={ac} /></Sayfa>
+  if (yeni) return <Sayfa><AnahtarEkrani anahtar={yeni.kilit.kurtarma!} devam={() => { ac(yeni); setYeni(undefined); setKuruluyor(false) }} /></Sayfa>
   if (durum.tur === 'ilk') {
     return (
       <Sayfa>
         <SozlesmeOnayi>
-          <p>Bilgisayardaki Not Defteri'nde <strong>Ayarlar → Yedeği indir</strong> ile aldığınız dosyayı telefona aktarıp seçin.</p>
-          <YedekYukle yukle={async y => ac(await yedekYukle(y))} />
-          <button className="genis" onClick={() => setEsitleniyor(true)}>Bilgisayardan QR ile aktar</button>
-          {esitleniyor && <Esitle degis={o => { setEsitleniyor(false); ac(o) }} kapat={() => setEsitleniyor(false)} />}
+          {kuruluyor ? <YeniKullanici olustu={setYeni} vazgec={() => setKuruluyor(false)} /> : (
+            <>
+              <button className="ana genis" onClick={() => setKuruluyor(true)}>Yeni kullanıcı oluştur</button>
+              <p>Ya da bilgisayardaki Not Defteri'nden devam edin: <strong>Ayarlar → Yedeği indir</strong> ile aldığınız dosyayı telefona aktarıp seçin.</p>
+              <YedekYukle yukle={async y => ac(await yedekYukle(y))} />
+              <button className="genis" onClick={() => setEsitleniyor(true)}>Bilgisayardan QR ile aktar</button>
+              {esitleniyor && <Esitle degis={o => { setEsitleniyor(false); ac(o) }} kapat={() => setEsitleniyor(false)} />}
+            </>
+          )}
         </SozlesmeOnayi>
       </Sayfa>
     )

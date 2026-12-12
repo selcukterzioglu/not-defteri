@@ -502,3 +502,14 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Yeni kullanıcı */
+.giris-bicimi { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; border: 0; }
+.giris-bicimi legend { padding: 0; font-size: 14px; font-weight: 600; }
+.yedek-kutusu .giris-bicimi label { flex-direction: row; align-items: center; gap: 12px; min-height: 56px; }
+.yedek-kutusu .giris-bicimi input { min-height: 0; width: 22px; height: 22px; flex: none; accent-color: var(--vurgu); }
+.giris-bicimi small { display: block; }
+.parola-olcutleri { list-style: none; margin: 0; padding: 0; font-size: 13px; color: var(--soluk); }
+.parola-olcutleri .tamam { color: var(--yesil); }
+.parola-olcutleri .eksik { color: var(--kirmizi); }
+.gizli-metin { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

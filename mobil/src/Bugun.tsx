@@ -58,6 +58,13 @@ export function AnaSayfa({ veri, ac, derslereGit, kisayol }: { veri: Veri; ac: A
         <small>{simdi.getDate()} {AYLAR[simdi.getMonth()]} {GUNLER[(simdi.getDay() + 6) % 7]}</small>
         <h2>Merhaba{ad ? ` ${ad}` : ''}</h2>
       </section>
+      {!donemDersleri.length && (
+        <section className="kart-alani">
+          <BosDurum baslik="Başlayalım" oneri={yil ? 'Sınıflarınızı ekleyin, ardından Derslerim ekranından dönemi açıp ders ekleyin.' : 'Önce Derslerim ekranından eğitim öğretim yılını açın.'}>
+            <button className="ana" onClick={derslereGit}>Derslerime git</button>
+          </BosDurum>
+        </section>
+      )}
       <section className="kart-alani">
         <h3>Bugünün dersleri</h3>
         {dersler.length
@@ -76,7 +83,7 @@ export function AnaSayfa({ veri, ac, derslereGit, kisayol }: { veri: Veri; ac: A
           <button key={k} onClick={() => kisayol(k)}><span><Simge ad={simge} /></span>{ad}</button>
         ))}
       </div>
-      <button className="genis" onClick={derslereGit}>Derslerime git</button>
+      {donemDersleri.length > 0 && <button className="genis" onClick={derslereGit}>Derslerime git</button>}
     </>
   )
 }

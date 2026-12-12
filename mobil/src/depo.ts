@@ -1,6 +1,6 @@
 // Telefondaki tek kullanıcının verisi. Şifreleme ve yedek biçimi masaüstüyle aynıdır.
 // Parolasız kullanımda dosya anahtarı cihazın güvenli kasasında durur, parolalıda saklanmaz.
-import type { Veri } from '@ortak/model'
+import { bosVeri, type Veri } from '@ortak/model'
 import { anahtarKaydet, parolaDegistir, sifreCoz, sifrele, yeniKilit, type Kilit } from '@ortak/sifre'
 import { eskiKodlariTasi } from '@ortak/tasima'
 import { ayniKullanici, yedekAdi, yedekPaketle, type AcilanYedek } from '@ortak/yedek'
@@ -62,7 +62,10 @@ export async function anahtarlaAc(anahtar: string, yeniParola?: string) {
   return kilitle(oturum)
 }
 
-export const yeniOturum = async (veri: Veri) => kilitle({ veri, kilit: (await yeniKilit()).kilit })
+export async function yeniKullanici(ogretmen: string, okul: string, parola?: string) {
+  const veri = bosVeri()
+  return kilitle({ veri: { ...veri, ayarlar: { ...veri.ayarlar, ogretmen, okul } }, kilit: (await yeniKilit(parola)).kilit })
+}
 
 /** Boş parola, açılışta parola sorulmasını kaldırır. */
 export async function parolaAyarla({ veri, kilit }: Oturum, parola: string) {

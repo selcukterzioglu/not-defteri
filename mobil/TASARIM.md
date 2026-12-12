@@ -11,7 +11,7 @@ Durum (10.12.2026): yıllık plan, koordinatörlük ve çıktılar dışında ma
 - Telefonda tek kullanıcı. Veri her zaman şifreli (masaüstünün `sifre.ts` zarfı), uygulamanın özel klasöründe, yarım yazmaya karşı AtomicFile.
 - Parolasız: dosya anahtarı Android Keystore ile saklanır, doğrudan açılır. Parolalı: yalnız açılışta (süreç başlarken) sorulur;
   arka plandan dönüşte sorulmaz. Unutulursa dosya anahtarı + yeni parola.
-- İlk açılış: kullanıcı sözleşmesi → yedek yükle ya da deneme verisi.
+- İlk açılış: kullanıcı sözleşmesi → yeni kullanıcı (ad, okul, parolalı/parolasız; dosya anahtarı bir kez gösterilir), yedek yükle ya da QR ile aktar.
 - Eşitleme (QR): bilgisayar QR gösterir, telefon okutup 47800 kapısında bekler, bağlantıyı bilgisayar açar (güvenlik duvarı izni gerekmez). Yön bilgisayarda seçilir, birleştirme yok. Satırlar QR'daki sırla şifreli (`esitleme.ts`, `EsitlePlugin.java`, `baslatici/telefon.go`).
 - Yedek biçimi masaüstüyle aynı (`yedek.ts`). Yüklenen yedek telefondaki her şeyin yerine geçer; ilk açılışta ve aynı öğretmenin (ad eşleşmesi) yedeğinde yedeğin dosya anahtarı alınır; başkasının yedeğinde telefondaki anahtar korunur.
 - Android bulut yedeği ve cihaz aktarımı kapalı (öğrenci verisi). Telefon değişirse ya da uygulama silinirse tek yol yedek dosyası.
