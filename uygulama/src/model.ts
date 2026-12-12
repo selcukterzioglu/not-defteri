@@ -189,7 +189,8 @@ export interface YillikPlan {
   kaynak?: { bilgi: DersBilgi; alan: string; kod: string; dal?: string }
 }
 
-export type ProjeTuru = 'Uygulamalı' | 'Sözel' | 'Bilgisayarla Uygulamalı' | 'Çizim'
+/** Proje türünün adı; türleri ve ölçütlerini öğretmen belirler. */
+export type ProjeTuru = string
 /** Konu havuzundaki bir proje konusu. */
 export interface ProjeKonusu {
   id: string
@@ -203,6 +204,9 @@ export interface ProjeKonusu {
   urun: string
   zorluk?: string
 }
+/** Değerlendirme ölçütü; tavsiye kılavuzda öğrenciye yazılır. */
+export interface ProjeOlcutu { ad: string; puan: number; tavsiye?: string }
+export interface ProjeTurTanimi { ad: string; olcutler: ProjeOlcutu[] }
 /** not: kontrolde görülenler. */
 export interface ProjeKontrolu { tarih: string; yapildi?: boolean; not?: string }
 /** Bir öğrenciye bir dersten verilen proje. Dönem kilidine takılmaması için derslerin dışında tutulur. */
@@ -222,12 +226,14 @@ export interface Proje {
   sonTeslim: string
   /** Teslim alındığı tarih. */
   teslim?: string
-  /** 12 ölçütün puanı; hepsi girilince toplam proje notu olur. */
+  /** Proje verildiğindeki ölçütler; havuz sonradan değişse de puanlar bunlara aittir. */
+  olcutler?: ProjeOlcutu[]
+  /** Ölçüt sırasıyla puanlar; hepsi girilince toplam proje notu olur. */
   puanlar?: (number | null)[]
 }
 
 export interface Ayarlar { okul: string; ogretmen: string; mudur: string }
-export interface Veri { projeler?: Proje[]; projeHavuzu?: ProjeKonusu[]; /** Öğretmenin öğrenci notları için tanımladığı etiketler. */ etiketler?: string[]; planlar?: YillikPlan[]; koordinatorluk?: Koordinatorluk; temizlikKodlari?: DevamKodu[]; devamKodlari?: DevamKodu[]; ayarlar: Ayarlar; yillar: Yil[]; siniflar: Sinif[]; dersler: Ders[] }
+export interface Veri { projeler?: Proje[]; projeHavuzu?: ProjeKonusu[]; /** Öğretmen değiştirdiyse proje türleri; yoksa örnek türler kullanılır. */ projeTurleri?: ProjeTurTanimi[]; /** Öğretmenin öğrenci notları için tanımladığı etiketler. */ etiketler?: string[]; planlar?: YillikPlan[]; koordinatorluk?: Koordinatorluk; temizlikKodlari?: DevamKodu[]; devamKodlari?: DevamKodu[]; ayarlar: Ayarlar; yillar: Yil[]; siniflar: Sinif[]; dersler: Ders[] }
 
 export const bosVeri = (): Veri => ({ ayarlar: { okul: '', ogretmen: '', mudur: '' }, yillar: [], siniflar: [], dersler: [] })
 export const yeniId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8)

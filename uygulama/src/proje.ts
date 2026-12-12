@@ -1,8 +1,9 @@
 // Öğrenci proje görevleri: ölçütler, yönergeler, durum ve 2. dönem proje notuna aktarım.
 import { birinciDonemDersi, kilitliMi } from './hesap'
-import type { Ders, Proje, ProjeTuru, Veri } from './model'
+import type { Ders, Proje, ProjeOlcutu, ProjeTurTanimi, ProjeTuru, Veri } from './model'
 import { arsivde } from './yil'
 
+/** Excel'deki dört tür; öğretmen değiştirmediği sürece bunlar kullanılır. */
 export const TURLER: ProjeTuru[] = ['Uygulamalı', 'Sözel', 'Bilgisayarla Uygulamalı', 'Çizim']
 
 /** 12 ölçütün azami puanı; toplamı 100'dür. */
@@ -85,6 +86,46 @@ export const TAVSIYELER = [
   'Projenizi mutlaka ara kontrol tarihlerinde gösterin ve son teslim tarihini kesinlikle geçirmeyin.',
 ]
 
+/** Excel'deki kriter havuzu: örnek şablon ve başlangıç değerleri. */
+export const VARSAYILAN_TURLER: ProjeTurTanimi[] = TURLER.map(ad =>
+  ({ ad, olcutler: OLCUTLER[ad].map((o, i) => ({ ad: o, puan: PUANLAR[i], tavsiye: TAVSIYELER[i] })) }))
+
+/** Örnek türün ölçütleri; öğretmenin kendi türünde uygulamalı örneği kullanılır. */
+export const varsayilanOlcutler = (tur: ProjeTuru) => (VARSAYILAN_TURLER.find(x => x.ad === tur) ?? VARSAYILAN_TURLER[0]).olcutler
+
+export const turListesi = (veri: Pick<Veri, 'projeTurleri'>) => veri.projeTurleri ?? VARSAYILAN_TURLER
+
+/** Yeni verilecek projede kullanılacak ölçütler. */
+export const turOlcutleri = (veri: Pick<Veri, 'projeTurleri'>, tur: ProjeTuru) =>
+  turListesi(veri).find(x => x.ad === tur)?.olcutler ?? varsayilanOlcutler(tur)
+
+/** Verilmiş projenin ölçütleri. */
+export const olcutleri = (p: Pick<Proje, 'tur' | 'olcutler'>) => p.olcutler ?? varsayilanOlcutler(p.tur)
+
+export const puanToplami = (olcutler: ProjeOlcutu[]) => olcutler.reduce((t, o) => t + o.puan, 0)
+
+/** Puanlar iki listede de aynı ölçütlere karşılık geliyor mu. */
+export const ayniOlcutler = (a: ProjeOlcutu[], b: ProjeOlcutu[]) =>
+  a.length === b.length && a.every((o, i) => o.ad === b[i].ad && o.puan === b[i].puan && (o.tavsiye ?? '') === (b[i].tavsiye ?? ''))
+
+/** Proje notu 100 üzerinden olduğundan puanların toplamı 100 olmalıdır. */
+export function olcutHatasi(olcutler: ProjeOlcutu[]) {
+  if (!olcutler.length) return 'en az bir ölçüt olmalı'
+  if (olcutler.some(o => !o.ad.trim())) return 'adı boş ölçüt var'
+  if (olcutler.some(o => !Number.isInteger(o.puan) || o.puan < 1)) return 'puanlar 1 ya da daha büyük tam sayı olmalı'
+  const t = puanToplami(olcutler)
+  return t === 100 ? '' : `puanların toplamı ${t}; 100 olmalı`
+}
+
+export function turHatasi(turler: ProjeTurTanimi[]) {
+  if (!turler.length) return 'en az bir proje türü olmalı'
+  const adlar = turler.map(x => x.ad.trim().toLocaleLowerCase('tr'))
+  if (adlar.some(a => !a)) return 'adı boş proje türü var'
+  if (new Set(adlar).size !== adlar.length) return 'aynı adlı iki proje türü var'
+  for (const x of turler) if (olcutHatasi(x.olcutler)) return `${x.ad}: ${olcutHatasi(x.olcutler)}`
+  return ''
+}
+
 /** Kılavuzdaki dört adımlı hazırlama yönergesi. */
 export function yonerge({ tur, konu, calisma, urun }: Pick<Proje, 'tur' | 'konu' | 'calisma' | 'urun'>): [string, string][] {
   if (tur === 'Sözel') return [
@@ -105,23 +146,31 @@ export function yonerge({ tur, konu, calisma, urun }: Pick<Proje, 'tur' | 'konu'
     ['Ölçülendirme ve antet', 'Çizimin üzerine standartlara uygun ölçülendirmeleri ekleyin. Kâğıdın antet kısmını teknik resim norm yazısıyla eksiksiz doldurun.'],
     ['Kontrol ve teslim', `Kâğıt temizliğine ve estetiğine dikkat edin. Çiziminizi buruşturmadan, katlama kurallarına uygun olarak "${urun}" biçiminde teslim edin.`],
   ]
-  return [
+  if (tur === 'Uygulamalı') return [
     ['Hazırlık ve güvenlik', `"${konu}" konusu için atölye önlüğünüzü giyin ve İSG kurallarına uygun çalışma ortamınızı hazırlayın. Gerekli avadanlık ve malzemeleri (havya, multimetre vb.) eksiksiz temin edin.`],
     ['İşlem basamakları', `Göreviniz olan "${calisma}" çalışmasını adım adım, teknik kurallara ve devrenin işleyişine uygun olarak gerçekleştirin.`],
     ['Test ve kontrol', 'Yaptığınız bağlantıları ve montajı öğretmeninize göstermeden önce son bir kez kendiniz test edin (kısa devre, soğuk lehim kontrolü vb.).'],
     ['Raporlama ve teslim', `Çalışmanızı hasar görmeyecek şekilde koruyun ve sizden istenen "${urun}" biçiminde zamanında teslim edin.`],
   ]
+  // Öğretmenin eklediği türlerde genel yönerge
+  return [
+    ['Planlama', `"${konu}" konusu için ne yapacağınızı, hangi kaynak ve malzemelere ihtiyacınız olacağını planlayın.`],
+    ['Çalışma', `Göreviniz olan "${calisma}" çalışmasını adım adım ve bizzat kendiniz yapın.`],
+    ['Kontrol', 'Kontrol tarihlerinde çalışmanızı öğretmeninize gösterin, eksiklerinizi tamamlayın.'],
+    ['Teslim', `Sizden istenen "${urun}" biçiminde zamanında teslim edin.`],
+  ]
 }
 
 /** Konunun dersine göre önerilen proje türü; öğretmen değiştirebilir. */
-export const turOnerisi = (dersAdi: string): ProjeTuru => {
+export function turOnerisi(dersAdi: string, adlar: ProjeTuru[] = TURLER): ProjeTuru {
   const ad = dersAdi.toLocaleLowerCase('tr')
-  return ad.includes('resim') || ad.includes('çizim') ? 'Çizim' : ad.includes('bilgisayar') ? 'Bilgisayarla Uygulamalı' : 'Uygulamalı'
+  const oneri = ad.includes('resim') || ad.includes('çizim') ? 'Çizim' : ad.includes('bilgisayar') ? 'Bilgisayarla Uygulamalı' : 'Uygulamalı'
+  return adlar.includes(oneri) ? oneri : adlar[0]
 }
 
 /** Bütün ölçütler girilmeden proje notu oluşmaz. */
-export function toplam(p: Pick<Proje, 'puanlar'>): number | null {
-  const puanlar = PUANLAR.map((_, i) => p.puanlar?.[i])
+export function toplam(p: Pick<Proje, 'tur' | 'olcutler' | 'puanlar'>): number | null {
+  const puanlar = olcutleri(p).map((_, i) => p.puanlar?.[i])
   return puanlar.every(x => typeof x === 'number') ? (puanlar as number[]).reduce((t, x) => t + x, 0) : null
 }
 

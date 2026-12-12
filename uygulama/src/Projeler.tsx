@@ -6,7 +6,8 @@ import { bilgiVer, onayIste } from './ileti'
 import { yeniId, type Ders, type Proje, type ProjeKonusu, type ProjeKontrolu, type ProjeTuru, type Veri } from './model'
 import type { Degistir } from './ortak'
 import { Pencere } from './Pencere'
-import { durum, DURUMLAR, notDersi, OLCUTLER, PUANLAR, projeDersi, projeDersleri, toplam, TURLER, turOnerisi, type ProjeDurumu } from './proje'
+import { ayniOlcutler, durum, DURUMLAR, notDersi, olcutleri, projeDersi, projeDersleri, puanToplami, toplam, turListesi, turOlcutleri, turOnerisi, type ProjeDurumu } from './proje'
+import { ProjeOlcutleri } from './ProjeOlcutleri'
 import { ProjeCiktilari } from './ProjeCiktilari'
 import { havuzOku, havuzXlsx, konuAnahtari } from './projeHavuzu'
 import { Simge } from './Simge'
@@ -20,7 +21,7 @@ const sinifAdi = (veri: Veri, d?: Ders) => veri.siniflar.find(s => s.id === d?.s
 const ogrenci = (veri: Veri, p: Proje) => veri.siniflar.flatMap(s => s.ogrenciler).find(o => o.id === p.ogrenciId)
 
 export function Projeler({ veri, degistir }: { veri: Veri; degistir: Degistir }) {
-  const [gorunum, setGorunum] = useState<'takip' | 'havuz'>('takip')
+  const [gorunum, setGorunum] = useState<'takip' | 'havuz' | 'olcutler'>('takip')
   const [secili, setSecili] = useState<string>()
   const [verme, setVerme] = useState(false)
   const [cikti, setCikti] = useState<string[]>()
@@ -41,6 +42,7 @@ export function Projeler({ veri, degistir }: { veri: Veri; degistir: Degistir })
       kapat={() => setSecili(undefined)} />
   }
 
+  const gorunumAc = async (hedef: typeof gorunum) => { if (hedef !== gorunum && await ayrilabilir()) setGorunum(hedef) }
   const dersSecenekleri = [...new Map(satirlar.map(s => [s.ders.id, `${s.sinif} · ${s.ders.ad}`]))]
   const gorunen = satirlar.filter(s => !suzgec || s.ders.id === suzgec)
   const say = (d: ProjeDurumu) => gorunen.filter(s => durum(s.p, gun) === d).length
@@ -54,13 +56,15 @@ export function Projeler({ veri, degistir }: { veri: Veri; degistir: Degistir })
     <div>
       <SayfaBasligi baslik="Projeler" aciklama={`Öğrenci proje görevleri${yil ? ` · ${yil.ad}` : ''}`}>
         <div className="satir">
-          <button className={gorunum === 'takip' ? 'ekle' : ''} aria-pressed={gorunum === 'takip'} onClick={() => setGorunum('takip')}><Simge ad="liste" /> Takip</button>
-          <button className={gorunum === 'havuz' ? 'ekle' : ''} aria-pressed={gorunum === 'havuz'} onClick={() => setGorunum('havuz')}><Simge ad="tablo" /> Konu havuzu</button>
+          <button className={gorunum === 'takip' ? 'ekle' : ''} aria-pressed={gorunum === 'takip'} onClick={() => void gorunumAc('takip')}><Simge ad="liste" /> Takip</button>
+          <button className={gorunum === 'havuz' ? 'ekle' : ''} aria-pressed={gorunum === 'havuz'} onClick={() => void gorunumAc('havuz')}><Simge ad="tablo" /> Konu havuzu</button>
+          <button className={gorunum === 'olcutler' ? 'ekle' : ''} aria-pressed={gorunum === 'olcutler'} onClick={() => void gorunumAc('olcutler')}><Simge ad="kontrol" /> Ölçütler</button>
           <button className="koyu" disabled={!dersler.length} title={dersler.length ? undefined : 'Önce Derslerim bölümünden ders ekleyin'} onClick={() => setVerme(true)}><Simge ad="arti" /> Proje ver</button>
         </div>
       </SayfaBasligi>
 
-      {gorunum === 'havuz' ? <Havuz veri={veri} degistir={degistir} /> : satirlar.length === 0 ? (
+      {gorunum === 'havuz' ? <Havuz veri={veri} degistir={degistir} />
+        : gorunum === 'olcutler' ? <ProjeOlcutleri veri={veri} degistir={degistir} /> : satirlar.length === 0 ? (
         <p className="kart dolgu">Henüz proje verilmedi. "Proje ver" ile ders, öğrenci ve konu seçin.</p>
       ) : (
         <>
@@ -136,7 +140,7 @@ function ProjeVer({ veri, degistir, kapat }: { veri: Veri; degistir: Degistir; k
   const [aranan, setAranan] = useState('')
   const [konuId, setKonuId] = useState('')
   const [konu, setKonu] = useState(BOS_KONU)
-  const [tur, setTur] = useState<ProjeTuru>('Uygulamalı')
+  const [tur, setTur] = useState<ProjeTuru>(() => turOnerisi('', turListesi(veri).map(x => x.ad)))
   const [tarihler, setTarihler] = useState(() => varsayilanTarihler(veri))
   const [verilen, setVerilen] = useState('')
 
@@ -152,7 +156,7 @@ function ProjeVer({ veri, degistir, kapat }: { veri: Veri; degistir: Degistir; k
     setKonuId(id)
     if (!k) return
     setKonu({ birim: k.birim, konu: k.konu, calisma: k.calisma, urun: k.urun })
-    setTur(turOnerisi(k.ders))
+    setTur(turOnerisi(k.ders, turListesi(veri).map(x => x.ad)))
   }
 
   async function ver(yenisine: boolean) {
@@ -166,7 +170,7 @@ function ProjeVer({ veri, degistir, kapat }: { veri: Veri; degistir: Degistir; k
     if (eskiNot?.projeGorevi && !await onayIste(`${o.ad} için Notlar ekranında "${eskiNot.projeGorevi}" proje görevi yazılı. Yeni proje onun yerine geçsin mi?`)) return
     degistir(v => void (v.projeler ??= []).push({
       id: yeniId(), dersId: ders.id, ogrenciId: o.id, tur, birim: konu.birim.trim(), konu: konu.konu.trim(), calisma: konu.calisma.trim(), urun: konu.urun.trim(),
-      verilis, kontrol1: { tarih: kontrol1 }, kontrol2: { tarih: kontrol2 }, sonTeslim,
+      verilis, kontrol1: { tarih: kontrol1 }, kontrol2: { tarih: kontrol2 }, sonTeslim, olcutler: structuredClone(turOlcutleri(veri, tur)),
     }))
     if (!yenisine) return kapat()
     setVerilen(`✓ ${o.ad} · ${konu.konu}`)
@@ -241,7 +245,7 @@ function ProjeVer({ veri, degistir, kapat }: { veri: Veri; degistir: Degistir; k
           {metinAlani('calisma', 'Yapılacak çalışma', 3)}
           {metinAlani('urun', 'Teslim edilecek ürün', 2)}
           <label className="alan">Proje türü
-            <select value={tur} onChange={e => setTur(e.target.value as ProjeTuru)}>{TURLER.map(t => <option key={t}>{t}</option>)}</select>
+            <select value={tur} onChange={e => setTur(e.target.value as ProjeTuru)}>{turListesi(veri).map(x => <option key={x.ad}>{x.ad}</option>)}</select>
           </label>
           <div className="alanlar">
             {tarihAlani('verilis', 'Veriliş')}
@@ -268,6 +272,10 @@ function ProjeSayfasi({ veri, proje, degistir, belgeler, kapat }: {
   const not = notDersi(veri.dersler, proje)
   const kilitli = !ders || kilitliMi(veri.dersler, ders) || arsivde(veri, ders)
   const puan = toplam(p)
+  const olcutler = olcutleri(p)
+  const turler = turListesi(veri).map(x => x.ad)
+  // Türü listeden kaldırılmış projenin güncellenecek ölçütü yoktur
+  const guncel = turler.includes(p.tur) ? turOlcutleri(veri, p.tur) : undefined
   const hatali = (x: number | null | undefined, azami: number) => typeof x === 'number' && (!Number.isInteger(x) || x < 0 || x > azami)
 
   function kaydet() {
@@ -280,6 +288,18 @@ function ProjeSayfasi({ veri, proje, degistir, belgeler, kapat }: {
     if (!await onayIste(`${o?.ad} için verilen "${proje.konu}" projesi, kontrolleri ve puanları silinsin mi?`, { evet: 'Sil', tehlike: true })) return
     degistir(v => void (v.projeler = v.projeler!.filter(x => x.id !== proje.id)))
     kapat()
+  }
+
+  /** Puanlar başka ölçütlere aitse silinir; önce sorulur. */
+  async function olcutDegistir(tur: ProjeTuru) {
+    const yeni = turOlcutleri(veri, tur)
+    const uyar = yeni.length !== olcutler.length || yeni.some((o, i) => o.puan !== olcutler[i].puan)
+    if (uyar && p.puanlar && !await onayIste('Yeni ölçütlerin puan dağılımı farklı; girilen puanlar silinsin mi?', { evet: 'Sil ve değiştir', tehlike: true })) return
+    t.degistir(x => {
+      x.tur = tur
+      x.olcutler = structuredClone(yeni)
+      if (uyar) x.puanlar = undefined
+    })
   }
 
   const metin = (alan: 'konu' | 'birim' | 'calisma' | 'urun', ad: string, satir = 0) => (
@@ -320,7 +340,7 @@ function ProjeSayfasi({ veri, proje, degistir, belgeler, kapat }: {
           {metin('calisma', 'Yapılacak çalışma', 3)}
           {metin('urun', 'Teslim edilecek ürün', 2)}
           <label className="alan">Proje türü
-            <select disabled={kilitli} value={p.tur} onChange={e => t.degistir(x => void (x.tur = e.target.value as ProjeTuru))}>{TURLER.map(x => <option key={x}>{x}</option>)}</select>
+            <select disabled={kilitli} value={p.tur} onChange={e => void olcutDegistir(e.target.value as ProjeTuru)}>{(turler.includes(p.tur) ? turler : [...turler, p.tur]).map(x => <option key={x}>{x}</option>)}</select>
           </label>
         </section>
         <section className="kart dolgu">
@@ -339,26 +359,29 @@ function ProjeSayfasi({ veri, proje, degistir, belgeler, kapat }: {
       <section className="kart dolgu">
         <h2 className="kart-basligi">Değerlendirme</h2>
         <p className="ipucu">
-          {not ? 'On iki ölçütün hepsi girilince toplam, 2. dönem proje notuna yazılır.'
+          {not ? 'Ölçütlerin hepsi girilince toplam, 2. dönem proje notuna yazılır.'
             : 'Toplam, 2. dönem açıldığında dersin proje notuna kendiliğinden geçer.'}
         </p>
+        {!kilitli && guncel && !ayniOlcutler(olcutler, guncel) && (
+          <p className="ipucu">Bu projede eski ölçütler kullanılıyor. <button onClick={() => void olcutDegistir(p.tur)}>Güncel ölçütleri uygula</button></p>
+        )}
         <div className="kaydir">
           <table className="tablo proje-olcutleri">
             <thead><tr><th>Sıra</th><th className="sol">Ölçüt</th><th>Azami</th><th>Puan</th></tr></thead>
             <tbody>
-              {OLCUTLER[p.tur].map((ad, i) => {
+              {olcutler.map(({ ad, puan: azami }, i) => {
                 const x = p.puanlar?.[i]
                 return (
                   <tr key={i}>
                     <td className="soluk">{i + 1}</td>
                     <td className="sol">{ad}</td>
-                    <td>{PUANLAR[i]}</td>
+                    <td>{azami}</td>
                     <td>
-                      <input type="number" min={0} max={PUANLAR[i]} disabled={kilitli} aria-label={`${ad} puanı`} className={hatali(x, PUANLAR[i]) ? 'puan hatali' : 'puan'}
+                      <input type="number" min={0} max={azami} disabled={kilitli} aria-label={`${ad} puanı`} className={hatali(x, azami) ? 'puan hatali' : 'puan'}
                         value={x ?? ''} onChange={e => {
                           const deger = e.target.value === '' ? null : Number(e.target.value)
                           t.degistir(y => {
-                            const puanlar = PUANLAR.map((_, j) => (j === i ? deger : y.puanlar?.[j] ?? null))
+                            const puanlar = olcutler.map((_, j) => (j === i ? deger : y.puanlar?.[j] ?? null))
                             y.puanlar = puanlar.some(n => n !== null) ? puanlar : undefined
                           })
                         }} />
@@ -366,13 +389,13 @@ function ProjeSayfasi({ veri, proje, degistir, belgeler, kapat }: {
                   </tr>
                 )
               })}
-              <tr><td /><th className="sol">Genel toplam</th><th>100</th><th>{puan ?? '—'}</th></tr>
+              <tr><td /><th className="sol">Genel toplam</th><th>{puanToplami(olcutler)}</th><th>{puan ?? '—'}</th></tr>
             </tbody>
           </table>
         </div>
         {!kilitli && (
           <div className="satir">
-            <button onClick={() => t.degistir(x => void (x.puanlar = [...PUANLAR]))}>Hepsine tam puan yaz</button>
+            <button onClick={() => t.degistir(x => void (x.puanlar = olcutler.map(o => o.puan)))}>Hepsine tam puan yaz</button>
             <button disabled={!p.puanlar} onClick={() => t.degistir(x => void (x.puanlar = undefined))}>Puanları temizle</button>
           </div>
         )}

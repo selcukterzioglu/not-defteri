@@ -1010,3 +1010,13 @@ video.kamera { display: block; width: 100%; max-height: 60vh; margin-bottom: .7r
   .proje-belgesi h4 { margin: .5rem 0 .3rem; }
   .proje-adimlari { margin: .3rem 0; }
 }
+.olcut-duzeni textarea { width: 100%; min-width: 14rem; resize: vertical; }
+.olcut-duzeni input.puan { width: 4.5rem; }
+.olcut-bosluk { flex: 1; }
+.olcut-turu { align-items: stretch; margin: 0; }
+.olcut-turu > button { align-self: flex-end; }
+/* Sağdaki dosya düğmeleri soldaki seçim kutusu ve düğmelerle aynı hizada */
+.olcut-dosya { align-self: flex-end; align-items: stretch; margin: 0; }
+.olcut-turu select, .olcut-turu > button, .olcut-dosya > * { box-sizing: border-box; height: 2.25rem; }
+.olcut-adi { max-width: 24rem; margin-bottom: .8rem; }
+.olcut-uyarisi { display: flex; align-items: center; gap: .5rem; padding: .55rem .8rem; border: 1px solid var(--kirmizi-kenar); border-radius: .6rem; background: var(--kirmizi-soft); color: var(--kirmizi); }

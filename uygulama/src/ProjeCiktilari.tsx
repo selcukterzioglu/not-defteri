@@ -1,7 +1,7 @@
 // Öğrenci başına üç belge: hazırlama kılavuzu, değerlendirme formu ve tebliğ formu.
 import { useState } from 'react'
 import type { Ders, Ogrenci, Proje, Veri } from './model'
-import { OLCUTLER, PUANLAR, projeDersi, TAVSIYELER, toplam, yonerge } from './proje'
+import { olcutleri, projeDersi, puanToplami, toplam, yonerge } from './proje'
 import { tarihMetni } from './yil'
 
 const BELGELER = [['kilavuz', 'Hazırlama kılavuzu'], ['degerlendirme', 'Değerlendirme formu'], ['teblig', 'Tebliğ formu']] as const
@@ -76,6 +76,8 @@ const Imza = ({ ogretmen }: { ogretmen: string }) => (
 )
 
 function Kilavuz(b: Bilgi) {
+  const olcutler = olcutleri(b.p)
+  const tavsiyeli = olcutler.some(o => o.tavsiye)
   return (
     <>
       <Baslik okul={b.okul} ders={b.ders} baslik={`ÖĞRENCİ PROJE HAZIRLAMA KILAVUZU (${b.p.tur.toLocaleUpperCase('tr')} PROJE)`} />
@@ -84,9 +86,9 @@ function Kilavuz(b: Bilgi) {
       <ol className="proje-adimlari">{yonerge(b.p).map(([ad, metin]) => <li key={ad}><strong>{ad}:</strong> {metin}</li>)}</ol>
       <h4>Puan dağılımı ve hedefler</h4>
       <table className="genis">
-        <thead><tr><th>Sıra</th><th className="metin">Ölçüt</th><th>Puan</th><th className="metin">Öğrenciye tavsiye</th></tr></thead>
+        <thead><tr><th>Sıra</th><th className="metin">Ölçüt</th><th>Puan</th>{tavsiyeli && <th className="metin">Öğrenciye tavsiye</th>}</tr></thead>
         <tbody>
-          {OLCUTLER[b.p.tur].map((ad, i) => <tr key={i}><td>{i + 1}</td><td className="metin">{ad}</td><td>{PUANLAR[i]}</td><td className="metin">{TAVSIYELER[i]}</td></tr>)}
+          {olcutler.map((o, i) => <tr key={i}><td>{i + 1}</td><td className="metin">{o.ad}</td><td>{o.puan}</td>{tavsiyeli && <td className="metin">{o.tavsiye}</td>}</tr>)}
         </tbody>
       </table>
     </>
@@ -101,8 +103,8 @@ function Degerlendirme(b: Bilgi) {
       <table className="genis proje-puanlar">
         <thead><tr><th>Sıra</th><th className="metin">Değerlendirilecek hususlar</th><th>Azami puan</th><th>Takdir edilen</th></tr></thead>
         <tbody>
-          {OLCUTLER[b.p.tur].map((ad, i) => <tr key={i}><td>{i + 1}</td><td className="metin">{ad}</td><td>{PUANLAR[i]}</td><td>{b.p.puanlar?.[i] ?? ''}</td></tr>)}
-          <tr><td /><th className="metin">GENEL TOPLAM</th><th>100</th><th>{toplam(b.p) ?? ''}</th></tr>
+          {olcutleri(b.p).map((o, i) => <tr key={i}><td>{i + 1}</td><td className="metin">{o.ad}</td><td>{o.puan}</td><td>{b.p.puanlar?.[i] ?? ''}</td></tr>)}
+          <tr><td /><th className="metin">GENEL TOPLAM</th><th>{puanToplami(olcutleri(b.p))}</th><th>{toplam(b.p) ?? ''}</th></tr>
         </tbody>
       </table>
       <Imza ogretmen={b.ogretmen} />
@@ -138,8 +140,8 @@ function Teblig({ p, o, ders, sinif, okul, ogretmen }: Bilgi) {
       <h4>Değerlendirme ölçütleri</h4>
       <table className="genis">
         <tbody>
-          {OLCUTLER[p.tur].map((ad, i) => <tr key={i}><td className="metin">{i + 1}. {ad}</td><td>{PUANLAR[i]}</td></tr>)}
-          <tr><th className="metin">TOPLAM</th><th>100</th></tr>
+          {olcutleri(p).map((o, i) => <tr key={i}><td className="metin">{i + 1}. {o.ad}</td><td>{o.puan}</td></tr>)}
+          <tr><th className="metin">TOPLAM</th><th>{puanToplami(olcutleri(p))}</th></tr>
         </tbody>
       </table>
       <Imza ogretmen={ogretmen} />

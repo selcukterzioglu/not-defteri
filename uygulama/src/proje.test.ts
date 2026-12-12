@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { denemeVerisi } from './deneme'
 import { kilitleriKoru } from './hesap'
 import type { Proje, Veri } from './model'
-import { durum, OLCUTLER, PUANLAR, projeDersleri, projeleriNotlara, toplam, TURLER } from './proje'
+import { durum, PUANLAR, projeDersleri, projeleriNotlara, toplam, turHatasi, VARSAYILAN_TURLER } from './proje'
 import { ikinciDonemiAc } from './yil'
 
 const proje = (ek: Partial<Proje> = {}): Proje => ({
@@ -21,14 +21,20 @@ const ikinci = (v: Veri) => v.dersler.find(d => d.donem === 2 && d.sinifId === '
 
 describe('projeler', () => {
   it('ölçütlerin toplamı 100, her türde 12 ölçüt vardır', () => {
-    expect(PUANLAR.reduce((a, b) => a + b)).toBe(100)
-    for (const t of TURLER) expect(OLCUTLER[t]).toHaveLength(PUANLAR.length)
+    expect(turHatasi(VARSAYILAN_TURLER)).toBe('')
+    for (const t of VARSAYILAN_TURLER) expect(t.olcutler).toHaveLength(12)
   })
 
   it('bütün ölçütler girilmeden toplam oluşmaz', () => {
     expect(toplam(proje())).toBeNull()
     expect(toplam(proje({ puanlar: PUANLAR.slice(1) }))).toBeNull()
     expect(toplam(proje({ puanlar: PUANLAR }))).toBe(100)
+  })
+
+  it('proje kendi ölçütleriyle toplanır', () => {
+    const olcutler = [{ ad: 'a', puan: 60 }, { ad: 'b', puan: 40 }]
+    expect(toplam(proje({ olcutler, puanlar: [50] }))).toBeNull()
+    expect(toplam(proje({ olcutler, puanlar: [50, 30] }))).toBe(80)
   })
 
   it('durum: kontrol, gecikme, teslim, not', () => {
