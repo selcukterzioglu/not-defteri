@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { olcutHatasi, turHatasi, turOnerisi, VARSAYILAN_TURLER, varsayilanOlcutler } from './proje'
+import { olcutHatasi, turHatasi, turListesi, turOnerisi, ORNEK_TURLER, varsayilanOlcutler } from './proje'
 import { havuzOku, havuzXlsx, olcutOku, olcutXlsx } from './projeHavuzu'
 import { xlsxYaz } from './xlsxYaz'
 
@@ -17,8 +17,12 @@ describe('konu havuzu', () => {
 })
 
 describe('ölçüt şablonu', () => {
+  it('program ölçütsüz gelir', () => {
+    expect(turListesi({})).toEqual([])
+  })
+
   it('yazılan türler ve ölçütler aynen geri okunur', async () => {
-    expect(await olcutOku(olcutXlsx(VARSAYILAN_TURLER))).toEqual(VARSAYILAN_TURLER)
+    expect(await olcutOku(olcutXlsx(ORNEK_TURLER))).toEqual(ORNEK_TURLER)
     const kendi = [{ ad: 'Araştırma ve sunum', olcutler: [{ ad: 'İçerik', puan: 100, tavsiye: undefined }] }]
     expect(await olcutOku(olcutXlsx(kendi))).toEqual(kendi)
   })
@@ -41,7 +45,7 @@ describe('ölçüt şablonu', () => {
     expect(olcutHatasi([{ ad: ' ', puan: 100 }])).not.toBe('')
     expect(olcutHatasi([{ ad: 'a', puan: 100.5 }])).not.toBe('')
     expect(turHatasi([])).not.toBe('')
-    expect(turHatasi([VARSAYILAN_TURLER[0], VARSAYILAN_TURLER[0]])).toContain('aynı adlı')
+    expect(turHatasi([ORNEK_TURLER[0], ORNEK_TURLER[0]])).toContain('aynı adlı')
   })
 
   it('önerilen tür listede yoksa ilk tür seçilir', () => {

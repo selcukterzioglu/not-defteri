@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { denemeVerisi } from './deneme'
 import { kilitleriKoru } from './hesap'
 import type { Proje, Veri } from './model'
-import { durum, PUANLAR, projeDersleri, projeleriNotlara, toplam, turHatasi, VARSAYILAN_TURLER } from './proje'
+import { durum, PUANLAR, projeDersleri, projeleriNotlara, toplam, turHatasi, ORNEK_TURLER } from './proje'
 import { ikinciDonemiAc } from './yil'
 
 const proje = (ek: Partial<Proje> = {}): Proje => ({
@@ -21,8 +21,8 @@ const ikinci = (v: Veri) => v.dersler.find(d => d.donem === 2 && d.sinifId === '
 
 describe('projeler', () => {
   it('ölçütlerin toplamı 100, her türde 12 ölçüt vardır', () => {
-    expect(turHatasi(VARSAYILAN_TURLER)).toBe('')
-    for (const t of VARSAYILAN_TURLER) expect(t.olcutler).toHaveLength(12)
+    expect(turHatasi(ORNEK_TURLER)).toBe('')
+    for (const t of ORNEK_TURLER) expect(t.olcutler).toHaveLength(12)
   })
 
   it('bütün ölçütler girilmeden toplam oluşmaz', () => {

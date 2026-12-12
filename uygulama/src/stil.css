@@ -60,7 +60,8 @@
 
 :root { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter Variable', Inter, system-ui, sans-serif; color-scheme: light; color: var(--yazi); -webkit-font-smoothing: antialiased; }
 body { margin: 0; background: var(--zemin); color: var(--yazi); }
-main { max-width: 90rem; margin: 0 auto; padding: 1rem clamp(.75rem, 2.5vw, 2.5rem) 2rem; }
+/* Yan boşluklar 18px */
+main { max-width: 110rem; margin: 0 auto; padding: 1rem 1.125rem 2rem; }
 button, input, select, textarea { font: inherit; font-size: .875rem; color: inherit; }
 input, select, textarea { box-sizing: border-box; max-width: 100%; padding: .45rem .7rem; border: 1px solid var(--cizgi); border-radius: .6rem; background: var(--alan); }
 input[type=checkbox], input[type=radio] { accent-color: var(--vurgu); vertical-align: -.1em; }

@@ -3,16 +3,12 @@ import { useState } from 'react'
 import { bilgiVer, onayIste } from './ileti'
 import type { ProjeOlcutu, ProjeTurTanimi, Veri } from './model'
 import type { Degistir } from './ortak'
-import { ayniOlcutler, olcutHatasi, puanToplami, turHatasi, turListesi, turOlcutleri, VARSAYILAN_TURLER, varsayilanOlcutler } from './proje'
+import { ayniOlcutler, olcutHatasi, olcutleri, puanToplami, turHatasi, turListesi, turOlcutleri, ORNEK_TURLER } from './proje'
 import { olcutOku, olcutXlsx } from './projeHavuzu'
 import { Simge } from './Simge'
 import { useTaslak } from './taslak'
 
-const ayniTurler = (a: ProjeTurTanimi[], b: ProjeTurTanimi[]) =>
-  a.length === b.length && a.every((t, i) => t.ad === b[i].ad && ayniOlcutler(t.olcutler, b[i].olcutler))
-
-/** Örnek türlerden farkı yoksa saklanmaz. */
-const saklanacak = (turler: ProjeTurTanimi[]) => (ayniTurler(turler, VARSAYILAN_TURLER) ? undefined : turler)
+const saklanacak = (turler: ProjeTurTanimi[]) => (turler.length ? turler : undefined)
 
 const temizle = (turler: ProjeTurTanimi[]) => turler.map(t => ({
   ad: t.ad.trim(),
@@ -33,12 +29,12 @@ export function ProjeOlcutleri({ veri, degistir }: { veri: Veri; degistir: Degis
   const [secilen, setSecilen] = useState(0)
   const i = Math.min(secilen, t.taslak.length - 1)
   const tur = t.taslak[i]
-  const toplami = puanToplami(tur.olcutler)
+  const toplami = puanToplami(tur?.olcutler ?? [])
 
   /** Verilmiş projeler kendi ölçütlerini korur; puanı girilmemiş olanlar istenirse güncellenir. */
   async function yaz(yeni: ProjeTurTanimi[]) {
     const eskiler = (veri.projeler ?? []).filter(p => !p.puanlar && yeni.some(x => x.ad === p.tur)
-      && !ayniOlcutler(p.olcutler ?? varsayilanOlcutler(p.tur), turOlcutleri({ projeTurleri: yeni }, p.tur)))
+      && !ayniOlcutler(olcutleri(p), turOlcutleri({ projeTurleri: yeni }, p.tur)))
     t.degistir(x => void x.splice(0, x.length, ...structuredClone(yeni)))
     degistir(v => void (v.projeTurleri = saklanacak(yeni)))
     if (!eskiler.length || !await onayIste(`Puanı girilmemiş ${eskiler.length} projede de yeni ölçütler kullanılsın mı? Hayır derseniz o projeler eski ölçütlerle kalır.`, { evet: 'Kullanılsın' })) return
@@ -48,7 +44,8 @@ export function ProjeOlcutleri({ veri, degistir }: { veri: Veri; degistir: Degis
 
   async function kaydet() {
     const yeni = temizle(t.taslak)
-    if (turHatasi(yeni)) {
+    // Bütün türler kaldırıldıysa boş liste de kaydedilebilir
+    if (yeni.length && turHatasi(yeni)) {
       const hatali = yeni.findIndex(x => !x.ad || olcutHatasi(x.olcutler))
       if (hatali >= 0) setSecilen(hatali)
       return bilgiVer(`Kaydedilmedi. ${turHatasi(yeni)}.`)
@@ -83,23 +80,39 @@ export function ProjeOlcutleri({ veri, degistir }: { veri: Veri; degistir: Degis
     <>
       <div className="arac-cubugu">
         <div className="satir olcut-turu">
-          <label className="alan">Proje türü
+          {tur && <label className="alan">Proje türü
             <select value={i} onChange={e => setSecilen(Number(e.target.value))}>
               {t.taslak.map((x, j) => <option key={j} value={j}>{x.ad || 'Adsız tür'}</option>)}
             </select>
-          </label>
+          </label>}
           <button onClick={() => { setSecilen(t.taslak.length); t.degistir(x => void x.push({ ad: '', olcutler: [{ ad: '', puan: 0 }] })) }}><Simge ad="arti" /> Yeni tür</button>
-          <button className="tehlike" disabled={t.taslak.length < 2} onClick={() => void turSil()}><Simge ad="sil" /> Türü kaldır</button>
+          {tur && <button className="tehlike" onClick={() => void turSil()}><Simge ad="sil" /> Türü kaldır</button>}
         </div>
         <div className="satir olcut-dosya">
-          <button onClick={() => indir(VARSAYILAN_TURLER, 'proje-olcutleri-ornek-sablon.xlsx')}><Simge ad="dosya" /> Örnek şablon</button>
-          <button onClick={() => indir(t.taslak, 'proje-olcutlerim.xlsx')} title="Listenizdeki bütün türleri Excel dosyası olarak indirir"><Simge ad="indir" /> Excel indir</button>
+          <button onClick={() => indir(ORNEK_TURLER, 'proje-olcutleri-ornek-sablon.xlsx')}><Simge ad="dosya" /> Örnek şablon</button>
+          <button disabled={!t.taslak.length} onClick={() => indir(t.taslak, 'proje-olcutlerim.xlsx')} title="Listenizdeki bütün türleri Excel dosyası olarak indirir"><Simge ad="indir" /> Excel indir</button>
           <label className="dosya-dugmesi"><Simge ad="yukle" /> Excel'den yükle
             <input type="file" accept=".xlsx,.xlsm" hidden onChange={e => { const d = e.target.files?.[0]; e.target.value = ''; if (d) void yukle(d) }} />
           </label>
         </div>
       </div>
-      <section className="kart dolgu" key={`${i}${t.surum}`}>
+      {!tur ? (
+        <section className="kart dolgu">
+          <p>Henüz proje türü ve ölçüt girilmedi. Üç yoldan biriyle başlayın:</p>
+          <ul>
+            <li><strong>Yeni tür</strong> ile türün adını ve ölçütlerini programda yazın.</li>
+            <li><strong>Örnek şablon</strong> dosyasını indirin, kendinize göre düzenleyin ve <strong>Excel'den yükle</strong> ile aktarın.</li>
+            <li>Kendi kriter dosyanız varsa doğrudan <strong>Excel'den yükle</strong> ile aktarın.</li>
+          </ul>
+          {t.degisti && (
+            <div className="satir">
+              <span role="status" className="durum bekliyor">Kaydedilmemiş değişiklikler</span>
+              <button onClick={t.vazgec}><Simge ad="gerial" /> Geri al</button>
+              <button className="kaydet" onClick={() => void kaydet()}><Simge ad="kaydet" /> Kaydet</button>
+            </div>
+          )}
+        </section>
+      ) : <section className="kart dolgu" key={`${i}${t.surum}`}>
         <label className="alan olcut-adi">Tür adı<input value={tur.ad} maxLength={60} placeholder="Ör. Saha çalışması" onChange={e => t.degistir(x => void (x[i].ad = e.target.value))} /></label>
         <div className="kaydir">
           <table className="tablo olcut-duzeni">
@@ -125,13 +138,12 @@ export function ProjeOlcutleri({ veri, degistir }: { veri: Veri; degistir: Degis
         )}
         <div className="satir">
           <button onClick={olcutEkle}><Simge ad="arti" /> Ölçüt ekle</button>
-          <button disabled={ayniTurler(t.taslak, VARSAYILAN_TURLER)} onClick={() => { setSecilen(0); t.degistir(x => void x.splice(0, x.length, ...structuredClone(VARSAYILAN_TURLER))) }}>Örnek türlere dön</button>
           <span className="olcut-bosluk" />
           <span role="status" className={t.degisti ? 'durum bekliyor' : ''}>{t.degisti ? 'Kaydedilmemiş değişiklikler' : ''}</span>
           <button disabled={!t.degisti} onClick={t.vazgec}><Simge ad="gerial" /> Geri al</button>
           <button className="kaydet" disabled={!t.degisti} onClick={() => void kaydet()}><Simge ad="kaydet" /> Kaydet</button>
         </div>
-      </section>
+      </section>}
     </>
   )
 }

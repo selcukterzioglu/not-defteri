@@ -1,7 +1,7 @@
 // Konu havuzunun ve ölçütlerin Excel şablonu ile Excel'den yüklenmesi.
 import type { ProjeKonusu, ProjeTurTanimi } from './model'
 import { yeniId } from './model'
-import { TURLER, VARSAYILAN_TURLER } from './proje'
+import { TURLER, ORNEK_TURLER } from './proje'
 import { xlsxOku, type Sayfa } from './xlsxOku'
 import { xlsxYaz } from './xlsxYaz'
 
@@ -144,7 +144,7 @@ function sutunDuzeni(sayfa: Sayfa): ProjeTurTanimi[] {
     for (const t of turler) {
       const ad = (satir[t.harf] ?? '').trim()
       // Bu düzende tavsiye yoktur; örnek ölçütle aynı olanın tavsiyesi alınır
-      if (ad) t.olcutler.push({ ad, puan, tavsiye: VARSAYILAN_TURLER.find(x => x.ad === t.ad)?.olcutler.find(o => sade(o.ad) === sade(ad))?.tavsiye })
+      if (ad) t.olcutler.push({ ad, puan, tavsiye: ORNEK_TURLER.find(x => x.ad === t.ad)?.olcutler.find(o => sade(o.ad) === sade(ad))?.tavsiye })
     }
   }
   return (turler ?? []).filter(t => t.olcutler.length).map(({ ad, olcutler }) => ({ ad, olcutler }))

@@ -3,7 +3,7 @@ import { birinciDonemDersi, kilitliMi } from './hesap'
 import type { Ders, Proje, ProjeOlcutu, ProjeTurTanimi, ProjeTuru, Veri } from './model'
 import { arsivde } from './yil'
 
-/** Excel'deki dört tür; öğretmen değiştirmediği sürece bunlar kullanılır. */
+/** Örnek şablondaki dört tür (incelenen Excel'den). */
 export const TURLER: ProjeTuru[] = ['Uygulamalı', 'Sözel', 'Bilgisayarla Uygulamalı', 'Çizim']
 
 /** 12 ölçütün azami puanı; toplamı 100'dür. */
@@ -86,18 +86,18 @@ export const TAVSIYELER = [
   'Projenizi mutlaka ara kontrol tarihlerinde gösterin ve son teslim tarihini kesinlikle geçirmeyin.',
 ]
 
-/** Excel'deki kriter havuzu: örnek şablon ve başlangıç değerleri. */
-export const VARSAYILAN_TURLER: ProjeTurTanimi[] = TURLER.map(ad =>
+/** Yalnız örnek şablon dosyası içindir; program boş gelir, öğretmen kendi türlerini girer ya da yükler. */
+export const ORNEK_TURLER: ProjeTurTanimi[] = TURLER.map(ad =>
   ({ ad, olcutler: OLCUTLER[ad].map((o, i) => ({ ad: o, puan: PUANLAR[i], tavsiye: TAVSIYELER[i] })) }))
 
-/** Örnek türün ölçütleri; öğretmenin kendi türünde uygulamalı örneği kullanılır. */
-export const varsayilanOlcutler = (tur: ProjeTuru) => (VARSAYILAN_TURLER.find(x => x.ad === tur) ?? VARSAYILAN_TURLER[0]).olcutler
+/** Ölçüt listesi saklanmamış eski proje kayıtları için. */
+export const varsayilanOlcutler = (tur: ProjeTuru) => (ORNEK_TURLER.find(x => x.ad === tur) ?? ORNEK_TURLER[0]).olcutler
 
-export const turListesi = (veri: Pick<Veri, 'projeTurleri'>) => veri.projeTurleri ?? VARSAYILAN_TURLER
+export const turListesi = (veri: Pick<Veri, 'projeTurleri'>) => veri.projeTurleri ?? []
 
 /** Yeni verilecek projede kullanılacak ölçütler. */
 export const turOlcutleri = (veri: Pick<Veri, 'projeTurleri'>, tur: ProjeTuru) =>
-  turListesi(veri).find(x => x.ad === tur)?.olcutler ?? varsayilanOlcutler(tur)
+  turListesi(veri).find(x => x.ad === tur)?.olcutler ?? []
 
 /** Verilmiş projenin ölçütleri. */
 export const olcutleri = (p: Pick<Proje, 'tur' | 'olcutler'>) => p.olcutler ?? varsayilanOlcutler(p.tur)

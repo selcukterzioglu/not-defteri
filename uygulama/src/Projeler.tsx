@@ -43,6 +43,11 @@ export function Projeler({ veri, degistir }: { veri: Veri; degistir: Degistir })
   }
 
   const gorunumAc = async (hedef: typeof gorunum) => { if (hedef !== gorunum && await ayrilabilir()) setGorunum(hedef) }
+  async function projeVer() {
+    if (turListesi(veri).length) return setVerme(true)
+    await bilgiVer('Proje vermeden önce "Ölçütler" bölümünden proje türünü ve değerlendirme ölçütlerini girin ya da Excel\'den yükleyin.')
+    await gorunumAc('olcutler')
+  }
   const dersSecenekleri = [...new Map(satirlar.map(s => [s.ders.id, `${s.sinif} · ${s.ders.ad}`]))]
   const gorunen = satirlar.filter(s => !suzgec || s.ders.id === suzgec)
   const say = (d: ProjeDurumu) => gorunen.filter(s => durum(s.p, gun) === d).length
@@ -59,7 +64,7 @@ export function Projeler({ veri, degistir }: { veri: Veri; degistir: Degistir })
           <button className={gorunum === 'takip' ? 'ekle' : ''} aria-pressed={gorunum === 'takip'} onClick={() => void gorunumAc('takip')}><Simge ad="liste" /> Takip</button>
           <button className={gorunum === 'havuz' ? 'ekle' : ''} aria-pressed={gorunum === 'havuz'} onClick={() => void gorunumAc('havuz')}><Simge ad="tablo" /> Konu havuzu</button>
           <button className={gorunum === 'olcutler' ? 'ekle' : ''} aria-pressed={gorunum === 'olcutler'} onClick={() => void gorunumAc('olcutler')}><Simge ad="kontrol" /> Ölçütler</button>
-          <button className="koyu" disabled={!dersler.length} title={dersler.length ? undefined : 'Önce Derslerim bölümünden ders ekleyin'} onClick={() => setVerme(true)}><Simge ad="arti" /> Proje ver</button>
+          <button className="koyu" disabled={!dersler.length} title={dersler.length ? undefined : 'Önce Derslerim bölümünden ders ekleyin'} onClick={() => void projeVer()}><Simge ad="arti" /> Proje ver</button>
         </div>
       </SayfaBasligi>
 
