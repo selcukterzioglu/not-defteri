@@ -47,7 +47,7 @@ export function Temrinler({ veri, ders, ogrenciler, tumu, degistir, kilitli, tan
     <TemrinAktar temrinler={ders.temrinler} ikili={ikili} kapat={() => setAktar(false)}
       ekle={yeni => { kalici(d => void d.temrinler.push(...yeni)); setId(yeni.at(-1)?.id) }} />
   )
-  const pdfDugmesi = !kilitli && <button className={temrin ? '' : 'genis'} onClick={() => tanimAc(() => setAktar(true))}>PDF'ten aktar</button>
+  const pdfDugmesi = !kilitli && <button className={temrin ? '' : 'genis'} onClick={() => tanimAc(() => setAktar(true))}>Dosyadan yükle</button>
 
   const grupSekmeleri = ikili && (
     <div className="bolumlu" role="tablist" aria-label="Uygulama notu">

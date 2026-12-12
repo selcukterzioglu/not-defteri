@@ -1,5 +1,6 @@
 // "Temrin adı … / Ölçütler  AD:puan, AD:puan, TOPLAM:100" düzenindeki PDF'i çözer.
 import type { Ayikla } from './pdfOku'
+import type { Sayfa } from './xlsxOku'
 
 export interface PdfTemrin {
   ad: string
@@ -16,6 +17,17 @@ export const solSutunuAt: Ayikla = sayfalar => {
   if (!kenarlar.length) return sayfalar
   const sinir = Math.min(...kenarlar) - 2
   return sayfalar.map(s => s.filter(p => p.x >= sinir))
+}
+
+/** Şablonun doldurulmuş Word hâli (`docxOku` çıktısı) → PDF'tekiyle aynı satırlar. Etiketten önceki "Temrin No" hücresi atılır. */
+export function docxTemrinSatirlari({ sayfalar, baslik }: { sayfalar: Sayfa[]; baslik: string }): string[][] {
+  const tablo = sayfalar.flatMap(s => [...s.satirlar.values()].flatMap(satir => {
+    const hucreler = Object.values(satir)
+    const bas = hucreler.findIndex(h => ETIKET.test(h.trim()))
+    return (bas < 0 ? hucreler : hucreler.slice(bas)).join(' ').split('\n')
+  }))
+  // Tablosuz yazılmış dosyada satırlar doğrudan paragraflardır
+  return [(tablo.some(s => ETIKET.test(s.trim())) ? tablo : baslik.split('\n')).map(s => s.trim()).filter(Boolean)]
 }
 
 export function pdfTemrinCoz(sayfalar: string[][]): PdfTemrin[] {

@@ -10,6 +10,8 @@ interface Kasa {
   /** tur: dosyanın MIME türü; verilmezse zip. */
   dosyaKaydet(s: { ad: string; icerik: string; tur?: string }): Promise<{ kaydedildi: boolean }>
   gecicileriSil(): Promise<void>
+  /** Ekrandaki sayfanın yazdırma görünümünü PDF'e çevirmek için yazdırma penceresini açar. */
+  yazdir(s: { ad: string }): Promise<void>
 }
 
 const tarayici: Kasa = {
@@ -19,6 +21,7 @@ const tarayici: Kasa = {
   anahtarSakla: async ({ anahtar }) => localStorage.setItem('nd-anahtar', anahtar),
   anahtarAl: async () => ({ anahtar: localStorage.getItem('nd-anahtar') || undefined }),
   gecicileriSil: async () => {},
+  yazdir: async () => window.print(),
   async dosyaKaydet({ ad, icerik, tur = 'application/zip' }) {
     const bag = document.createElement('a')
     bag.href = `data:${tur};base64,${icerik}`

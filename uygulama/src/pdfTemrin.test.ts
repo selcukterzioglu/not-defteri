@@ -1,5 +1,8 @@
+// @ts-expect-error testler Node'da çalışır; Node türleri projede yok
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { pdfTemrinCoz, solSutunuAt } from './pdfTemrin'
+import { docxOku } from './docxOku'
+import { docxTemrinSatirlari, pdfTemrinCoz, solSutunuAt } from './pdfTemrin'
 
 describe('temrin PDF\'i', () => {
   it('adı ve ölçütleri okur, TOPLAM satırını ölçüt saymaz', () => {
@@ -32,5 +35,15 @@ describe('temrin PDF\'i', () => {
     const p = (x: number, s: string) => ({ x, y: 0, en: 10, s })
     expect(solSutunuAt([[p(60, 'Temrin No:'), p(128, 'Temrin adı'), p(193, 'ÖNLÜK:5')]])[0].map(x => x.s))
       .toEqual(['Temrin adı', 'ÖNLÜK:5'])
+  })
+})
+
+describe('temrin Word dosyası', () => {
+  it('boş şablondaki temrinleri ve ölçütleri okur', async () => {
+    const veri = new Uint8Array(readFileSync(new URL('./temrin-sablonu.docx', import.meta.url)))
+    const t = pdfTemrinCoz(docxTemrinSatirlari(await docxOku(veri)))
+    expect(t.map(x => x.ad)).toEqual(['1. temrinin adını buraya yazın', '2. temrinin adını buraya yazın'])
+    expect(t[0].olcutler).toHaveLength(10)
+    expect(t[0].uyarilar).toEqual([])
   })
 })

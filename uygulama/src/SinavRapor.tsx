@@ -67,7 +67,7 @@ export function SinavRapor({ ayarlar, ders, sinif, yazili, kapat }: Ozellik) {
   )
 }
 
-function SinifAnalizi({ sinav, sinif, katilanlar }: { sinav: Cizelge; sinif: Sinif; katilanlar: Ogrenci[] }) {
+export function SinifAnalizi({ sinav, sinif, katilanlar }: { sinav: Cizelge; sinif: Sinif; katilanlar: Ogrenci[] }) {
   const idler = katilanlar.map(o => o.id)
   const ist = istatistik(sinav, idler)!
   const ciktilar = ciktiAnalizi(sinav, idler)
@@ -184,7 +184,7 @@ function SinifAnalizi({ sinav, sinif, katilanlar }: { sinav: Cizelge; sinif: Sin
   )
 }
 
-function OgrenciRaporu({ sinav, ogrenci }: { sinav: Cizelge; ogrenci: Ogrenci }) {
+export function OgrenciRaporu({ sinav, ogrenci }: { sinav: Cizelge; ogrenci: Ogrenci }) {
   const toplam = perfToplami(sinav.olcutler, sinav.puanlar[ogrenci.id])
   return (
     <>

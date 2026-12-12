@@ -1,9 +1,12 @@
-// Temrinlerin PDF'ten aktarımı: masaüstünün şablonuyla hazırlanmış PDF okunur, toplamı 100 olmayanlar burada düzeltilir.
+// Temrinleri ölçütleriyle dosyadan alma: masaüstünün şablonu (Word ya da PDF) okunur, toplamı 100 olmayanlar burada düzeltilir.
 import { useState } from 'react'
 import { yeniId, type Grup, type Olcut, type Temrin } from '@ortak/model'
 import { enYuksek, yeniPuan, yuzMu } from '@ortak/performans'
-import { pdfTemrinCoz, solSutunuAt } from '@ortak/pdfTemrin'
+import { docxOku } from '@ortak/docxOku'
+import { docxTemrinSatirlari, pdfTemrinCoz, solSutunuAt } from '@ortak/pdfTemrin'
+import sablonAdresi from '@ortak/temrin-sablonu.docx?url'
 import { OlcutListesi } from './Duzenle'
+import { kasa } from './kasa'
 import { TamEkran } from './ortak'
 
 const ayniAd = (a: string, b: string) => a.trim().toLocaleUpperCase('tr') === b.trim().toLocaleUpperCase('tr')
@@ -22,17 +25,34 @@ export function TemrinAktar({ temrinler, ikili, ekle, kapat }: { temrinler: Temr
     setBulunan([])
     setDurum('Okunuyor…')
     try {
-      const { pdfSatirlari } = await import('@ortak/pdfYukle')
-      const okunan = pdfTemrinCoz(await pdfSatirlari(new Uint8Array(await dosya.arrayBuffer()), solSutunuAt))
+      const veri = new Uint8Array(await dosya.arrayBuffer())
+      // Sağlayıcı adı uzantısız verebilir; .docx bir zip'tir ve "PK" ile başlar
+      const word = veri[0] === 0x50 && veri[1] === 0x4b
+      const okunan = pdfTemrinCoz(word ? docxTemrinSatirlari(await docxOku(veri))
+        : await (await import('@ortak/pdfYukle')).pdfSatirlari(veri, solSutunuAt))
       setBulunan(okunan.map(t => {
         const olcutler = t.olcutler.map(o => ({ id: yeniId(), ...o }))
         const varOlan = temrinler.some(x => ayniAd(x.ad, t.ad))
         return { ad: t.ad, olcutler, uyarilar: t.uyarilar, varOlan, secili: !varOlan && aktarilabilir(olcutler) }
       }))
-      setDurum(okunan.length ? '' : 'Bu dosyada temrin bulunamadı. "Temrin adı" ve "Ölçütler" satırları olan bir PDF seçin.')
+      setDurum(okunan.length ? '' : 'Bu dosyada temrin bulunamadı. "Temrin adı" ve "Ölçütler" satırları olan şablon dosyasını seçin.')
     } catch (e) {
       console.error(e)
-      setDurum('PDF okunamadı.')
+      setDurum('Dosya okunamadı. Word (.docx) ya da PDF seçin.')
+    }
+  }
+
+  async function sablonKaydet() {
+    try {
+      const ikili = new Uint8Array(await (await fetch(sablonAdresi)).arrayBuffer())
+      const { kaydedildi } = await kasa.dosyaKaydet({
+        ad: 'temrin-sablonu.docx', icerik: btoa(Array.from(ikili, b => String.fromCharCode(b)).join('')),
+        tur: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      })
+      if (kaydedildi) setDurum('Şablon kaydedildi. Word uygulamasında doldurup buradan seçin.')
+    } catch (e) {
+      console.error(e)
+      setDurum('Şablon kaydedilemedi.')
     }
   }
 
@@ -49,10 +69,10 @@ export function TemrinAktar({ temrinler, ikili, ekle, kapat }: { temrinler: Temr
   }
 
   return (
-    <TamEkran baslik="PDF'ten temrin aktar" kapat={kapat} eylem={<button className="ana" disabled={!secilen.length} onClick={kaydet}>Ekle ({secilen.length})</button>}>
+    <TamEkran baslik="Dosyadan temrin yükle" kapat={kapat} eylem={<button className="ana" disabled={!secilen.length} onClick={kaydet}>Ekle ({secilen.length})</button>}>
       <label className="dosya-sec">
-        PDF dosyası seç
-        <input type="file" accept=".pdf,application/pdf" onChange={e => {
+        Word ya da PDF dosyası seç
+        <input type="file" accept=".docx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onChange={e => {
           const dosya = e.target.files?.[0]
           e.target.value = ''
           if (dosya) void oku(dosya)
@@ -60,8 +80,11 @@ export function TemrinAktar({ temrinler, ikili, ekle, kapat }: { temrinler: Temr
       </label>
       {durum && <p className="ipucu" role="status">{durum}</p>}
       {!bulunan.length && (
-        <p className="ipucu">PDF, bilgisayardaki programın Temrinler sekmesindeki boş şablonla hazırlanır: her temrin için "Temrin adı" ve
-          "Ölçütler" satırları, ölçütler AD:puan biçiminde ve toplamı 100.</p>
+        <>
+          <p className="ipucu">Boş şablonu kaydedin, her temrinin adını ve ölçütlerini yazın (AD:puan biçiminde, toplam 100), sonra dosyayı
+            buradan seçin. Word dosyasını ya da PDF hâlini yükleyebilirsiniz.</p>
+          <button className="genis" onClick={() => void sablonKaydet()}>Boş şablonu kaydet (.docx)</button>
+        </>
       )}
       {hata && <p className="hata" role="alert">{hata}</p>}
       {ikili && bulunan.length > 0 && (

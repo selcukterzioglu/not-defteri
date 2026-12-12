@@ -244,7 +244,7 @@ export function Notlar({ veri, ders, ogrenciler, tumu, degistir, kilitli, tanimA
           onEvet={() => { girmediYaz(girmedi); setGirmedi(undefined) }} onHayir={() => setGirmedi(undefined)} />
       )}
       {soru}
-      {analiz && sinif && ders.sinavlar?.[analiz] && <SinavAnalizi ders={ders} sinif={sinif} yazili={analiz} kapat={() => setAnaliz(undefined)} />}
+      {analiz && sinif && ders.sinavlar?.[analiz] && <SinavAnalizi ayarlar={veri.ayarlar} ders={ders} sinif={sinif} yazili={analiz} kapat={() => setAnaliz(undefined)} />}
       {tanim && <SinavDuzenle bepVar={tumu.some(o => o.bep)} ders={ders} yazili={tanim} kalici={kalici} kapat={() => setTanim(undefined)} />}
     </div>
   )

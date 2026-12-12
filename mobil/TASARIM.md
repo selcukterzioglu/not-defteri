@@ -61,7 +61,7 @@ Yıllık plan ve koordinatörlük dışında masaüstündeki işler telefonda da
 - Notlar: 2. dönemde Proje (proje aldı, görev, puan) ve "1. Dönem" (kayıttan ya da elle) sekmeleri, satırlarda sene sonu.
   Kazanım sorularında BEP soruları (sınıfta BEP öğrencisi varsa; toplam 100). "Sınav analizi" telefon için kartlarla
   (sınıf analizi ve öğrenci raporu); yazdırma/Excel yok.
-- Temrinler: "PDF'ten aktar" (masaüstünün şablonu; toplamı 100 olmayan burada düzeltilir).
+- Temrinler: "Dosyadan yükle" masaüstünün şablonunu Word (.docx) ya da PDF olarak okur; boş şablon telefondan kaydedilebilir (toplamı 100 olmayan burada düzeltilir).
 - Kontrol: çizelge ekleme, ad / onay tipi değiştirme, silme.
 - Ayarlar: okul, öğretmen, müdür adı; devamsızlık işaretleri ve temizlik görevleri; idari tatiller; kullanıcıyı silme (kayıt, saklı anahtar ve görünüm silinir, ilk kuruluma döner; parolalıda parola ya da anahtar istenir); tüm verileri silme
   (parola ya da dosya anahtarıyla).
@@ -71,7 +71,7 @@ Yıllık plan ve koordinatörlük dışında masaüstündeki işler telefonda da
 - Ders ayarları → Not paylaşımı: masaüstüyle aynı dosya (`@ortak/paylasim`). Dosya `kasa.dosyaKaydet` ile `application/json` türünde kaydedilir (eklentiye `tur` eklendi; APK yeniden üretilmeli).
 
 ## Henüz yok
-- Çıktılar (yazdırma, PDF, Excel) yalnız bilgisayarda.
+- Çıktılar (yazdırma, PDF, Excel) yalnız bilgisayarda. İstisna (12.12.2026): sınav analizi "PDF olarak indir" ile Android'in yazdırma penceresine verilir (masaüstü raporunun aynısı).
 - Performansta elle düzeltilmiş ölçütlerin üstüne yeni toplam yazınca masaüstü sorar; mobil henüz sormuyor.
 - Taslak, Android uygulamayı arka planda kapatırsa kaybolur (yalnız "Kaydet" denenler kalıcıdır).
 

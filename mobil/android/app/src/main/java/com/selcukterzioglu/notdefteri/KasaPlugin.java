@@ -1,7 +1,10 @@
 package com.selcukterzioglu.notdefteri;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
+import android.print.PrintAttributes;
+import android.print.PrintManager;
 import android.content.SharedPreferences;
 import android.security.keystore.KeyGenParameterSpec;
 import android.security.keystore.KeyProperties;
@@ -146,6 +149,22 @@ public class KasaPlugin extends Plugin {
     public void gecicileriSil(PluginCall call) {
         gecicileriSil(getContext());
         call.resolve();
+    }
+
+    /** Ekrandaki sayfanın @media print görünümünü Android'in yazdırma penceresine verir ("PDF olarak kaydet"). */
+    @PluginMethod
+    public void yazdir(PluginCall call) {
+        String ad = call.getString("ad", "Rapor");
+        getActivity().runOnUiThread(() -> {
+            try {
+                PrintManager yonetici = (PrintManager) getActivity().getSystemService(Context.PRINT_SERVICE);
+                PrintAttributes ozellik = new PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.ISO_A4).build();
+                yonetici.print(ad, getBridge().getWebView().createPrintDocumentAdapter(ad), ozellik);
+                call.resolve();
+            } catch (Exception e) {
+                call.reject("Yazdırılamadı", e);
+            }
+        });
     }
 
     @PluginMethod

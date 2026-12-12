@@ -1,9 +1,13 @@
 // Kazanım bazlı yazılının analizi: masaüstündeki raporun hesapları (`analiz.ts`), telefona uygun kartlarla.
 // BEP öğrencileri ayrı soruları cevapladığı için sınıf analizine girmez; raporları kendi sorularından çıkar.
 import { useState } from 'react'
+import { createPortal } from 'react-dom'
 import { ciktiAnalizi, duzey, gucluk, istatistik, katildi, maddeGucluk, ONERI, SINIRLAR } from '@ortak/analiz'
-import type { Cizelge, Ders, Ogrenci, Sinif, Yazili } from '@ortak/model'
+import type { Ayarlar, Cizelge, Ders, Ogrenci, Sinif, Yazili } from '@ortak/model'
 import { perfToplami } from '@ortak/performans'
+import { OgrenciRaporu as CiktiOgrenci, SinifAnalizi as CiktiSinif } from '@ortak/SinavRapor'
+import { RaporBaslik } from '@ortak/Yazdirma'
+import { kasa } from './kasa'
 import { TamEkran } from './ortak'
 
 const sayi = (n: number | null, basamak = 1) => (n === null ? '–' : n.toLocaleString('tr-TR', { maximumFractionDigits: basamak }))
@@ -13,7 +17,7 @@ const Cubuk = ({ yuzde, renk }: { yuzde: number; renk?: string }) => (
   <span className="analiz-cubugu"><span className={renk} style={{ width: `${Math.max(0, Math.min(100, yuzde))}%` }} /></span>
 )
 
-export function SinavAnalizi({ ders, sinif, yazili, kapat }: { ders: Ders; sinif: Sinif; yazili: Yazili; kapat: () => void }) {
+export function SinavAnalizi({ ayarlar, ders, sinif, yazili, kapat }: { ayarlar: Ayarlar; ders: Ders; sinif: Sinif; yazili: Yazili; kapat: () => void }) {
   const [secim, setSecim] = useState('')
   const sinav = ders.sinavlar![yazili]!
   const bepSinavi: Cizelge = { ...sinav, olcutler: sinav.bepOlcutler ?? [] }
@@ -21,17 +25,69 @@ export function SinavAnalizi({ ders, sinif, yazili, kapat }: { ders: Ders; sinif
   const bepKatilanlar = sinif.ogrenciler.filter(o => o.bep && katildi(bepSinavi, o.id))
   const raporlu = [...katilanlar, ...bepKatilanlar]
   const secilen = raporlu.find(o => o.id === secim)
+  const [imza, setImza] = useState(false)
+  const [hata, setHata] = useState('')
+  const sinavi = (o: Ogrenci) => (o.bep ? bepSinavi : sinav)
+  const sinavAdi = `${ders.donem}. Dönem ${yazili === 'y1' ? '1' : '2'}. Yazılı Sınavı`
+  const ciktiOgrencileri = secim === 'hepsi' ? raporlu : secilen ? [secilen] : []
+  const cikabilir = secim ? ciktiOgrencileri.length > 0 : katilanlar.length > 0
+  const baslik = (rapor: string) => <RaporBaslik ayarlar={ayarlar} ders={ders} sinif={sinif} ustBilgi={sinavAdi} baslik={rapor} />
+
+  async function indir() {
+    setHata('')
+    try {
+      await kasa.yazdir({ ad: `${sinif.ad} ${ders.ad} ${sinavAdi} ${secim ? 'Öğrenci Raporu' : 'Analizi'}` })
+    } catch (e) {
+      console.error(e)
+      setHata('Yazdırma penceresi açılamadı.')
+    }
+  }
   return (
     <TamEkran baslik={`${yazili === 'y1' ? '1' : '2'}. Yazılı analizi`} kapat={kapat}>
       <select aria-label="Rapor" value={secim} onChange={e => setSecim(e.target.value)}>
         <option value="">Sınıf analizi</option>
+        {raporlu.length > 0 && <option value="hepsi">Tüm öğrenci raporları</option>}
         {raporlu.map(o => <option key={o.id} value={o.id}>{o.no} {o.ad}{o.bep ? ' (BEP)' : ''}</option>)}
       </select>
       {raporlu.length === 0 ? <p className="bos">Henüz soru puanı girilmiş öğrenci yok.</p>
+        : secim === 'hepsi' ? <p className="ipucu">{raporlu.length} öğrencinin raporu, her biri ayrı sayfada indirilir.</p>
         : secilen ? <OgrenciRaporu sinav={secilen.bep ? bepSinavi : sinav} ogrenci={secilen} />
           : katilanlar.length === 0 ? <p className="bos">Sınıf sorularına puan girilmiş öğrenci yok. BEP öğrencilerinin raporlarını yukarıdan seçin.</p>
             : <SinifAnalizi sinav={sinav} sinif={sinif} katilanlar={katilanlar} />}
-      <p className="ipucu">Yazdırma ve Excel çıktısı bilgisayardaki programdadır.</p>
+      {cikabilir && (
+        <>
+          {!secim && (
+            <label className="anahtar-satiri">
+              <span><strong>İmza alanları</strong><small>Ders öğretmeni{ayarlar.mudur ? ' ve okul müdürü' : ''}</small></span>
+              <input type="checkbox" checked={imza} onChange={e => setImza(e.target.checked)} />
+            </label>
+          )}
+          <button className="genis ana" onClick={() => void indir()}>PDF olarak indir</button>
+          <p className="ipucu">Açılan pencerede yazıcı olarak "PDF olarak kaydet" seçin.</p>
+        </>
+      )}
+      {hata && <p className="hata" role="alert">{hata}</p>}
+      {/* Yalnız çıktıda görünen rapor: bilgisayardaki programla aynı tablolar */}
+      {cikabilir && createPortal(
+        <div className="cikti rapor">
+          {secim ? ciktiOgrencileri.map(o => (
+            <section className="ogrenci-raporu" key={o.id}>
+              {baslik('Öğrenci Sınav Raporu')}
+              <CiktiOgrenci sinav={sinavi(o)} ogrenci={o} />
+            </section>
+          )) : (
+            <>
+              {baslik('Sınav Analiz Raporu')}
+              <CiktiSinif sinav={sinav} sinif={sinif} katilanlar={katilanlar} />
+              {imza && (
+                <div className="imzalar">
+                  <div>{ayarlar.ogretmen}<br />Ders Öğretmeni<br /><br />İmza</div>
+                  {ayarlar.mudur && <div>{ayarlar.mudur}<br />Okul Müdürü<br /><br />İmza</div>}
+                </div>
+              )}
+            </>
+          )}
+        </div>, document.body)}
     </TamEkran>
   )
 }
