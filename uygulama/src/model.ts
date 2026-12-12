@@ -189,8 +189,45 @@ export interface YillikPlan {
   kaynak?: { bilgi: DersBilgi; alan: string; kod: string; dal?: string }
 }
 
+export type ProjeTuru = 'Uygulamalı' | 'Sözel' | 'Bilgisayarla Uygulamalı' | 'Çizim'
+/** Konu havuzundaki bir proje konusu. */
+export interface ProjeKonusu {
+  id: string
+  /** Konunun ait olduğu ders (havuzdaki adıyla). */
+  ders: string
+  birim: string
+  konu: string
+  /** Yapılacak çalışma. */
+  calisma: string
+  /** Teslim edilecek ürün. */
+  urun: string
+  zorluk?: string
+}
+/** not: kontrolde görülenler. */
+export interface ProjeKontrolu { tarih: string; yapildi?: boolean; not?: string }
+/** Bir öğrenciye bir dersten verilen proje. Dönem kilidine takılmaması için derslerin dışında tutulur. */
+export interface Proje {
+  id: string
+  /** Projenin verildiği ders; puan bu dersin 2. döneminin proje notuna yazılır. */
+  dersId: string
+  ogrenciId: string
+  tur: ProjeTuru
+  birim: string
+  konu: string
+  calisma: string
+  urun: string
+  verilis: string
+  kontrol1: ProjeKontrolu
+  kontrol2: ProjeKontrolu
+  sonTeslim: string
+  /** Teslim alındığı tarih. */
+  teslim?: string
+  /** 12 ölçütün puanı; hepsi girilince toplam proje notu olur. */
+  puanlar?: (number | null)[]
+}
+
 export interface Ayarlar { okul: string; ogretmen: string; mudur: string }
-export interface Veri { /** Öğretmenin öğrenci notları için tanımladığı etiketler. */ etiketler?: string[]; planlar?: YillikPlan[]; koordinatorluk?: Koordinatorluk; temizlikKodlari?: DevamKodu[]; devamKodlari?: DevamKodu[]; ayarlar: Ayarlar; yillar: Yil[]; siniflar: Sinif[]; dersler: Ders[] }
+export interface Veri { projeler?: Proje[]; projeHavuzu?: ProjeKonusu[]; /** Öğretmenin öğrenci notları için tanımladığı etiketler. */ etiketler?: string[]; planlar?: YillikPlan[]; koordinatorluk?: Koordinatorluk; temizlikKodlari?: DevamKodu[]; devamKodlari?: DevamKodu[]; ayarlar: Ayarlar; yillar: Yil[]; siniflar: Sinif[]; dersler: Ders[] }
 
 export const bosVeri = (): Veri => ({ ayarlar: { okul: '', ogretmen: '', mudur: '' }, yillar: [], siniflar: [], dersler: [] })
 export const yeniId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8)

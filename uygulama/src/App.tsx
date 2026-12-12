@@ -27,6 +27,8 @@ import { Simge } from './Simge'
 import { ayrilabilir } from './taslak'
 import { Temrinler } from './Temrinler'
 import { PlanDugmesi, YillikPlan } from './YillikPlan'
+import { projeliOgrenciler, projeleriNotlara } from './proje'
+import { Projeler } from './Projeler'
 import { yedekIndir } from './yedekIndir'
 
 type Sekme = (typeof SEKMELER)[number][0]
@@ -51,6 +53,8 @@ export function App({ oturum, cikis, kapat }: { oturum: Oturum; cikis: () => voi
       islem(yeni)
       // Devamsızlıkta gelmeyenler aynı günün temrinine Devamsız yazılır
       for (const d of yeni.dersler) temrinDevamsizlari(d, eski.dersler.find(x => x.id === d.id))
+      // Proje puanları 2. dönemin proje notuna geçer; kilitli ders yine korunur
+      projeleriNotlara(eski, yeni)
       return numarayaGore(kilitleriKoru(eski, yeni))
     })
   }, [])
@@ -168,7 +172,7 @@ export function App({ oturum, cikis, kapat }: { oturum: Oturum; cikis: () => voi
               : sekme === 'kontrol'
               ? <Kontrol key={`${ders.id}${kilitli}`} kilitli={kilitli} veri={veri} ders={ders} sinif={sinif} degistir={degistir} />
               : sekme === 'notlar'
-              ? <Notlar key={`${ders.id}${kilitli}${ders.mesem}${ders.kultur}${ders.kapali}`} ozetYeri={ozetYeri} kilitli={kilitli} ayarlar={veri.ayarlar} birinciDers={birinciDonemDersi(veri.dersler, ders)} ders={ders} sinif={sinif} degistir={degistir} />
+              ? <Notlar key={`${ders.id}${kilitli}${ders.mesem}${ders.kultur}${ders.kapali}`} ozetYeri={ozetYeri} kilitli={kilitli} ayarlar={veri.ayarlar} birinciDers={birinciDonemDersi(veri.dersler, ders)} sayfadanProje={projeliOgrenciler(veri, ders)} ders={ders} sinif={sinif} degistir={degistir} />
               : sekme === 'temrinler'
                 ? <Temrinler key={`${ders.id}${kilitli}`} kilitli={kilitli} veri={veri} ders={ders} sinif={sinif} degistir={degistir} />
                 : <Performans key={`${ders.id}${kilitli}`} kilitli={kilitli} veri={veri} ders={ders} sinif={sinif} degistir={degistir} />}
@@ -180,6 +184,8 @@ export function App({ oturum, cikis, kapat }: { oturum: Oturum; cikis: () => voi
           <Siniflar veri={veri} degistir={degistir} />
         ) : sayfa === 'plan' ? (
           <YillikPlan veri={veri} degistir={degistir} secili={planId} sec={setPlanId} derslereGit={() => git('dersler')} />
+        ) : sayfa === 'projeler' ? (
+          <Projeler veri={veri} degistir={degistir} />
         ) : sayfa === 'koordinatorluk' ? (
           <Koordinatorluk veri={veri} degistir={degistir} />
         ) : sayfa === 'ayarlar' ? (

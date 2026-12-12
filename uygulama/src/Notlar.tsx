@@ -18,8 +18,10 @@ const YAZILILAR = [['y1', '1. Yazılı'], ['y2', '2. Yazılı']] as const
 /** Başka ekranda hesaplanan, burada yazılamayan değer. */
 const Salt = ({ metin, kaynak }: { metin: string; kaynak: string }) => <span className="salt" title={kaynak}>{metin}</span>
 
-export function Notlar({ ozetYeri, kilitli, ayarlar, ders: kayitliDers, birinciDers, sinif, degistir }: {
+export function Notlar({ ozetYeri, kilitli, ayarlar, ders: kayitliDers, birinciDers, sinif, degistir, sayfadanProje }: {
   ozetYeri: HTMLElement | null; kilitli: boolean; ayarlar: Ayarlar; ders: Ders; birinciDers?: Ders; sinif: Sinif; degistir: Degistir
+  /** Projesi Projeler sayfasından yürütülen öğrenciler; proje sütunları burada değiştirilemez. */
+  sayfadanProje?: Set<string>
 }) {
   const t = useTaslak(kayitliDers.notlar, notlar =>
     degistir(v => void (v.dersler.find(x => x.id === kayitliDers.id)!.notlar = notlar)))
@@ -154,6 +156,7 @@ export function Notlar({ ozetYeri, kilitli, ayarlar, ders: kayitliDers, birinciD
             )
             const kayittan = birinciDers ? donemNotu(birinciDers, o.id) : null
             const yilSonu = seneSonu(kayittan ?? n.birinciDonem, toplam)
+            const sayfadan = !!sayfadanProje?.has(o.id)
             return (
               <tr className={o.ayrildi ? 'ayrilan' : ''} hidden={arama.gizli(o)}>
                 <td className="soluk sira">{i + 1}</td><td className="soluk sabit-no">{o.no}</td>
@@ -168,16 +171,18 @@ export function Notlar({ ozetYeri, kilitli, ayarlar, ders: kayitliDers, birinciD
                 {projeli && (
                   <>
                     <td>
-                      <input type="checkbox" aria-label={`${o.ad} proje aldı`} disabled={kapali} checked={!!n.projeAldi}
+                      <input type="checkbox" aria-label={`${o.ad} proje aldı`} disabled={kapali || sayfadan} title={sayfadan ? 'Projeler sayfasından yürütülüyor' : undefined} checked={!!n.projeAldi}
                         onChange={e => projeIsaretle(o.id, o.ad, e.target.checked)} />
                     </td>
                     <td className="sol">
                       {n.projeAldi ? (
-                        <input className="proje" aria-label={`${o.ad} proje görevi`} placeholder={kapali ? '' : 'Proje konusu...'} disabled={kapali}
+                        <input className="proje" aria-label={`${o.ad} proje görevi`} placeholder={kapali ? '' : 'Proje konusu...'} disabled={kapali || sayfadan}
                           value={n.projeGorevi ?? ''} onChange={e => kaydet(o.id, 'projeGorevi', e.target.value || undefined)} />
                       ) : <span className="yok">—</span>}
                     </td>
-                    {n.projeAldi ? hucre('proje', 'proje') : <td className="ayrac"><span className="yok">—</span></td>}
+                    {!n.projeAldi ? <td className="ayrac"><span className="yok">—</span></td>
+                      : sayfadan ? <td className="ayrac"><Salt metin={String(n.proje ?? '')} kaynak="Projeler sayfasından gelir" /></td>
+                      : hucre('proje', 'proje')}
                   </>
                 )}
                 <td className={ders.donem === 2 ? '' : 'sonuc'}>

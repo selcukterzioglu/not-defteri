@@ -3,12 +3,14 @@
 // Go gerekir (https://go.dev/dl); PATH'te değilse GO=/yol/go npm run usb
 import { execFileSync, execSync } from 'node:child_process'
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build } from 'vite'
 
 const yol = p => fileURLToPath(new URL(p, import.meta.url))
 const baslatici = yol('../baslatici')
-const hedef = yol('../../dagitim/Not Defteri')
+// HEDEF verilirse başka bir klasöre hazırlanır (ör. denemelik paket)
+const hedef = process.env.HEDEF ? resolve(process.env.HEDEF) : yol('../../dagitim/Not Defteri')
 const go = process.env.GO ?? 'go'
 
 try {
