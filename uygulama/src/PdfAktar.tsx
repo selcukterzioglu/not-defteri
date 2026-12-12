@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { Avatar } from './arayuz'
-import { yeniId, type Veri } from './model'
+import { bilgiVer, onayIste } from './ileti'
+import { yeniId, type Sinif, type Veri } from './model'
 import type { Degistir } from './ortak'
-import { listeyiIsle, pdfSiniflari, type BulunanSinif } from './sinifListesi'
+import { fotoEslestir, listeyiIsle, pdfSiniflari, type BulunanSinif } from './sinifListesi'
+import { Simge } from './Simge'
 import { ayrilabilir } from './taslak'
 
 const sade = (ad: string) => ad.replace(/[^\p{L}\p{N}]/gu, '').toLocaleUpperCase('tr')
@@ -45,6 +47,58 @@ export function PdfAktar({ yil, veri, degistir, sec }: { yil: string; veri: Veri
           tamam={id => { sec(id); bitir(i) }} />
       ))}
     </div>
+  )
+}
+
+/** Seçili sınıfın öğrencilerine resimli listedeki fotoğrafları ekler; değişiklik taslağa yazılır. */
+export function ResimliListe({ sinif, degistir }: { sinif: Sinif; degistir: (islem: (s: Sinif) => void) => void }) {
+  const [okunuyor, setOkunuyor] = useState(false)
+
+  async function yukle(dosya: File) {
+    setOkunuyor(true)
+    let siniflar: BulunanSinif[]
+    try {
+      siniflar = await pdfSiniflari(new Uint8Array(await dosya.arrayBuffer()))
+    } catch (e) {
+      console.error(e)
+      return bilgiVer('PDF okunamadı.')
+    } finally {
+      setOkunuyor(false)
+    }
+    const fotolu = siniflar.filter(s => s.ogrenciler.some(o => o.foto))
+    if (!fotolu.length) return bilgiVer('Bu dosyada fotoğraflı sınıf listesi bulunamadı.')
+    const ayni = fotolu.find(s => sade(s.ad) === sade(sinif.ad))
+    if (!ayni && fotolu.length > 1) return bilgiVer(`Dosyada ${sinif.ad} sınıfı yok. Bulunanlar: ${fotolu.map(s => s.ad).join(', ')}`)
+    const pdf = ayni ?? fotolu[0]
+    if (!ayni && !await onayIste(`Dosyadaki liste ${pdf.ad} sınıfına ait, seçili sınıf ${sinif.ad}. Fotoğraflar yine de eşleştirilsin mi?`, { evet: 'Eşleştir' })) return
+
+    const e = fotoEslestir(sinif.ogrenciler, pdf.ogrenciler)
+    const degissin = e.degisecek.length > 0 &&
+      await onayIste(`${e.degisecek.length} öğrencinin zaten fotoğrafı var. Onlarınki de listedekiyle değiştirilsin mi?`, { evet: 'Değiştir' })
+    const sayi = e.eklenecek.length + (degissin ? e.degisecek.length : 0)
+    degistir(s => {
+      for (const o of s.ogrenciler) {
+        const foto = e.fotolar.get(o.no)
+        if (foto && (!o.foto || degissin)) o.foto = foto
+      }
+    })
+    const adlar = (l: { no: number; ad: string }[]) => l.map(o => `${o.no} ${o.ad}`).join(', ')
+    await bilgiVer([
+      sayi ? `${sayi} fotoğraf eşleştirildi. Listede kontrol edip "Kaydet"e basın.` : 'Eklenecek yeni fotoğraf yok.',
+      e.bulunamayan.length ? `Fotoğrafı dosyada olmayanlar: ${adlar(e.bulunamayan)}.` : '',
+      e.fazla.length ? `Dosyada olup sınıfta olmayanlar (eklenmedi): ${adlar(e.fazla)}.` : '',
+    ].filter(Boolean).join(' '))
+  }
+
+  return (
+    <label className="dosya-dugmesi" title="Fotoğraflı sınıf listesi PDF'indeki resimleri okul numarasıyla eşleştirir">
+      <Simge ad="yukle" /> {okunuyor ? 'Okunuyor…' : 'Resimli liste yükle'}
+      <input type="file" accept=".pdf,application/pdf" disabled={okunuyor} onChange={e => {
+        const dosya = e.target.files?.[0]
+        e.target.value = ''
+        if (dosya) void yukle(dosya)
+      }} />
+    </label>
   )
 }
 

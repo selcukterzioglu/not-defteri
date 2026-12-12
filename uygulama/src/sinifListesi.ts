@@ -1,5 +1,5 @@
 // PDF'den sınıf listesi: masaüstü ve Android'de ortak okuma ve aktarma. Dosya cihazda okunur.
-import { yeniId, type Sinif } from './model'
+import { yeniId, type Ogrenci, type Sinif } from './model'
 
 export interface BulunanSinif { ad: string; beklenen?: number; ogrenciler: { no: number; ad: string; foto?: string }[] }
 
@@ -31,4 +31,22 @@ export function listeyiIsle(sinif: Sinif, liste: BulunanSinif['ogrenciler'], fot
     if (p.foto && (!o.foto || fotoDegissin)) o.foto = p.foto
   }
   sinif.ogrenciler.sort((a, b) => a.no - b.no)
+}
+
+/**
+ * Resimli listedeki fotoğrafları sınıftaki öğrencilerle okul numarasından eşler.
+ * Öğrenci eklemez, ada dokunmaz.
+ */
+export function fotoEslestir(ogrenciler: Ogrenci[], liste: BulunanSinif['ogrenciler']) {
+  const fotolar = new Map(liste.flatMap(p => (p.foto ? [[p.no, p.foto] as const] : [])))
+  const eslesen = ogrenciler.filter(o => fotolar.has(o.no))
+  return {
+    fotolar,
+    eklenecek: eslesen.filter(o => !o.foto),
+    degisecek: eslesen.filter(o => o.foto && o.foto !== fotolar.get(o.no)),
+    /** Sınıfta olup listede fotoğrafı bulunmayanlar (ayrılanlar sayılmaz). */
+    bulunamayan: ogrenciler.filter(o => !o.ayrildi && !fotolar.has(o.no)),
+    /** Listede olup sınıfta numarası olmayanlar. */
+    fazla: liste.filter(p => !ogrenciler.some(o => o.no === p.no)),
+  }
 }

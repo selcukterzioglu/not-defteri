@@ -878,17 +878,20 @@ button.ad-dugmesi:hover { color: var(--vurgu-yazi); text-decoration: underline; 
 .bep-secenegi input { margin-top: .1rem; }
 .bep-secenegi span { display: grid; gap: .15rem; }
 .bep-secenegi small { color: var(--soluk); font-size: .75rem; }
-.kimlik-karti { display: flex; align-items: center; gap: .8rem; }
-.kimlik-karti > button.ok { flex: none; width: 2.25rem; height: 2.25rem; padding: 0; border-color: transparent; background: var(--dolgu); }
-.kimlik-yazisi { flex: 1; min-width: 0; }
+/* Fotoğraf ortada, ad altında; oklar iki yanda */
+.kimlik-karti { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .6rem .8rem; }
+.kimlik-karti > button.ok { grid-row: 1 / span 2; width: 2.25rem; height: 2.25rem; padding: 0; border-color: transparent; background: var(--dolgu); }
+.kimlik-karti > button.ok:first-child { grid-column: 1; }
+.kimlik-karti > button.ok:last-of-type { grid-column: 3; }
+.kimlik-yazisi { grid-column: 2; grid-row: 2; min-width: 0; text-align: center; }
 .kimlik-yazisi small { display: block; color: var(--soluk); }
 .kimlik-yazisi strong { display: block; font-size: 1.1rem; overflow-wrap: anywhere; }
-.foto-alani { position: relative; flex: none; }
+.foto-alani { position: relative; grid-column: 2; grid-row: 1; justify-self: center; }
 button.foto-dugmesi { position: relative; padding: 0; border: 0; background: none; }
-.foto-dugmesi .avatar { width: 4.5rem; height: 5.8rem; margin: 0; border-radius: .8rem; background: var(--vurgu-soft); color: var(--vurgu-yazi); font-size: 1.4rem; }
+.foto-dugmesi .avatar { width: 9rem; height: 11.6rem; margin: 0; border-radius: 1rem; background: var(--vurgu-soft); color: var(--vurgu-yazi); font-size: 2.8rem; }
 .kamera-rozeti { position: absolute; right: -.4rem; bottom: -.4rem; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border: 2px solid var(--kart); border-radius: 50%; background: var(--vurgu); color: var(--vurgu-ustu); }
 .kamera-rozeti .simge { width: .9rem; height: .9rem; }
-.foto-menu { position: absolute; left: 0; top: calc(100% + .5rem); z-index: 2; display: flex; flex-direction: column; gap: .3rem; width: 12rem; padding: .4rem; border: 1px solid var(--cizgi); border-radius: .8rem; background: var(--kart); box-shadow: 0 10px 30px var(--golge-koyu); }
+.foto-menu { position: absolute; left: 50%; transform: translateX(-50%); top: calc(100% + .5rem); z-index: 2; display: flex; flex-direction: column; gap: .3rem; width: 12rem; padding: .4rem; border: 1px solid var(--cizgi); border-radius: .8rem; background: var(--kart); box-shadow: 0 10px 30px var(--golge-koyu); }
 .ortalamalar > summary { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; font-size: .875rem; cursor: pointer; list-style: none; }
 .ortalamalar > summary::-webkit-details-marker { display: none; }
 .ortalamalar > summary span::after { content: ' ▸'; }

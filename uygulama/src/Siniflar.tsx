@@ -4,7 +4,7 @@ import { listeCoz } from './giris'
 import { kilitliMi } from './hesap'
 import { yeniId, type Ogrenci, type Sinif, type Veri } from './model'
 import type { Degistir } from './ortak'
-import { PdfAktar } from './PdfAktar'
+import { PdfAktar, ResimliListe } from './PdfAktar'
 import { Araclar, Avatar, ProfilAc, SayfaBasligi } from './arayuz'
 import { YerlerBaglami } from './yerler'
 import { Simge } from './Simge'
@@ -130,6 +130,7 @@ function SinifDuzenle({ veri, sinif: kayitli, degistir }: { veri: Veri; sinif: S
       <section className="kart dolgu">
         <div className="alanlar">
           <label className="alan">Sınıf adı <input value={sinif.ad} onChange={e => degistirS(s => void (s.ad = e.target.value))} /></label>
+          <ResimliListe sinif={sinif} degistir={degistirS} />
           <button className="tehlike" disabled={kullanan} title={kullanan ? 'Bu sınıfa bağlı ders var' : ''}
             onClick={() => void onayIste(`${sinif.ad} sınıfı silinsin mi?`, { evet: 'Sil', tehlike: true }).then(e => e && degistir(v => void (v.siniflar = v.siniflar.filter(s => s.id !== sinif.id))))}>
             <Simge ad="sil" /> Sınıfı sil
