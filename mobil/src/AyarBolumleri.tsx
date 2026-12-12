@@ -5,7 +5,7 @@ import { bosVeri, type Veri, type Yil } from '@ortak/model'
 import { sirDogruMu } from '@ortak/sifre'
 import { GUNLER, haftaninGunu, resmiTatil } from '@ortak/takvim'
 import { guncelYil, tarihMetni } from '@ortak/yil'
-import type { Oturum } from './depo'
+import { kullaniciSil, type Oturum } from './depo'
 import { Simge, TamEkran, useSor } from './ortak'
 
 type DegistirV = (islem: (v: Veri) => void) => void
@@ -168,6 +168,45 @@ export function TumunuSil({ oturum, veriDegis }: { oturum: Oturum; veriDegis: (v
       {hata && <p className="hata" role="alert">{hata}</p>}
       <button className="genis tehlike" disabled={!sir}>Tüm verileri sil</button>
       <button type="button" className="genis" onClick={() => { setAcik(false); setSir(''); setHata('') }}>Vazgeç</button>
+    </form>
+  )
+}
+
+/** Masaüstündeki gibi: parolalı kullanıcı parola ya da anahtar yazar, parolasızda onay yeter. */
+export function KullaniciSil({ oturum, silindi }: { oturum: Oturum; silindi: () => void }) {
+  const [acik, setAcik] = useState(false)
+  const [sir, setSir] = useState('')
+  const [hata, setHata] = useState('')
+  const [suruyor, setSuruyor] = useState(false)
+  const parolali = !oturum.kilit.baslik.parolasiz
+  const kapat = () => { setAcik(false); setSir(''); setHata('') }
+  if (!acik) return <button className="genis tehlike" onClick={() => setAcik(true)}>Kullanıcıyı sil</button>
+  return (
+    <form className="yedek-kutusu" onSubmit={async e => {
+      e.preventDefault()
+      setHata('')
+      setSuruyor(true)
+      try {
+        if (parolali && !await sirDogruMu(oturum.kilit, sir)) setHata('Parola ya da anahtar yanlış. Kullanıcı silinmedi.')
+        else {
+          await kullaniciSil()
+          return silindi()
+        }
+      } catch (x) {
+        console.error(x)
+        setHata('Kullanıcı silinemedi. Yeniden deneyin.')
+      }
+      setSuruyor(false)
+    }}>
+      <p className="hata">Kullanıcının tüm dersleri, sınıfları, notları ve dosya anahtarı bu telefondan silinir. Bu işlem geri alınamaz; gerekiyorsa önce yedek alın.</p>
+      {parolali && (
+        <label>Parola ya da dosya anahtarı
+          <input type="password" autoComplete="off" value={sir} onChange={e => setSir(e.target.value)} />
+        </label>
+      )}
+      {hata && <p className="hata" role="alert">{hata}</p>}
+      <button className="genis tehlike" disabled={suruyor || (parolali && !sir)}>{suruyor ? 'Siliniyor…' : 'Kullanıcıyı sil'}</button>
+      <button type="button" className="genis" onClick={kapat}>Vazgeç</button>
     </form>
   )
 }

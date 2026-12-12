@@ -9,14 +9,14 @@ import { anahtarlaAc, baslat, gorunumOku, gorunumYaz, kaydet, parolaylaAc, yedek
 import { YedekYukle } from './Yedek'
 import { Esitle } from './Esitle'
 
+const ilkGorunum = (): Gorunum => ({ tema: matchMedia('(prefers-color-scheme: dark)').matches ? 'koyu' : 'acik', vurgu: 'indigo' })
+
 export function Kok() {
   const [durum, setDurum] = useState<Durum>()
   const [acilisHatasi, setAcilisHatasi] = useState(false)
   const [esitleniyor, setEsitleniyor] = useState(false)
   const [yazmaHatasi, setYazmaHatasi] = useState(false)
-  const [gorunum, setGorunum] = useState<Gorunum>(() => ({
-    tema: matchMedia('(prefers-color-scheme: dark)').matches ? 'koyu' : 'acik', vurgu: 'indigo',
-  }))
+  const [gorunum, setGorunum] = useState<Gorunum>(ilkGorunum)
 
   useEffect(() => {
     void gorunumOku().then(g => setGorunum(onceki => ({ ...onceki, ...g })))
@@ -60,6 +60,7 @@ export function Kok() {
       <App oturum={oturum}
         veriDegis={veri => { const yeni = { ...oturum, veri }; ac(yeni); void yaz(yeni) }}
         oturumDegis={ac}
+        silindi={() => { setDurum({ tur: 'ilk' }); setYazmaHatasi(false); setGorunum(ilkGorunum()) }}
         gorunum={gorunum} gorunumDegis={g => { setGorunum(g); void gorunumYaz(g) }} />
       {yazmaHatasi && (
         <button className="yazma-hatasi" onClick={() => void yaz(oturum)}>Veriler telefona yazılamadı. Yeniden denemek için dokunun.</button>

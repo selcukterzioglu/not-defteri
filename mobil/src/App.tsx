@@ -18,8 +18,8 @@ const SAYFALAR: [Sayfa, string, 'ev' | 'ders' | 'takvim' | 'kullanici'][] = [
   ['ana', 'Ana Sayfa', 'ev'], ['dersler', 'Dersler', 'ders'], ['takvim', 'Takvim', 'takvim'], ['profil', 'Profil', 'kullanici'],
 ]
 
-export function App({ oturum, veriDegis, oturumDegis, gorunum, gorunumDegis }: {
-  oturum: Oturum; veriDegis: (v: Veri) => void; oturumDegis: (o: Oturum) => void; gorunum: Gorunum; gorunumDegis: (g: Gorunum) => void
+export function App({ oturum, veriDegis, oturumDegis, silindi, gorunum, gorunumDegis }: {
+  oturum: Oturum; veriDegis: (v: Veri) => void; oturumDegis: (o: Oturum) => void; silindi: () => void; gorunum: Gorunum; gorunumDegis: (g: Gorunum) => void
 }) {
   const { veri } = oturum
   const [sayfa, setSayfa] = useState<Sayfa>('ana')
@@ -101,7 +101,7 @@ export function App({ oturum, veriDegis, oturumDegis, gorunum, gorunumDegis }: {
           {sayfa === 'takvim' && <Takvim veri={veri} ac={dersAc} />}
           {sayfa === 'profil' && !alt && <Hesap veri={veri} git={setAlt} />}
           {sayfa === 'profil' && alt === 'siniflar' && <Siniflar veri={veri} veriDegis={veriDegis} />}
-          {sayfa === 'profil' && alt === 'ayarlar' && <Ayarlar oturum={oturum} oturumDegis={oturumDegis} gorunum={gorunum} gorunumDegis={gorunumDegis} degistir={degistir} veriDegis={veriDegis} />}
+          {sayfa === 'profil' && alt === 'ayarlar' && <Ayarlar oturum={oturum} oturumDegis={oturumDegis} silindi={silindi} gorunum={gorunum} gorunumDegis={gorunumDegis} degistir={degistir} veriDegis={veriDegis} />}
         </div>
       </main>
 

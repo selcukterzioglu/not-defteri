@@ -71,6 +71,14 @@ public class KasaPlugin extends Plugin {
         }
     }
 
+    @PluginMethod
+    public void sil(PluginCall call) {
+        AtomicFile f = dosya(call);
+        f.delete();
+        if (f.getBaseFile().exists()) call.reject("Dosya silinemedi");
+        else call.resolve();
+    }
+
     private SharedPreferences ayarlar() {
         return getContext().getSharedPreferences("kasa", 0);
     }

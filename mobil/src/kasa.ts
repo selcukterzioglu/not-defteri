@@ -4,6 +4,7 @@ import { Capacitor, registerPlugin } from '@capacitor/core'
 interface Kasa {
   oku(s: { ad: string }): Promise<{ metin?: string }>
   yaz(s: { ad: string; metin: string }): Promise<void>
+  sil(s: { ad: string }): Promise<void>
   anahtarSakla(s: { anahtar: string }): Promise<void>
   anahtarAl(): Promise<{ anahtar?: string }>
   /** tur: dosyanın MIME türü; verilmezse zip. */
@@ -14,6 +15,7 @@ interface Kasa {
 const tarayici: Kasa = {
   oku: async ({ ad }) => ({ metin: localStorage.getItem(`nd-${ad}`) ?? undefined }),
   yaz: async ({ ad, metin }) => localStorage.setItem(`nd-${ad}`, metin),
+  sil: async ({ ad }) => localStorage.removeItem(`nd-${ad}`),
   anahtarSakla: async ({ anahtar }) => localStorage.setItem('nd-anahtar', anahtar),
   anahtarAl: async () => ({ anahtar: localStorage.getItem('nd-anahtar') || undefined }),
   gecicileriSil: async () => {},

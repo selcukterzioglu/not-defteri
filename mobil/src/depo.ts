@@ -86,6 +86,18 @@ export async function yedekYukle(yedek: AcilanYedek, mevcut?: Oturum) {
   return kilitle({ veri: yedek.veri, kilit })
 }
 
+/** Telefondaki kullanıcıyı siler: kayıt, saklı anahtar ve görünüm. Sıradaki yazmalar bitmeden silinmez. */
+export function kullaniciSil(): Promise<void> {
+  const is = kuyruk.catch(() => {}).then(async () => {
+    await kasa.sil({ ad: 'veri' })
+    await kasa.anahtarSakla({ anahtar: '' })
+    await kasa.sil({ ad: 'gorunum' })
+    await kasa.gecicileriSil()
+  })
+  kuyruk = is
+  return is
+}
+
 function b64(b: Uint8Array) {
   let s = ''
   for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000))

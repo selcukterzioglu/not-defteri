@@ -4,7 +4,7 @@ import { parolaAyarla, yedekAl, yedekYukle, type Gorunum, type Oturum } from './
 import { YedekYukle } from './Yedek'
 import { Esitle } from './Esitle'
 import type { Veri } from '@ortak/model'
-import { IdariTatiller, Isaretler, OkulBilgileri, TumunuSil } from './AyarBolumleri'
+import { IdariTatiller, Isaretler, KullaniciSil, OkulBilgileri, TumunuSil } from './AyarBolumleri'
 
 const VURGULAR = [
   ['mavi', '#007aff', '#0a84ff'], ['indigo', '#6366f1', '#818cf8'], ['mor', '#9333ea', '#c084fc'], ['sari', '#d97706', '#facc15'],
@@ -12,8 +12,8 @@ const VURGULAR = [
   ['mercan', '#e11d48', '#fca5a5'], ['nane', '#0d9488', '#5eead4'], ['lavanta', '#7c3aed', '#a78bfa'], ['kaya', '#475569', '#94a3b8'],
 ]
 
-export function Ayarlar({ oturum, oturumDegis, gorunum, gorunumDegis, degistir, veriDegis }: {
-  oturum: Oturum; oturumDegis: (o: Oturum) => void; gorunum: Gorunum; gorunumDegis: (g: Gorunum) => void
+export function Ayarlar({ oturum, oturumDegis, silindi, gorunum, gorunumDegis, degistir, veriDegis }: {
+  oturum: Oturum; oturumDegis: (o: Oturum) => void; silindi: () => void; gorunum: Gorunum; gorunumDegis: (g: Gorunum) => void
   degistir: (islem: (v: Veri) => void) => void; veriDegis: (v: Veri) => void
 }) {
   const parolali = !oturum.kilit.baslik.parolasiz
@@ -66,6 +66,7 @@ export function Ayarlar({ oturum, oturumDegis, gorunum, gorunumDegis, degistir, 
 
       <h2>Tehlikeli bölge</h2>
       <TumunuSil oturum={oturum} veriDegis={veriDegis} />
+      <KullaniciSil oturum={oturum} silindi={silindi} />
 
       <h2>Görünüm</h2>
       <label className="anahtar-satiri">

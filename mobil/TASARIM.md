@@ -63,7 +63,7 @@ Yıllık plan ve koordinatörlük dışında masaüstündeki işler telefonda da
   (sınıf analizi ve öğrenci raporu); yazdırma/Excel yok.
 - Temrinler: "PDF'ten aktar" (masaüstünün şablonu; toplamı 100 olmayan burada düzeltilir).
 - Kontrol: çizelge ekleme, ad / onay tipi değiştirme, silme.
-- Ayarlar: okul, öğretmen, müdür adı; devamsızlık işaretleri ve temizlik görevleri; idari tatiller; tüm verileri silme
+- Ayarlar: okul, öğretmen, müdür adı; devamsızlık işaretleri ve temizlik görevleri; idari tatiller; kullanıcıyı silme (kayıt, saklı anahtar ve görünüm silinir, ilk kuruluma döner; parolalıda parola ya da anahtar istenir); tüm verileri silme
   (parola ya da dosya anahtarıyla).
 
 ## Temrin sekmeleri ve not paylaşımı (11.12.2026)
