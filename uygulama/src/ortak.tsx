@@ -37,6 +37,8 @@ export function Hucre(p: {
       if (!p.girmedi.isaretli) void geriAl(p.girmedi.isaretle())
       return
     }
+    // Değişmeyen değer yeniden denetlenmez: aktarımla gelen sınır aşımı kaydetmeyi engellemesin
+    if (metin === asil) return setHata('')
     const c = degerCoz(metin, p.enFazla, p.kodlar ?? true)
     if (!c.tamam) return setHata(c.hata)
     setHata('')
@@ -44,10 +46,13 @@ export function Hucre(p: {
     if (c.deger !== p.deger || p.girmedi?.isaretli) void geriAl(p.kaydet(c.deger))
   }
 
+  const asan = p.enFazla !== undefined && typeof p.deger === 'number' && p.deger > p.enFazla
+
   return (
     <>
       <input
-        className={hata ? 'puan hatali' : 'puan'}
+        className={hata ? 'puan hatali' : asan ? 'puan asan' : 'puan'}
+        title={asan ? `En fazla ${p.enFazla} puan olabilir` : undefined}
         value={metin}
         disabled={p.kapali}
         // Telefon klavyesi: kod harfleri büyük gelsin, tahmin araya girmesin, Enter "ileri" görünsün

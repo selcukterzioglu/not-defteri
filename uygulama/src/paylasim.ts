@@ -2,7 +2,7 @@
 // diğer öğretmen kendi dersine aktarır. Öğrenciler okul numarasıyla (yoksa adıyla) eşleşir.
 import { sade } from './dersPlani'
 import { ikiUygulamaVar } from './hesap'
-import type { Cizelge, Deger, Ders, Olcut, OgrenciNotu, PerfCizelge, PerfTuru, Sinif, Temrin, TemrinKaydi, Veri, Yazili } from './model'
+import { yeniId, type Cizelge, type Deger, type Ders, type Olcut, type OgrenciNotu, type PerfCizelge, type PerfTuru, type Sinif, type Temrin, type TemrinKaydi, type Veri, type Yazili } from './model'
 import { digerHedef } from './performans'
 import { bugun } from './yil'
 
@@ -146,9 +146,9 @@ export interface Eslesme {
   adiFarkli: { no: number; dosyada: string; burada: string }[]
 }
 
-/** Numarayla, numara bulunmazsa adla eşleştirir. Ayrılan öğrencilere not yazılmaz. */
-export function ogrencileriEsle(dosya: PaylasimDosyasi, sinif: Sinif): Eslesme {
-  const burada = sinif.ogrenciler.filter(o => !o.ayrildi)
+/** Numarayla, numara bulunmazsa adla eşleştirir. `ayrilanlar` istenmedikçe ayrılan öğrencilere not yazılmaz. */
+export function ogrencileriEsle(dosya: PaylasimDosyasi, sinif: Sinif, ayrilanlar = false): Eslesme {
+  const burada = sinif.ogrenciler.filter(o => ayrilanlar || !o.ayrildi)
   const sonuc: Eslesme = { ogrenci: new Map(), bulunamayan: [], adiFarkli: [] }
   for (const g of dosya.ogrenciler) {
     const numarali = burada.find(o => o.no === g.no)
@@ -158,6 +158,12 @@ export function ogrencileriEsle(dosya: PaylasimDosyasi, sinif: Sinif): Eslesme {
     if (sade(o.ad) !== sade(g.ad)) sonuc.adiFarkli.push({ no: g.no, dosyada: g.ad, burada: o.ad })
   }
   return sonuc
+}
+
+/** Dosyada olup sınıfta hiç bulunmayan öğrencileri "ayrıldı" işaretli olarak sınıfa ekler. */
+export function ayrilanOlarakEkle(sinif: Sinif, dosya: PaylasimDosyasi, tarih: string) {
+  for (const { no, ad } of ogrencileriEsle(dosya, sinif, true).bulunamayan) sinif.ogrenciler.push({ id: yeniId(), no, ad, ayrildi: tarih })
+  sinif.ogrenciler.sort((a, b) => a.no - b.no)
 }
 
 const imza = (olcutler: Olcut[] = []) => JSON.stringify(olcutler.map(o => [sade(o.ad), o.puan]))

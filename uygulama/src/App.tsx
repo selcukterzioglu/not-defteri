@@ -133,7 +133,10 @@ export function App({ oturum, cikis, kapat }: { oturum: Oturum; cikis: () => voi
                 degistir(v => islem(v.dersler.find(x => x.id === ders.id)!))
               }} />
               <NotPaylasim key={`p${ders.id}`} veri={veri} ders={ders} sinif={sinif} kilitli={kilitli}
-                degistir={islem => degistir(v => islem(v.dersler.find(x => x.id === ders.id)!))} />
+                degistir={islem => degistir(v => {
+                  const d = v.dersler.find(x => x.id === ders.id)!
+                  islem(d, v.siniflar.find(s => s.id === d.sinifId)!)
+                })} />
               {!donemKilidi(veri.dersler, ders) && (
                 <label className="bende-degil">
                   <input type="checkbox" role="switch" checked={!!ders.bendeDegil} onChange={e => bendeDegilIsaretle(e.target.checked)} /> Bu ders bende değil

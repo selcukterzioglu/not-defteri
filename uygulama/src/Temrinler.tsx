@@ -1,6 +1,6 @@
 import { bilgiVer, onayIste } from './ileti'
 import { Fragment, useState } from 'react'
-import { bicimle, ikiUygulamaVar, temrinSonucu, uygulama } from './hesap'
+import { bicimle, ikiUygulamaVar, temrinAsimi, temrinSonucu, uygulama } from './hesap'
 import { yeniId, type Ders, type Grup, type Sinif, type Temrin, type TemrinKaydi, type TemrinKodu, type Veri } from './model'
 import { Hucre, type Degistir } from './ortak'
 import { ayrilabilir, useTaslak } from './taslak'
@@ -14,7 +14,7 @@ import { Pencere } from './Pencere'
 import { Simge } from './Simge'
 import { katilmaz } from './deger'
 import { OlcutDuzenle, PuanCipi } from './OlcutDuzenle'
-import { enYuksek, yeniPuan, yuzMu } from './performans'
+import { dagit, elleGirilmis, enYuksek, perfToplami, yeniPuan, yuzMu } from './performans'
 
 interface Ozellik { kilitli: boolean; veri: Veri; ders: Ders; sinif: Sinif; degistir: Degistir }
 
@@ -39,6 +39,7 @@ export function Temrinler({ kilitli, veri, ders, sinif, degistir }: Ozellik) {
   const temrineGit = (t: Temrin) => { setGrup(t.grup); setAcik(t) }
 
   const [yazdir, setYazdir] = useState(false)
+  const [siralama, setSiralama] = useState(false)
   const arama = useArama()
   const hucreMetni = (t: Temrin, ogrenciId: string) => {
     const k = ders.kayitlar[t.id]?.[ogrenciId]
@@ -85,6 +86,9 @@ export function Temrinler({ kilitli, veri, ders, sinif, degistir }: Ozellik) {
       )}
       {grupta(aktifGrup).length > 0 && (
         <div className="satir temrin-gecis">
+          {!kilitli && grupta(aktifGrup).length > 1 && (
+            <button aria-haspopup="dialog" onClick={() => setSiralama(true)}><Simge ad="liste" /> Temrinleri sırala</button>
+          )}
           <select aria-label="Temrine git" value="" onChange={e => setAcik(grupta(aktifGrup).find(t => t.id === e.target.value))}>
             <option value="" disabled>Temrine git…</option>
             {grupta(aktifGrup).map(t => <option key={t.id} value={t.id}>{t.ad}{t.tarih ? ` (${tarihMetni(t.tarih)})` : ''}</option>)}
@@ -105,9 +109,36 @@ export function Temrinler({ kilitli, veri, ders, sinif, degistir }: Ozellik) {
     )
   }
 
+  /** Aynı uygulama grubundaki komşusuyla yer değiştirir; sıra listede, yazdırmada ve temrinler arası geçişte geçerlidir. */
+  const tasi = (t: Temrin, yon: -1 | 1) => dersiDegistir(d => {
+    const grup = d.temrinler.filter(x => x.grup === t.grup)
+    const komsu = grup[grup.findIndex(x => x.id === t.id) + yon]
+    if (!komsu) return
+    const i = d.temrinler.findIndex(x => x.id === t.id)
+    const j = d.temrinler.findIndex(x => x.id === komsu.id)
+    ;[d.temrinler[i], d.temrinler[j]] = [d.temrinler[j], d.temrinler[i]]
+  })
+
+  const asimSayisi = (t: Temrin) => sinif.ogrenciler.filter(o => temrinAsimi(t, ders.kayitlar[t.id]?.[o.id])).length
+
   return (
     <>
       <Araclar arama={arama.kutu} yazdir={() => setYazdir(true)} />
+      {siralama && (
+        <Pencere baslik="Temrinleri sırala" altBaslik={ikili ? `Uygulama ${aktifGrup}` : ders.ad} kapat={() => setSiralama(false)} alt={false}>
+          <p className="ipucu">Okları kullanarak temrinleri yukarı ya da aşağı taşıyın. Sıra hemen kaydedilir.</p>
+          <ol className="siralama-listesi">
+            {grupta(aktifGrup).map((t, i, liste) => (
+              <li key={t.id}>
+                <span className="siralama-no">{i + 1}</span>
+                <span className="siralama-ad">{t.ad}{t.tarih && <small>{tarihMetni(t.tarih)}</small>}</span>
+                <button aria-label={`${t.ad} yukarı taşı`} title="Yukarı taşı" disabled={i === 0} onClick={() => tasi(t, -1)}>↑</button>
+                <button aria-label={`${t.ad} aşağı taşı`} title="Aşağı taşı" disabled={i === liste.length - 1} onClick={() => tasi(t, 1)}>↓</button>
+              </li>
+            ))}
+          </ol>
+        </Pencere>
+      )}
       <section className="kart dolgu">
         <div className="satir ara">
           <label>
@@ -148,6 +179,7 @@ export function Temrinler({ kilitli, veri, ders, sinif, degistir }: Ozellik) {
                   {grupta(grup).map(t => (
                     <th key={t.id} className="temrin ayrac">
                       {t.ad}
+                      {asimSayisi(t) > 0 && <small className="uyari">{asimSayisi(t)} öğrencide sınır aşımı</small>}
                       <small>{t.tarih ? tarihMetni(t.tarih) : 'Tarih yok'}</small>
                       <button aria-label={`${t.ad} ${kilitli ? 'görüntüle' : 'düzenle'}`} onClick={() => setAcik(t)}><Simge ad="kalem" /> {kilitli ? 'Görüntüle' : 'Düzenle'}</button>
                     </th>
@@ -163,7 +195,10 @@ export function Temrinler({ kilitli, veri, ders, sinif, degistir }: Ozellik) {
                 <td className="soluk sabit-no">{o.no}</td><OgrenciAdi o={o} />
                 {[aktifGrup].map(grup => (
                   <Fragment key={grup}>
-                    {grupta(grup).map(t => <td key={t.id} className="ayrac">{hucre(t, o.id)}</td>)}
+                    {grupta(grup).map(t => {
+                      const asan = temrinAsimi(t, ders.kayitlar[t.id]?.[o.id])
+                      return <td key={t.id} className={asan ? 'ayrac asan' : 'ayrac'} title={asan ? 'Puan sınırı aşılmış' : undefined}>{hucre(t, o.id)}</td>
+                    })}
                     <td className="vurgu ayrac"><Rozet mavi not={uygulama(ders, o.id, grup)} /></td>
                   </Fragment>
                 ))}
@@ -201,12 +236,23 @@ function TemrinDuzenle({ kilitli, ayarlar, ilk, ikili, ders, sinif, dersiDegisti
     t.degistir(y => islem((y.kayitlar[ogrenciId] ??= {})))
   const toplamPuan = enYuksek(temrin.olcutler)
   const olcutlu = temrin.olcutler.length > 0
+  const dagitimli = olcutlu && !!temrin.toplamdanDagit
   const kayitlar = Object.values(ogrenciKayitlari)
 
   async function olcutEkle() {
     if (!olcutlu && kayitlar.some(k => k.puan !== undefined) &&
       !await onayIste('Bu temrine doğrudan puan girilmiş. Ölçüt eklenirse o puanlar hesaba katılmaz. Devam edilsin mi?')) return
     degistirT(x => void x.olcutler.push({ id: yeniId(), ad: '', puan: yeniPuan(x.olcutler) }))
+  }
+
+  async function toplamYaz(ogrenciId: string, ad: string, toplam: number | undefined) {
+    if (elleGirilmis(temrin.olcutler, ogrenciKayitlari[ogrenciId]?.olcut) &&
+      !await onayIste(`${ad} için ölçüt puanları elle girilmiş. Yerine yeni toplam ${toplam === undefined ? '(boş)' : toplam} dağıtılsın mı?`))
+      return false
+    kayitDegistir(ogrenciId, k => {
+      if (toplam === undefined) delete k.olcut
+      else k.olcut = dagit(toplam, temrin.olcutler)
+    })
   }
 
   function kaydet() {
@@ -263,6 +309,13 @@ function TemrinDuzenle({ kilitli, ayarlar, ilk, ikili, ders, sinif, dersiDegisti
           <div className="satir">
             <button className="geri-dugmesi" onClick={async () => { if (await ayrilabilir()) kapat(kayitliTemrin?.grup ?? ilk.grup) }}><Simge ad="geri" /> Temrin listesi</button>
             <button aria-haspopup="dialog" onClick={() => setOlcutPenceresi(true)}><Simge ad="liste" /> Ölçütler <PuanCipi adet={temrin.olcutler.length} toplam={toplamPuan} /></button>
+            {olcutlu && (
+              <label className="satir">
+                <input type="checkbox" role="switch" checked={!!temrin.toplamdanDagit} disabled={kilitli}
+                  onChange={e => degistirT(x => { if (e.target.checked) x.toplamdanDagit = true; else delete x.toplamdanDagit })} />
+                Toplam notu ölçütlere dağıt
+              </label>
+            )}
             <span className="cip">{kilitli ? kayitliTemrin?.ad : kayitliTemrin ? 'Temrini düzenle' : 'Yeni temrin (henüz kaydedilmedi)'}</span>
           </div>
           {kayitliTemrin && !kilitli && (
@@ -288,6 +341,9 @@ function TemrinDuzenle({ kilitli, ayarlar, ilk, ikili, ders, sinif, dersiDegisti
             </label>
           )}
         </fieldset>
+        {sinif.ogrenciler.some(o => temrinAsimi(temrin, ogrenciKayitlari[o.id])) && (
+          <p className="uyari" role="status">Kırmızı işaretli puanlar sınırı aşıyor: {sinif.ogrenciler.filter(o => temrinAsimi(temrin, ogrenciKayitlari[o.id])).map(o => `${o.no} ${o.ad}`).join(', ')}</p>
+        )}
         <p className="ipucu">
           {temrin.tarih
             ? 'Devamsızlık çizelgesinde bu gün D işaretli öğrenciler bu temrine Devamsız (D) olarak yazılır.'
@@ -324,12 +380,13 @@ function TemrinDuzenle({ kilitli, ayarlar, ilk, ikili, ders, sinif, dersiDegisti
                 <th className="sabit-no">No</th><th className="ad ayrac">Ad Soyad</th>
                 {temrin.olcutler.map(o => <th key={o.id} className="olcut ayrac" title={o.ad}><span>{o.ad}</span><small>{o.puan}</small></th>)}
                 {!olcutlu && <th className="ayrac">Puan</th>}
+                {dagitimli && <th className="vurgu ayrac">Toplam<br /><small>{toplamPuan}</small></th>}
                 <th className="ayrac">Kod</th>
                 <th className="sonuc">{olcutlu ? 'Toplam' : 'Sonuç'}</th>
               </tr>
             </thead>
             <tbody>
-              <OgrenciSatirlari sinif={sinif} sutun={4 + (temrin.olcutler.length || 1)} satir={o => {
+              <OgrenciSatirlari sinif={sinif} sutun={4 + (temrin.olcutler.length || 1) + (dagitimli ? 1 : 0)} satir={o => {
                 const k = ogrenciKayitlari[o.id]
                 const kapali = katilmaz(k?.kod) || !!o.ayrildi
                 return (
@@ -346,6 +403,13 @@ function TemrinDuzenle({ kilitli, ayarlar, ilk, ikili, ders, sinif, dersiDegisti
                           })} />
                       </td>
                     ))}
+                    {dagitimli && (
+                      <td className="vurgu ayrac">
+                        <Hucre sutun="toplam" etiket={`${o.ad} toplam`} enFazla={toplamPuan} kodlar={false} kapali={kapali}
+                          deger={perfToplami(temrin.olcutler, k?.olcut) ?? undefined}
+                          kaydet={d => toplamYaz(o.id, o.ad, d as number | undefined)} />
+                      </td>
+                    )}
                     {!olcutlu && (
                       <td className="ayrac">
                         <Hucre sutun={temrin.id} etiket={`${o.ad} puan`} kodlar={false} kapali={kapali} deger={k?.puan}
@@ -365,7 +429,7 @@ function TemrinDuzenle({ kilitli, ayarlar, ilk, ikili, ders, sinif, dersiDegisti
                         {TEMRIN_KODLARI.map(([x, ad]) => <option key={x} value={x} title={ad}>{x}</option>)}
                       </select>
                     </td>
-                    <td className="sonuc"><Rozet not={temrinSonucu(temrin, k)} /></td>
+                    <td className={(temrinSonucu(temrin, k) ?? 0) > 100 ? 'sonuc asan' : 'sonuc'}><Rozet not={temrinSonucu(temrin, k)} /></td>
                   </tr>
                 )
               }} />

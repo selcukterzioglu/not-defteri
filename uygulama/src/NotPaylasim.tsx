@@ -3,15 +3,15 @@ import { useState } from 'react'
 import { bilgiVer } from './ileti'
 import type { Ders, Sinif, Veri } from './model'
 import {
-  aktarimParcalari, ogrencileriEsle, paylasilabilir, paylasimAdi, paylasimCoz, paylasimHazirla, paylasimMetni, paylasimUygula,
+  aktarimParcalari, ayrilanOlarakEkle, ogrencileriEsle, paylasilabilir, paylasimAdi, paylasimCoz, paylasimHazirla, paylasimMetni, paylasimUygula,
   type PaylasimDosyasi,
 } from './paylasim'
 import { Pencere } from './Pencere'
 import { Simge } from './Simge'
 import { ayrilabilir } from './taslak'
-import { siniftakiler, tarihMetni } from './yil'
+import { bugun, siniftakiler, tarihMetni } from './yil'
 
-type Ozellik = { veri: Veri; ders: Ders; sinif: Sinif; kilitli: boolean; degistir: (islem: (d: Ders) => void) => void }
+type Ozellik = { veri: Veri; ders: Ders; sinif: Sinif; kilitli: boolean; degistir: (islem: (d: Ders, s: Sinif) => void) => void }
 
 export function NotPaylasim(p: Ozellik) {
   const [acik, setAcik] = useState(false)
@@ -104,6 +104,7 @@ function Al({ ders, sinif, kilitli, degistir, kapat }: Ozellik & { kapat: () => 
   const [dosya, setDosya] = useState<PaylasimDosyasi>()
   const [hata, setHata] = useState('')
   const [secilen, setSecilen] = useState(new Set<string>())
+  const [ekle, setEkle] = useState(false)
 
   if (kilitli) return <p className="uyari">Bu ders salt okunur; başka öğretmenden not alınamaz.</p>
 
@@ -130,12 +131,19 @@ function Al({ ders, sinif, kilitli, degistir, kapat }: Ozellik & { kapat: () => 
     )
   }
 
-  const eslesme = ogrencileriEsle(dosya, sinif)
+  const eksikler = ogrencileriEsle(dosya, sinif).bulunamayan
+  // Eklenecek öğrenciler de sayılsın diye önizleme sınıfın bir kopyası üzerinde yapılır
+  const hedefSinif = ekle ? structuredClone(sinif) : sinif
+  if (ekle) ayrilanOlarakEkle(hedefSinif, dosya, bugun())
+  const eslesme = ogrencileriEsle(dosya, hedefSinif, ekle)
   const parcalar = aktarimParcalari(dosya, ders, eslesme)
   const farkliDers = dosya.ders.ad.trim().toLocaleUpperCase('tr') !== ders.ad.trim().toLocaleUpperCase('tr') || dosya.ders.sinif !== sinif.ad
 
   function aktar() {
-    degistir(d => paylasimUygula(d, dosya!, eslesme, [...secilen]))
+    degistir((d, s) => {
+      if (ekle) ayrilanOlarakEkle(s, dosya!, bugun())
+      paylasimUygula(d, dosya!, ogrencileriEsle(dosya!, s, ekle), [...secilen])
+    })
     kapat()
     bilgiVer(`${secilen.size} bölümde ${eslesme.ogrenci.size} öğrencinin notları aktarıldı.`)
   }
@@ -148,8 +156,11 @@ function Al({ ders, sinif, kilitli, degistir, kapat }: Ozellik & { kapat: () => 
         {farkliDers && <p className="uyari">Dosya başka bir ders ya da sınıf için hazırlanmış. Doğru dersi açtığınızdan emin olun.</p>}
       </div>
       <p>{dosya.ogrenciler.length} öğrenciden {eslesme.ogrenci.size} tanesi bu sınıfta eşleşti.</p>
-      {eslesme.bulunamayan.length > 0 && (
-        <p className="uyari">Bu sınıfta bulunamadı (aktarılmayacak): {eslesme.bulunamayan.map(o => `${o.no} ${o.ad}`).join(', ')}</p>
+      {eksikler.length > 0 && (
+        <>
+          <p className="uyari">Bu sınıfta bulunamadı{!ekle && ' (aktarılmayacak)'}: {eksikler.map(o => `${o.no} ${o.ad}`).join(', ')}</p>
+          <p><label><input type="checkbox" checked={ekle} onChange={e => setEkle(e.target.checked)} /> Bunları sınıfa "Ayrıldı" olarak ekle ve notlarını aktar</label></p>
+        </>
       )}
       {eslesme.adiFarkli.length > 0 && (
         <p className="uyari">Numarası tutup adı farklı: {eslesme.adiFarkli.map(o => `${o.no} ${o.dosyada} → ${o.burada}`).join(', ')}</p>

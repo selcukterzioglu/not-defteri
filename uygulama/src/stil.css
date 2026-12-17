@@ -277,6 +277,10 @@ th.yazili button, .tablo th.temrin button { display: flex; justify-content: cent
 .tablo input::placeholder { color: var(--cizgi-2); }
 .tablo input:disabled { background: var(--zemin-2); }
 .tablo input.hatali { border: 2px solid var(--kirmizi); background: var(--kirmizi-soft); }
+/* Azami puanı aşan değerler (aktarımdan gelebilir) */
+input.puan.asan, .tablo input.puan.asan { border: 2px solid var(--kirmizi); background: var(--kirmizi-soft); color: var(--kirmizi); font-weight: 700; }
+.tablo tbody tr td.asan { background: var(--kirmizi-soft); box-shadow: inset 0 0 0 2px var(--kirmizi); }
+.tablo th small.uyari { color: var(--kirmizi); font-weight: 700; }
 .tablo small.uyari { margin: .2rem auto 0; }
 .salt { display: inline-flex; vertical-align: middle; justify-content: center; align-items: center; min-width: 4rem; width: auto; padding: 0 .5rem; background: var(--zemin-2); white-space: nowrap; }
 .tablo .sonuc { position: sticky; right: 0; background: var(--kart); border-left: 1px solid var(--cizgi); box-shadow: -4px 0 8px var(--golge-renk); }
@@ -1025,3 +1029,13 @@ video.kamera { display: block; width: 100%; max-height: 60vh; margin-bottom: .7r
 .olcut-turu select, .olcut-turu > button, .olcut-dosya > * { box-sizing: border-box; height: 2.25rem; }
 .olcut-adi { max-width: 24rem; margin-bottom: .8rem; }
 .olcut-uyarisi { display: flex; align-items: center; gap: .5rem; padding: .55rem .8rem; border: 1px solid var(--kirmizi-kenar); border-radius: .6rem; background: var(--kirmizi-soft); color: var(--kirmizi); }
+
+/* Temrin başlıkları: düzenle düğmeleri aynı hizada, altta */
+.tablo th.temrin { vertical-align: bottom; }
+/* Temrinleri sırala penceresi */
+.siralama-listesi { display: grid; gap: .4rem; margin: .6rem 0 0; padding: 0; list-style: none; }
+.siralama-listesi li { display: flex; align-items: center; gap: .6rem; padding: .4rem .6rem; border: 1px solid var(--cizgi); border-radius: .6rem; background: var(--kart); }
+.siralama-no { flex: none; width: 1.6rem; color: var(--soluk); text-align: center; }
+.siralama-ad { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.siralama-ad small { display: block; color: var(--soluk); }
+.siralama-listesi button { flex: none; width: 2.2rem; padding: .25rem 0; }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { degerCoz, listeCoz } from './giris'
-import { takvimYili, yilGecerli, yillaraGore, birinciDonemDersi, donemNotu, ikiUygulamaVar, kilitleriKoru, kilitliMi, seneSonu, sinifOzeti, temrinSonucu, uygulama } from './hesap'
+import { temrinAsimi, takvimYili, yilGecerli, yillaraGore, birinciDonemDersi, donemNotu, ikiUygulamaVar, kilitleriKoru, kilitliMi, seneSonu, sinifOzeti, temrinSonucu, uygulama } from './hesap'
 import type { Ders, Temrin, TemrinKaydi } from './model'
 import { eskiKodlariTasi } from './tasima'
 
@@ -147,5 +147,15 @@ describe('arşiv', () => {
   it('takvim yılı eylülde değişir', () => {
     expect(takvimYili(new Date(2027, 7, 31))).toBe('2026-2027')
     expect(takvimYili(new Date(2027, 8, 1))).toBe('2027-2028')
+  })
+})
+
+describe('puan sınırı', () => {
+  const temrin = { id: 't', ad: 't', tarih: '', grup: 1 as const, olcutler: [{ id: 'a', ad: 'a', puan: 40 }, { id: 'b', ad: 'b', puan: 60 }] }
+  it('aşan ölçütü ve 100 üstü toplamı bildirir', () => {
+    expect(temrinAsimi(temrin, undefined)).toBe(false)
+    expect(temrinAsimi(temrin, { olcut: { a: 40, b: 60 } })).toBe(false)
+    expect(temrinAsimi(temrin, { olcut: { a: 50, b: 10 } })).toBe(true)
+    expect(temrinAsimi({ ...temrin, olcutler: [] }, { puan: 120 })).toBe(true)
   })
 })

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { temrinSonucu, uygulama } from './hesap'
 import type { Ders, Sinif, Veri } from './model'
-import { aktarimParcalari, ogrencileriEsle, paylasilabilir, paylasimCoz, paylasimHazirla, paylasimMetni, paylasimUygula } from './paylasim'
+import { ayrilanOlarakEkle, aktarimParcalari, ogrencileriEsle, paylasilabilir, paylasimCoz, paylasimHazirla, paylasimMetni, paylasimUygula } from './paylasim'
 import { performansNotu, yaziliNotu } from './performans'
 
 const sinif = (on: string, adlar: [number, string][]): Sinif => ({ id: 's', yil: '2026-2027', ad: '10-A', ogrenciler: adlar.map(([no, ad]) => ({ id: `${on}${no}`, no, ad })) })
@@ -98,5 +98,18 @@ describe('not paylaşımı', () => {
     expect(paylasilabilir(d, ['a1']).map(p => p.anahtar)).toEqual(['y2', 'temrin:t'])
     expect(paylasimCoz('{"tur":"not-defteri-yedek"}')).toMatch(/yedek dosyası/)
     expect(paylasimCoz('çöp')).toMatch(/değil/)
+  })
+})
+
+describe('sınıfta olmayanlar', () => {
+  it('ayrıldı işaretli eklenir, ikinci kez eklenmez', () => {
+    const sinif = { id: 's', yil: 'y', ad: '10AE', ogrenciler: [{ id: 'a', no: 5, ad: 'A' }] }
+    const dosya = { ogrenciler: [{ no: 5, ad: 'A' }, { no: 3, ad: 'B' }] } as Parameters<typeof ayrilanOlarakEkle>[1]
+    ayrilanOlarakEkle(sinif, dosya, '2026-12-14')
+    ayrilanOlarakEkle(sinif, dosya, '2026-12-15')
+    expect(sinif.ogrenciler).toMatchObject([{ no: 3, ad: 'B', ayrildi: '2026-12-14' }, { no: 5 }])
+    expect(sinif.ogrenciler).toHaveLength(2)
+    expect(ogrencileriEsle(dosya, sinif).bulunamayan).toHaveLength(1)
+    expect(ogrencileriEsle(dosya, sinif, true).bulunamayan).toHaveLength(0)
   })
 })

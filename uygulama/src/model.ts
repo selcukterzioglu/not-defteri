@@ -41,7 +41,11 @@ export interface Takvim { d1: Aralik; d2: Aralik; ara1?: Aralik; ara2?: Aralik }
 export interface Olcut { id: string; ad: string; puan: number }
 export type Grup = 1 | 2
 /** olcutler boşsa temrine doğrudan 100 üzerinden puan girilir. */
-export interface Temrin { id: string; ad: string; tarih: string; grup: Grup; olcutler: Olcut[] }
+export interface Temrin {
+  id: string; ad: string; tarih: string; grup: Grup; olcutler: Olcut[]
+  /** Açıksa not ekranında toplam puan yazılır, ölçütlere ağırlıklarıyla dağıtılır (ölçütler sonradan elle değiştirilebilir). */
+  toplamdanDagit?: boolean
+}
 /** Temrinde ayrıca DY: deney yapmadı (puan yoksa 0 sayılır). */
 export type TemrinKodu = Kod | 'DY'
 export interface TemrinKaydi { kod?: TemrinKodu; puan?: number; olcut?: Record<string, number> }

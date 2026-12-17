@@ -13,6 +13,13 @@ export function temrinSonucu(temrin: Temrin, kayit: TemrinKaydi | undefined): nu
   return sifirSayilir(kayit.kod) ? 0 : null
 }
 
+/** Ölçütlerinden biri azami puanı ya da toplamı 100'ü aşan kayıt (aktarımla gelebilir). */
+export function temrinAsimi(temrin: Temrin, kayit: TemrinKaydi | undefined): boolean {
+  if (!kayit) return false
+  if (temrin.olcutler.some(o => (kayit.olcut?.[o.id] ?? 0) > o.puan)) return true
+  return (temrinSonucu(temrin, kayit) ?? 0) > 100
+}
+
 export function ortalama(degerler: (number | null)[]): number | null {
   const dolu = degerler.filter(d => d !== null)
   return dolu.length ? dolu.reduce((a, b) => a + b, 0) / dolu.length : null
