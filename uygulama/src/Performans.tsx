@@ -8,7 +8,7 @@ import { yeniId, type Ders, type Kod, type PerfCizelge, type PerfTuru, type Sini
 import { Hucre, type Degistir } from './ortak'
 import { katilmaz } from './deger'
 import { dagit, digerHedef, elleGirilmis, enYuksek, perfSonucu, perfToplami, varsayilanCizelge, yeniPuan, yuzMu } from './performans'
-import { KodAciklamasi, KodKarti } from './KodAciklamasi'
+import { KodKarti } from './KodAciklamasi'
 import { Araclar, OgrenciAdi, OgrenciSatirlari, Rozet, useArama } from './arayuz'
 import { CizelgeOnizleme, OGRENCI_SUTUNLARI, ogrenciHucreleri } from './Yazdirma'
 import { ayrilabilir, useTaslak } from './taslak'
@@ -77,11 +77,10 @@ function Cizelge({ tur, sekmeler, kilitli, veri, ders, sinif, degistir }: Ozelli
     return (
       <CizelgeOnizleme ayarlar={veri.ayarlar} ders={ders} sinif={sinif} kapat={() => setYazdir(false)}
         baslik={`${tur === 'dersIci' ? 'Ders İçi Performans' : 'Performans Uygulama'} Değerlendirme Ölçeği`}
-        sutunlar={[...OGRENCI_SUTUNLARI, ...olcutler.map(o => ({ ad: o.ad, alt: o.puan, dik: true })), { ad: 'Kod' }, { ad: 'Toplam', alt: sinir }]}
-        satirlar={ogrenciHucreleri(sinif).map(({ o, hucreler }) => [
-          ...hucreler, ...olcutler.map(x => sayi(puanlar[o.id]?.[x.id])), t.taslak.kodlar?.[o.id] ?? '', sayi(perfSonucu(t.taslak, o.id)),
-        ])}
-        ek={<KodAciklamasi />} />
+        sutunlar={[...OGRENCI_SUTUNLARI, ...olcutler.map(o => ({ ad: o.ad, alt: o.puan, dik: true })), { ad: 'Toplam', alt: sinir }]}
+        satirlar={ogrenciHucreleri(sinif, true).map(({ o, hucreler }) => [
+          ...hucreler, ...olcutler.map(x => sayi(puanlar[o.id]?.[x.id])), sayi(perfSonucu(t.taslak, o.id)),
+        ])} />
     )
   }
 

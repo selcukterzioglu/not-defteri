@@ -1,17 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
-import { ikiUygulamaVar, temrinSonucu } from '@ortak/hesap'
+import { ikiUygulamaVar, temrinAsimi, temrinSonucu } from '@ortak/hesap'
 import { yeniId, type Grup, type Temrin } from '@ortak/model'
 import { tarihMetni } from '@ortak/yil'
 import type { SekmeOzelligi } from './Ders'
 import { TemrinDuzenle } from './Duzenle'
 import { Olcutlu } from './Olcutlu'
-import { Simge } from './ortak'
+import { AltSayfa, Simge } from './ortak'
 import { TemrinAktar } from './TemrinAktar'
 
 export function Temrinler({ veri, ders, ogrenciler, tumu, degistir, kilitli, tanimAc, kalici }: SekmeOzelligi) {
   const [id, setId] = useState(ders.temrinler.at(-1)?.id)
   const [duzenle, setDuzenle] = useState<{ temrin: Temrin; yeni: boolean }>()
   const [aktar, setAktar] = useState(false)
+  const [siralama, setSiralama] = useState(false)
   const ikili = ikiUygulamaVar(ders)
   const secilenTemrin = ders.temrinler.find(t => t.id === id)
   // İki uygulama notu olan derste Uygulama 1 ve 2 temrinleri ayrı sekmelerdedir
@@ -71,10 +72,20 @@ export function Temrinler({ veri, ders, ogrenciler, tumu, degistir, kilitli, tan
     )
   }
 
+  /** Aynı uygulama grubundaki komşusuyla yer değiştirir; sıra liste ve şeritte hemen görünür. */
+  const tasi = (t: Temrin, yon: -1 | 1) => kalici(d => {
+    const grupta = d.temrinler.filter(x => x.grup === t.grup)
+    const komsu = grupta[grupta.findIndex(x => x.id === t.id) + yon]
+    if (!komsu) return
+    const i = d.temrinler.findIndex(x => x.id === t.id)
+    const j = d.temrinler.findIndex(x => x.id === komsu.id)
+    ;[d.temrinler[i], d.temrinler[j]] = [d.temrinler[j], d.temrinler[i]]
+  })
+  const asimSayisi = tumu.filter(o => temrinAsimi(temrin, ders.kayitlar[temrin.id]?.[o.id])).length
   const girilen = tumu.filter(o => temrinSonucu(temrin, ders.kayitlar[temrin.id]?.[o.id]) !== null).length
   return (
     <>
-      <Olcutlu key={temrin.id} secim={secim} ogrenciler={ogrenciler} olcutler={temrin.olcutler} dagitilir={false} temrin baslik={temrin.ad}
+      <Olcutlu key={temrin.id} secim={secim} ogrenciler={ogrenciler} olcutler={temrin.olcutler} dagitilir={temrin.olcutler.length > 0 && !!temrin.toplamdanDagit} temrin baslik={temrin.ad}
         kayit={o => ders.kayitlar[temrin.id]?.[o] ?? {}}
         sonuc={o => temrinSonucu(temrin, ders.kayitlar[temrin.id]?.[o])}
         yaz={(o, degisiklik) => degistir(d => degisiklik(((d.kayitlar[temrin.id] ??= {})[o] ??= {})))}
@@ -99,12 +110,28 @@ export function Temrinler({ veri, ders, ogrenciler, tumu, degistir, kilitli, tan
               <span className="ipucu">
                 {temrin.tarih && `${tarihMetni(temrin.tarih)} · `}{ikili && `Uygulama ${temrin.grup} · `}
                 {temrin.olcutler.length ? `${temrin.olcutler.length} ölçüt` : 'doğrudan puan'} · {girilen}/{tumu.length} girildi
+                {asimSayisi > 0 && <b className="uyari"> · {asimSayisi} öğrencide sınır aşımı</b>}
               </span>
+              {!kilitli && liste.length > 1 && <button onClick={() => tanimAc(() => setSiralama(true))}>Sırala</button>}
               {!kilitli && <button onClick={() => tanimAc(() => setDuzenle({ temrin, yeni: false }))}>Düzenle</button>}
             </div>
           </>
         } />
       {pencere}
+      {siralama && (
+        <AltSayfa baslik={ikili ? `Temrinleri sırala · Uygulama ${grup}` : 'Temrinleri sırala'} kapat={() => setSiralama(false)}>
+          <p className="ipucu">Okları kullanarak temrinleri yukarı ya da aşağı taşıyın. Sıra hemen kaydedilir.</p>
+          <ol className="siralama-listesi">
+            {liste.map((t, i) => (
+              <li key={t.id}>
+                <span>{i + 1}. {t.ad}</span>
+                <button aria-label={`${t.ad} yukarı taşı`} disabled={i === 0} onClick={() => tasi(t, -1)}>↑</button>
+                <button aria-label={`${t.ad} aşağı taşı`} disabled={i === liste.length - 1} onClick={() => tasi(t, 1)}>↓</button>
+              </li>
+            ))}
+          </ol>
+        </AltSayfa>
+      )}
     </>
   )
 }

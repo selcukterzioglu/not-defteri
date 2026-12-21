@@ -1,7 +1,7 @@
 // Ders türü, sekmeler, ders günü, "bu ders bende değil" ve dersi silme. Kurallar masaüstüyle aynıdır.
 import { useState } from 'react'
 import { donemKilidi, sekmeAcik, sekmeIsaretle, turEngeli, type SekmeSecenekleri } from '@ortak/hesap'
-import type { Ders, SecmeliSekme, Veri } from '@ortak/model'
+import type { Ders, SecmeliSekme, Sinif, Veri } from '@ortak/model'
 import { dersGunuNe, GUNLER, gunDegistir, sonDersGunu } from '@ortak/takvim'
 import { bugun, tarihMetni } from '@ortak/yil'
 import { NotPaylasim } from './NotPaylasim'
@@ -41,7 +41,7 @@ export function SekmeSecimi({ ders, turSec, sekmeSec, kapali }: {
 export function DersAyarlari({ veri, ders, kilitli, degistir, sil, kapat }: {
   veri: Veri; ders: Ders; kilitli: boolean
   /** Kilide bakmadan kayda yazar; kilit burada denetlenir. */
-  degistir: (islem: (d: Ders) => void) => void
+  degistir: (islem: (d: Ders, s: Sinif) => void) => void
   sil: () => void; kapat: () => void
 }) {
   const { sor, soru } = useSor()

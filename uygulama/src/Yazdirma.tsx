@@ -144,6 +144,7 @@ export function CizelgeOnizleme({ sutunlar, satirlar, ek, kapat, ...baslik }: {
 }
 
 export const OGRENCI_SUTUNLARI: Sutun[] = [{ ad: 'Sıra' }, { ad: 'No' }, { ad: 'Ad Soyad', sol: true }]
-export const ogrenciHucreleri = (sinif: Sinif) => ogrenciSirasi(sinif).map((o, i) => ({
+/** `ayrilanlarsiz`: ayrılan öğrenciler listeye alınmaz, sıra numaraları kalanlara göre verilir. */
+export const ogrenciHucreleri = (sinif: Sinif, ayrilanlarsiz = false) => ogrenciSirasi(sinif).filter(o => !ayrilanlarsiz || !o.ayrildi).map((o, i) => ({
   o, hucreler: [i + 1, o.no, o.ayrildi ? `${o.ad}\n(ayrıldı: ${tarihMetni(o.ayrildi)})` : o.ad] as (string | number)[],
 }))

@@ -58,7 +58,10 @@ export function App({ oturum, veriDegis, oturumDegis, silindi, gorunum, gorunumD
       <ProfilAc.Provider value={setProfilId}>
         <DersEkrani key={ders.id} ilkSekme={ilkSekme} veri={veri} ders={ders} kapat={() => setDersId(undefined)}
           sil={() => { setDersId(undefined); veriDegis({ ...veri, dersler: veri.dersler.filter(d => d.id !== ders.id) }) }}
-          kaydet={yeni => veriDegis({ ...veri, dersler: veri.dersler.map(d => (d.id === yeni.id ? yeni : d)) })} />
+          kaydet={(yeni, sinif) => veriDegis({
+            ...veri, dersler: veri.dersler.map(d => (d.id === yeni.id ? yeni : d)),
+            siniflar: sinif ? veri.siniflar.map(s => (s.id === sinif.id ? sinif : s)) : veri.siniflar,
+          })} />
         {profil}
       </ProfilAc.Provider>
     )

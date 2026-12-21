@@ -56,13 +56,16 @@ export function Olcutlu({ ogrenciler, olcutler, dagitilir, temrin, baslik, kayit
         {ogrenciler.map(o => {
           const y = kayit(o.id)
           const s = sonuc(o.id)
+          // Aktarımla gelen sınır aşımları kırmızı gösterilir
+          const asan = (s ?? 0) > sinir || olcutler.some(x => (y.olcut?.[x.id] ?? 0) > x.puan)
           return (
             <article key={o.id} className={`satir ${o.id === secili ? 'secili' : ''}`} onClick={() => setSecili(o.id)}>
               <div>
                 <OgrenciAdi no={o.no} ad={o.ad} />
                 <span className="doluluk"><span style={{ width: `${((s ?? 0) / sinir) * 100}%` }} /></span>
               </div>
-              <button className={`puan-kutusu ${katilmaz(y.kod) || y.kod === '-' ? kodRengi(y.kod) : s !== null && s < 50 ? 'kirmizi' : ''}`}>
+              <button className={`puan-kutusu ${katilmaz(y.kod) || y.kod === '-' ? kodRengi(y.kod) : asan ? 'asan' : s !== null && s < 50 ? 'kirmizi' : ''}`}
+                title={asan ? 'Puan sınırı aşılmış' : undefined}>
                 {y.kod && !sifirSayilir(y.kod) ? y.kod : s === null ? '—' : bicimle(s)}
                 {sifirSayilir(y.kod) && <b className={`kod ${kodRengi(y.kod)}`}>{y.kod}</b>}
               </button>

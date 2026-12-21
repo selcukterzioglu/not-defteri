@@ -75,6 +75,12 @@ h2 { margin: 4px 4px 0; font-size: 13px; color: var(--soluk); font-weight: 600; 
 .puan-kutusu { min-width: 68px; font-size: 18px; font-variant-numeric: tabular-nums; }
 .puan-kutusu.secili { outline: 2px solid var(--vurgu); }
 .puan-kutusu:disabled { opacity: .6; }
+.puan-kutusu.asan { color: var(--kirmizi); font-weight: 800; }
+.secici.asan { border-color: var(--kirmizi); }
+.siralama-listesi { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.siralama-listesi li { display: flex; align-items: center; gap: 8px; }
+.siralama-listesi li > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.siralama-listesi button { width: 44px; min-height: 44px; padding: 0; flex: none; }
 .kirmizi { color: var(--kirmizi); }
 .sari { color: var(--sari); }
 .mavi { color: var(--mavi); }

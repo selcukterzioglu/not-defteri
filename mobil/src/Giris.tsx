@@ -89,6 +89,7 @@ export function PuanKarti({ etiket, puan, enFazla, yaz, kapali }: {
 }) {
   // Elle yazarken "7," gibi ara hâller korunur
   const [yazilan, setYazilan] = useState<string>()
+  const asan = puan !== undefined && puan > enFazla
   const adim = (n: number) => yaz(sinirla((puan ?? 0) + n, enFazla))
   const dugme = (p: number) => (
     <button key={p} disabled={kapali} aria-label={`${etiket}: ${bicimle(p)}`} aria-pressed={puan === p} onClick={() => yaz(puan === p ? undefined : p)}>{bicimle(p)}</button>
@@ -96,7 +97,7 @@ export function PuanKarti({ etiket, puan, enFazla, yaz, kapali }: {
 
   if (Number.isInteger(enFazla) && enFazla <= KUCUK) {
     return (
-      <section className={`secici kucuk ${kapali ? 'kapali' : ''}`}>
+      <section className={`secici kucuk ${kapali ? 'kapali' : ''} ${asan ? 'asan' : ''}`}>
         {/* Uzun adlar dar sütuna sıkışmasın: rakamlar alta iner */}
         <div className={etiket.length > 24 ? 'secici-ad uzun' : 'secici-ad'}>
           <span>{etiket}</span>
@@ -109,7 +110,7 @@ export function PuanKarti({ etiket, puan, enFazla, yaz, kapali }: {
 
   const hazir = [...new Set([0, Math.round(enFazla * 0.5), Math.round(enFazla * 0.75), enFazla])]
   return (
-    <section className={`secici ${kapali ? 'kapali' : ''}`}>
+    <section className={`secici ${kapali ? 'kapali' : ''} ${asan ? 'asan' : ''}`}>
       <div className="secici-baslik">
         <span>{etiket}</span>
         <div className="hazir">{hazir.map(dugme)}</div>

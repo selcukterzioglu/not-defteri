@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { kilitliMi, sekmeAcik } from '@ortak/hesap'
 import { temrinDevamsizlari } from '@ortak/devam'
-import type { Ders, Ogrenci, SecmeliSekme, Veri } from '@ortak/model'
+import type { Ders, Ogrenci, SecmeliSekme, Sinif, Veri } from '@ortak/model'
 import { siniftakiler } from '@ortak/yil'
 import { DersAyarlari } from './DersAyarlari'
 import { Haftalik } from './Haftalik'
@@ -32,7 +32,7 @@ const SEKMELER: [Sekme, string][] = [
   ['devam', 'Devamsızlık'], ['temizlik', 'Temizlik'], ['kontrol', 'Kontrol'],
 ]
 
-export function DersEkrani({ veri, ders, kaydet, kapat, sil, ilkSekme }: { veri: Veri; ders: Ders; ilkSekme?: Sekme; kaydet: (d: Ders) => void; kapat: () => void; sil: () => void }) {
+export function DersEkrani({ veri, ders, kaydet, kapat, sil, ilkSekme }: { veri: Veri; ders: Ders; ilkSekme?: Sekme; kaydet: (d: Ders, sinif?: Sinif) => void; kapat: () => void; sil: () => void }) {
   const [secilenSekme, setSekme] = useState<Sekme>(ilkSekme ?? 'notlar')
   const [ayarlar, setAyarlar] = useState(false)
   // Kapatılan sekmede kalınmaz
@@ -119,7 +119,12 @@ export function DersEkrani({ veri, ders, kaydet, kapat, sil, ilkSekme }: { veri:
       )}
       {ayarlar && (
         <DersAyarlari veri={veri} ders={ders} kilitli={kilitli} kapat={() => setAyarlar(false)} sil={sil}
-          degistir={islem => { const yeni = structuredClone(ders); islem(yeni); kaydet(yeni) }} />
+          degistir={islem => {
+            const yeni = structuredClone(ders)
+            const sinifKopyasi = sinif && structuredClone(sinif)
+            islem(yeni, sinifKopyasi as Sinif)
+            kaydet(yeni, sinifKopyasi)
+          }} />
       )}
       {sor && <Onay metin="Kaydedilmemiş değişiklikler silinsin mi?" evet="Sil ve çık" onEvet={kapat} onHayir={() => setSor(false)} />}
     </div>

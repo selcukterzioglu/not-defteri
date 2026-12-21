@@ -170,6 +170,13 @@ export function TemrinDuzenle({ veri, ders, temrin, yeni, kalici, kapat }: {
       )}
       <OlcutListesi key={surum} olcutler={t.temrin.olcutler} ekle={olcutEkle} sil={olcutSil}
         degistir={(id, alan) => degistir(x => void Object.assign(x.temrin.olcutler.find(o => o.id === id)!, alan))} />
+      {t.temrin.olcutler.length > 0 && (
+        <label className="anahtar-satiri">
+          <span><strong>Toplam notu ölçütlere dağıt</strong><small>Açıkken girilen toplam puan ölçütlere ağırlıklarıyla dağıtılır; ölçüt puanını yine değiştirebilirsiniz</small></span>
+          <input type="checkbox" role="switch" checked={!!t.temrin.toplamdanDagit}
+            onChange={e => degistir(x => { if (e.target.checked) x.temrin.toplamdanDagit = true; else delete x.temrin.toplamdanDagit })} />
+        </label>
+      )}
       {!yeni && (
         <button className="genis tehlike" onClick={() => setSor({
           metin: `"${temrin.ad}" ve girilen notları silinsin mi?`, evet: 'Sil', islem: () => {

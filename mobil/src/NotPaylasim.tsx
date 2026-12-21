@@ -2,14 +2,14 @@
 import { useState } from 'react'
 import type { Ders, Sinif, Veri } from '@ortak/model'
 import {
-  aktarimParcalari, ogrencileriEsle, paylasilabilir, paylasimAdi, paylasimCoz, paylasimHazirla, paylasimMetni, paylasimUygula,
+  aktarimParcalari, ayrilanOlarakEkle, ogrencileriEsle, paylasilabilir, paylasimAdi, paylasimCoz, paylasimHazirla, paylasimMetni, paylasimUygula,
   type PaylasimDosyasi,
 } from '@ortak/paylasim'
-import { siniftakiler, tarihMetni } from '@ortak/yil'
+import { bugun, siniftakiler, tarihMetni } from '@ortak/yil'
 import { kasa } from './kasa'
 import { TamEkran } from './ortak'
 
-type Ozellik = { veri: Veri; ders: Ders; sinif: Sinif; kilitli: boolean; degistir: (islem: (d: Ders) => void) => void }
+type Ozellik = { veri: Veri; ders: Ders; sinif: Sinif; kilitli: boolean; degistir: (islem: (d: Ders, s: Sinif) => void) => void }
 
 function b64(metin: string) {
   const b = new TextEncoder().encode(metin)
@@ -84,6 +84,7 @@ function Al({ ders, sinif, kilitli, degistir, bitti }: Ozellik & { bitti: (m: st
   const [dosya, setDosya] = useState<PaylasimDosyasi>()
   const [hata, setHata] = useState('')
   const [secilen, setSecilen] = useState(new Set<string>())
+  const [ekle, setEkle] = useState(false)
 
   if (kilitli) return <p className="uyari-seridi">Bu ders salt okunur; başka öğretmenden not alınamaz.</p>
 
@@ -109,7 +110,11 @@ function Al({ ders, sinif, kilitli, degistir, bitti }: Ozellik & { bitti: (m: st
     )
   }
 
-  const eslesme = ogrencileriEsle(dosya, sinif)
+  const eksikler = ogrencileriEsle(dosya, sinif).bulunamayan
+  // Eklenecek öğrenciler de sayılsın diye önizleme sınıfın kopyası üzerinde yapılır
+  const hedefSinif = ekle ? structuredClone(sinif) : sinif
+  if (ekle) ayrilanOlarakEkle(hedefSinif, dosya, bugun())
+  const eslesme = ogrencileriEsle(dosya, hedefSinif, ekle)
   const parcalar = aktarimParcalari(dosya, ders, eslesme)
   const farkliDers = dosya.ders.ad.trim().toLocaleUpperCase('tr') !== ders.ad.trim().toLocaleUpperCase('tr') || dosya.ders.sinif !== sinif.ad
 
@@ -120,9 +125,15 @@ function Al({ ders, sinif, kilitli, degistir, bitti }: Ozellik & { bitti: (m: st
         <small>{dosya.ders.sinif} · {dosya.ders.ad} · {dosya.ders.yil}, {dosya.ders.donem}. dönem · {tarihMetni(dosya.tarih)}</small>
         {farkliDers && <p className="hata">Dosya başka bir ders ya da sınıf için hazırlanmış. Doğru dersi açtığınızdan emin olun.</p>}
         <small>{dosya.ogrenciler.length} öğrenciden {eslesme.ogrenci.size} tanesi bu sınıfta eşleşti.</small>
-        {eslesme.bulunamayan.length > 0 && <small className="uyari">Bu sınıfta bulunamadı: {eslesme.bulunamayan.map(o => `${o.no} ${o.ad}`).join(', ')}</small>}
+        {eksikler.length > 0 && <small className="uyari">Bu sınıfta bulunamadı{!ekle && ' (aktarılmayacak)'}: {eksikler.map(o => `${o.no} ${o.ad}`).join(', ')}</small>}
         {eslesme.adiFarkli.length > 0 && <small className="uyari">Numarası tutup adı farklı: {eslesme.adiFarkli.map(o => `${o.no} ${o.dosyada} → ${o.burada}`).join(', ')}</small>}
       </div>
+      {eksikler.length > 0 && (
+        <label className="anahtar-satiri">
+          <span><strong>Sınıfa "Ayrıldı" olarak ekle</strong><small>Bulunamayanlar sınıfa eklenir ve notları aktarılır</small></span>
+          <input type="checkbox" checked={ekle} onChange={e => setEkle(e.target.checked)} />
+        </label>
+      )}
       {parcalar.map(x => (
         <label key={x.anahtar} className="anahtar-satiri">
           <span>
@@ -135,7 +146,10 @@ function Al({ ders, sinif, kilitli, degistir, bitti }: Ozellik & { bitti: (m: st
       ))}
       <p className="ipucu">Seçilen bölümlerde dosyada notu olan öğrencilerin bu dersteki notları gelenle değişir; diğer öğrencilerin notlarına dokunulmaz.</p>
       <button className="ana genis" disabled={!secilen.size || !eslesme.ogrenci.size} onClick={() => {
-        degistir(d => paylasimUygula(d, dosya, eslesme, [...secilen]))
+        degistir((d, s) => {
+          if (ekle) ayrilanOlarakEkle(s, dosya, bugun())
+          paylasimUygula(d, dosya, ogrencileriEsle(dosya, s, ekle), [...secilen])
+        })
         bitti(`${secilen.size} bölümde ${eslesme.ogrenci.size} öğrencinin notları aktarıldı.`)
       }}>Notları aktar</button>
       <button className="genis" onClick={() => setDosya(undefined)}>Başka dosya</button>
