@@ -537,7 +537,7 @@ th.yazili button, .tablo th.temrin button { border-color: transparent; backgroun
 .kenar footer { display: flex; flex-direction: column; gap: .35rem; padding: .9rem .35rem 0; border-top: 1px solid var(--cizgi); font-size: .8rem; }
 .kenar footer small { color: var(--soluk); }
 .kenar footer button, .kenar footer .kenar-baglanti { margin-top: .35rem; background: var(--kart); font-size: .8rem; }
-.kenar footer .kenar-baglanti { display: flex; align-items: center; gap: .5rem; padding: .5rem .75rem; border: 1px solid var(--cizgi); border-radius: .6rem; color: inherit; text-decoration: none; }
+.kenar footer .kenar-baglanti { display: flex; align-items: center; justify-content: center; gap: .5rem; box-sizing: border-box; width: 100%; font-weight: 500; padding: .5rem .75rem; border: 1px solid var(--cizgi); border-radius: .6rem; color: var(--yazi-2); text-decoration: none; }
 .kenar footer .kenar-baglanti:hover { background: var(--dolgu, var(--kart)); }
 .karsilama { display: flex; flex-direction: column; gap: .8rem; padding-bottom: .9rem; }
 .karsilama p { margin: 0; }
