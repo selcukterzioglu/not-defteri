@@ -11,7 +11,8 @@ export const VURGULAR = [
   ['nane', 'Nane', '#0d9488', '#5eead4'], ['lavanta', 'Lavanta', '#7c3aed', '#a78bfa'], ['kaya', 'Kaya / Gri', '#475569', '#94a3b8'],
 ] as const
 export type Vurgu = (typeof VURGULAR)[number][0]
-export interface Gorunum { tema: Tema; vurgu: Vurgu }
+/** kilavuzGizle: açılışta kullanma kılavuzu penceresi "bir daha gösterme" ile kapatılmış. */
+export interface Gorunum { tema: Tema; vurgu: Vurgu; kilavuzGizle?: boolean }
 
 export const VARSAYILAN: Gorunum = { tema: 'acik', vurgu: 'mavi' }
 
@@ -22,6 +23,7 @@ export function gorunumCoz(metin: string | null): Gorunum {
     return {
       tema: g.tema === 'koyu' ? 'koyu' : 'acik',
       vurgu: VURGULAR.some(([v]) => v === g.vurgu) ? g.vurgu! : VARSAYILAN.vurgu,
+      ...(g.kilavuzGizle === true && { kilavuzGizle: true }),
     }
   } catch {
     return VARSAYILAN
@@ -50,6 +52,9 @@ export function gorunumSec(degisen: Partial<Gorunum>) {
   // Yazılamazsa seçim yalnız bu oturumda geçerli olur
   kasa.yaz('gorunum', JSON.stringify(yeni)).catch(() => {})
 }
+
+/** Kayıt okunana kadar (ya da okunamazsa) false döner. */
+export const kilavuzGizliMi = () => simdiki.kilavuzGizle === true
 
 export const useGorunum = () => useSyncExternalStore(
   d => {

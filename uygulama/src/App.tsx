@@ -6,6 +6,7 @@ import { HaftalikCizelge } from './HaftalikCizelge'
 import { Kontrol } from './Kontrol'
 import { Koordinatorluk } from './Koordinatorluk'
 import { KenarMenu, type AnaSayfa } from './KenarMenu'
+import { Karsilama } from './Karsilama'
 import { adGuncelle, veriYaz, type Oturum } from './depo'
 import { kasa } from './kasa'
 import { yazmayiBekleyen } from './guncelle'
@@ -103,6 +104,7 @@ export function App({ oturum, cikis, kapat }: { oturum: Oturum; cikis: () => voi
 
   return (
     <div className="kabuk">
+      <Karsilama />
       <KenarMenu veri={veri} sayfa={typeof sayfa === 'string' ? sayfa : arsivDersi ? 'arsiv' : undefined} dersId={ders?.id} git={git} dersAc={dersAc} cikis={() => void ayril(cikis)} kapat={kapat && (() => void ayril(kapat))} />
       <ProfilAc.Provider value={setProfilId}>
       <div className="icerik">

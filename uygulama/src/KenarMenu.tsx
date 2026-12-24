@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { kilitliMi, yillaraGore } from './hesap'
 import type { Veri } from './model'
 import { gorunumSec, useGorunum } from './gorunum'
+import { KILAVUZ_ADRESI } from './baglantilar'
+import { MobilUygulama } from './MobilUygulama'
 import { Simge } from './Simge'
 import { arsivde } from './yil'
 
@@ -16,6 +18,7 @@ export function KenarMenu({ veri, sayfa, dersId, git, dersAc, cikis, kapat }: {
   const guncelDersler = veri.dersler.filter(d => !arsivde(veri, d))
   // Dar ekranlarda menü üst çubuktaki düğmeyle açılan bir çekmecedir
   const [acik, setAcik] = useState(false)
+  const [mobil, setMobil] = useState(false)
   useEffect(() => setAcik(false), [sayfa, dersId])
   useEffect(() => {
     if (!acik) return
@@ -68,11 +71,14 @@ export function KenarMenu({ veri, sayfa, dersId, git, dersAc, cikis, kapat }: {
       <footer>
         <strong>{ogretmen || 'Öğretmen alanı'}</strong>
         {okul && <small>{okul}</small>}
+        <a className="kenar-baglanti" href={KILAVUZ_ADRESI} target="_blank" rel="noopener noreferrer"><Simge ad="kilavuz" /> Kullanma kılavuzu</a>
+        <button onClick={() => setMobil(true)}><Simge ad="telefon" /> Mobil uygulama</button>
         <button onClick={() => gorunumSec({ tema: koyu ? 'acik' : 'koyu' })}><Simge ad={koyu ? 'gunes' : 'ay'} /> {koyu ? 'Aydınlık mod' : 'Karanlık mod'}</button>
         <button onClick={cikis}><Simge ad="cikis" /> Çıkış</button>
         {kapat && <button onClick={kapat}><Simge ad="kapat" /> Uygulamayı kapat</button>}
       </footer>
     </aside>
+    {mobil && <MobilUygulama kapat={() => setMobil(false)} />}
     </>
   )
 }

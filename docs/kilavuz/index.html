@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Not Defteri kullanma kılavuzu</title>
+<meta name="description" content="Not Defteri (öğretmen not defteri) masaüstü ve Android uygulamasının resimli, ayrıntılı kullanma kılavuzu.">
+<style>
+  :root{--kagit:#fff;--zemin:#eef0f5;--yazi:#1b2030;--soluk:#5a6478;--cizgi:#d3d8e2;--mavi:#0a60d8;--vurgu:#0a60d8;--acik:#e8f1fe;--uyari:#fff4e0;--uyari-c:#e0a030;color-scheme:light}
+  @media (prefers-color-scheme:dark){:root{--kagit:#212633;--zemin:#171a23;--yazi:#e8ebf2;--soluk:#a2abbd;--cizgi:#394155;--mavi:#6fb0ff;--vurgu:#6fb0ff;--acik:#1d2c47;--uyari:#3a2f18;--uyari-c:#a37a24;color-scheme:dark}}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font:16px/1.7 system-ui,'Segoe UI',Roboto,sans-serif;background:var(--zemin);color:var(--yazi)}
+  a{color:var(--mavi)}
+  .sayfa{display:grid;grid-template-columns:250px minmax(0,1fr);gap:32px;max-width:1240px;margin:0 auto;padding:24px}
+  nav{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto;font-size:14px;padding-right:6px}
+  nav strong{display:block;margin:14px 0 4px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--soluk)}
+  nav a{display:block;padding:3px 0;text-decoration:none}
+  nav a:hover{text-decoration:underline}
+  main{background:var(--kagit);border:1px solid var(--cizgi);border-radius:14px;padding:36px 44px}
+  h1{margin:0 0 8px;font-size:34px;line-height:1.2}
+  h2{margin:56px 0 8px;padding-top:20px;border-top:3px solid var(--vurgu);font-size:26px;line-height:1.25}
+  h3{margin:30px 0 4px;font-size:19px}
+  p,li{max-width:74ch}
+  figure{margin:18px 0}
+  figure img{display:block;max-width:100%;height:auto;border:1px solid var(--cizgi);border-radius:8px}
+  figcaption{font-size:14px;color:var(--soluk);margin-top:6px}
+  figure.dar img{max-width:480px}
+  .telefonlar{display:flex;flex-wrap:wrap;gap:18px;margin:18px 0}
+  .telefonlar figure{margin:0;width:230px}
+  .telefonlar img{width:100%}
+  table{border-collapse:collapse;width:100%;font-size:15px;margin:12px 0}
+  th,td{border:1px solid var(--cizgi);padding:7px 11px;text-align:left;vertical-align:top}
+  th{background:var(--acik)}
+  kbd,.dugme{border:1px solid var(--cizgi);border-bottom-width:2px;border-radius:6px;padding:0 7px;font:600 14px system-ui,sans-serif;white-space:nowrap;background:var(--zemin)}
+  .not{margin:18px 0;padding:12px 16px;border-left:4px solid var(--vurgu);background:var(--acik);border-radius:0 8px 8px 0;max-width:80ch}
+  .dikkat{border-left-color:var(--uyari-c);background:var(--uyari)}
+  .not p{margin:4px 0}
+  ol.adim{padding-left:0;list-style:none;counter-reset:n}
+  ol.adim li{counter-increment:n;position:relative;padding-left:40px;margin:10px 0}
+  ol.adim li::before{content:counter(n);position:absolute;left:0;top:2px;width:27px;height:27px;border-radius:50%;background:var(--vurgu);color:var(--kagit);font:700 14px/27px system-ui;text-align:center}
+  .indir{display:inline-block;padding:10px 18px;border-radius:9px;background:var(--vurgu);color:var(--kagit);font-weight:700;text-decoration:none;margin:6px 8px 6px 0}
+  .play{display:flex;flex-wrap:wrap;gap:24px;align-items:center;margin:18px 0;padding:18px;border:1px solid var(--cizgi);border-radius:12px;background:var(--acik)}
+  .play img{width:190px;height:190px;border:0;border-radius:8px;background:#fff}
+  code{font:14px ui-monospace,Menlo,Consolas,monospace;background:var(--zemin);padding:1px 6px;border-radius:5px;word-break:break-all}
+  footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--cizgi);font-size:14px;color:var(--soluk)}
+  @media (max-width:860px){.sayfa{grid-template-columns:1fr;padding:12px}nav{position:static;max-height:none}main{padding:22px 18px}.telefonlar figure{width:calc(50% - 9px)}}
+  @media print{nav{display:none}.sayfa{display:block}main{border:0;padding:0}h2{break-after:avoid}figure,table{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="sayfa">
+<nav aria-label="İçindekiler">
+  <strong>Başlarken</strong>
+  <a href="#nedir">Not Defteri nedir?</a>
+  <a href="#indir">İndirme ve çalıştırma</a>
+  <a href="#mobil">Mobil (Android) uygulama</a>
+  <a href="#ilk">İlk açılış ve kullanıcı</a>
+  <a href="#ekran">Ekran düzeni</a>
+  <strong>Masaüstü</strong>
+  <a href="#donem">Eğitim yılı ve dersler</a>
+  <a href="#siniflar">Sınıflar ve öğrenciler</a>
+  <a href="#profil">Öğrenci profili</a>
+  <a href="#devam">Devamsızlık</a>
+  <a href="#notlar">Notlar</a>
+  <a href="#temrin">Temrinler</a>
+  <a href="#performans">Performans</a>
+  <a href="#temizlik">Temizlik ve kontrol</a>
+  <a href="#paylasim">Not paylaşımı</a>
+  <a href="#diger">Projeler, plan, koordinatörlük</a>
+  <a href="#ayarlar">Ayarlar</a>
+  <a href="#yedek">Yedekleme ve güvenlik</a>
+  <strong>Telefon</strong>
+  <a href="#m-kurulum">Kurulum ve ilk açılış</a>
+  <a href="#m-ekranlar">Ana ekranlar</a>
+  <a href="#m-not">Not ve temrin girişi</a>
+  <a href="#m-yoklama">Yoklama ve takvim</a>
+  <a href="#m-profil">Profil ve ayarlar</a>
+  <a href="#m-esitle">Bilgisayarla eşitleme</a>
+  <strong>Ek</strong>
+  <a href="#sss">Sık sorulanlar</a>
+  <a href="#guncelleme">Güncelleme ve sürümler</a>
+</nav>
+<main>
+<h1>Not Defteri kullanma kılavuzu</h1>
+<p>Not Defteri; ders notlarını, devamsızlığı, temrin ve performans puanlarını tek yerde tutan, dönem notunu kendiliğinden hesaplayan ve okulda istenen çizelgeleri yazdırılabilir biçimde hazırlayan bir öğretmen defteridir. Bilgisayar (Windows ve Linux, USB bellekten) ve Android telefon sürümü vardır. Kılavuzdaki ekran görüntüleri tamamen uydurma öğrenci ve okul bilgileriyle hazırlanmıştır. Görselleri büyütmek için üzerine tıklayabilirsiniz.</p>
+
+<div class="not"><p><strong>Önemli:</strong> Not Defteri resmî bir kurum ya da bilgi sisteminin parçası değildir; resmî kayıt yerine geçmez. Verileriniz yalnız kendi cihazınızda (bilgisayardaki USB belleğinizde ya da telefonunuzda) saklanır, hiçbir sunucuya gönderilmez.</p></div>
+
+<h2 id="nedir">Not Defteri nedir?</h2>
+<ul>
+  <li><strong>Sınıf ve öğrenci listeleri:</strong> elle, listeden yapıştırarak ya da PDF listesinden; isteğe bağlı fotoğraflı (resimli liste).</li>
+  <li><strong>Ders defteri:</strong> yazılılar (kazanım bazlı olabilir), ders içi ve uygulama performansı, temrinler (ölçütlü), devamsızlık, temizlik ve kontrol çizelgeleri.</li>
+  <li><strong>Otomatik hesap:</strong> dönem notu, sınıf ortalaması, geçen ve baraj altı sayıları, 2. dönemde yıl sonu notu.</li>
+  <li><strong>Çıktılar:</strong> yazdırma ya da PDF olarak kaydetme, Excel indirme; sınav analizi.</li>
+  <li><strong>Öğretmenler arası not paylaşımı</strong> (derse birlikte giren öğretmenle dosya üzerinden).</li>
+  <li><strong>Projeler, yıllık plan, koordinatörlük</strong> (işletme ziyaretleri ve aylık görev formu) ve arşiv.</li>
+  <li><strong>Telefon uygulaması</strong> ve bilgisayarla QR koduyla eşitleme.</li>
+</ul>
+
+<h2 id="indir">İndirme ve çalıştırma (bilgisayar)</h2>
+<p><a class="indir" href="https://github.com/selcukterzioglu/not-defteri/releases/latest">Son sürümü indirin</a></p>
+<ol class="adim">
+  <li>İnen <code>Not-Defteri-….zip</code> dosyasını açın; içinden <strong>Not Defteri</strong> klasörü çıkar.</li>
+  <li>Bu klasörün tamamını USB belleğinize ya da bilgisayarınızda istediğiniz yere kopyalayın. Kurulum yoktur, internet gerekmez.</li>
+  <li><strong>Windows:</strong> <code>Not Defteri.exe</code> dosyasına çift tıklayın. "Windows bilgisayarınızı korudu" uyarısı çıkarsa <em>Ek bilgi → Yine de çalıştır</em> deyin.<br>
+      <strong>Linux / Pardus:</strong> <code>Not Defteri (Linux).com</code> dosyasına çift tıklayın (sorarsa "Çalıştır"). Açılmazsa klasörde uçbirim açıp <code>./"Not Defteri (Linux).com"</code> yazın.</li>
+  <li>Program kendi penceresinde açılır. Bunun için bilgisayardaki Edge, Chrome, Chromium ya da Brave kullanılır (Windows'ta Edge hazır gelir; sürüm 111 ya da daha yeni olmalı).</li>
+</ol>
+<div class="not"><p><strong>Klasörün içindekiler:</strong> <code>app</code> klasörü ve iki program dosyası birlikte durmalıdır, <code>app</code> klasörünü silmeyin. Verileriniz aynı klasördeki gizli <code>.veri</code> klasöründe tutulur; yeni sürüme geçerken bu klasörü <strong>silmeyin</strong>.</p></div>
+<p><strong>Kapatma:</strong> pencereyi kapatın ya da sol menüde <span class="dugme">Uygulamayı kapat</span> düğmesine basın. USB bellekten çıkarmadan önce birkaç saniye bekleyin ve "güvenle kaldır" deyin.</p>
+
+<h2 id="mobil">Mobil (Android) uygulama</h2>
+<p>Not Defteri'nin telefon sürümü Google Play'de <strong>Öğretmen Not Defteri</strong> adıyla yayındadır. Telefonunuzun kamerasıyla aşağıdaki karekodu (QR) okutun ya da bağlantıya dokunun.</p>
+<div class="play">
+  <img src="img/play-qr.svg" alt="Google Play bağlantısı karekodu" width="190" height="190">
+  <div>
+    <p><a class="indir" href="https://play.google.com/store/apps/details?id=com.selcukterzioglu.notdefteri">Google Play'de aç</a></p>
+    <p>Bağlantı:<br><code>https://play.google.com/store/apps/details?id=com.selcukterzioglu.notdefteri</code></p>
+    <p>Bilgisayar programında da sol menüdeki <span class="dugme">Mobil uygulama</span> düğmesi bu karekodu gösterir.</p>
+  </div>
+</div>
+<figure>
+  <img src="img/mobil-qr-pencere.png" alt="Mobil uygulama penceresi" loading="lazy">
+  <figcaption>Bilgisayar programında sol menü → Mobil uygulama.</figcaption>
+</figure>
+<p>Telefon uygulaması bilgisayardakinden bağımsız çalışır; ikisi arasında verileri taşımak için <a href="#m-esitle">eşitleme</a> ya da yedek dosyası kullanılır. Telefon kılavuzu için <a href="#m-kurulum">Telefon bölümüne</a> bakın.</p>
+
+<h2 id="ilk">İlk açılış ve kullanıcı oluşturma</h2>
+<p>Program ilk açıldığında "Not Defteri'ne hoş geldiniz" ekranı gelir. İki yol vardır: <strong>Yeni kullanıcı</strong> ya da <strong>Yedekten oturum aç / kurtar</strong>.</p>
+<figure><img src="img/giris.png" alt="Giriş ekranı" loading="lazy"><figcaption>İlk giriş ekranı.</figcaption></figure>
+<ol class="adim">
+  <li><span class="dugme">Yeni kullanıcı</span>'ya basın. İlk kullanımda kullanım şartları gösterilir; okuyup kabul etmeniz gerekir.</li>
+  <li>Ad soyadınızı ve (isteğe bağlı) okul adınızı yazın.</li>
+  <li><strong>Giriş biçimini</strong> seçin:
+    <ul>
+      <li><strong>Parolalı:</strong> parola ya da dosya anahtarı bilinmeden açılmaz. Parola en az 8 karakter olmalı, büyük harf, küçük harf ve özel karakter içermelidir.</li>
+      <li><strong>Parolasız:</strong> tek tıkla girilir. Dosyalar şifreli tutulur ama programı bellekten açan herkes girebilir.</li>
+    </ul></li>
+  <li>Program size bir <strong>dosya (kurtarma) anahtarı</strong> verir. Bunu kâğıda yazın ve bellekten ayrı bir yerde saklayın; yedeği açmak ve unutulan parolayı yenilemek için gerekir.</li>
+</ol>
+<figure class="dar"><img src="img/yeni-kullanici.png" alt="Yeni kullanıcı penceresi" loading="lazy"><figcaption>Yeni kullanıcı penceresi.</figcaption></figure>
+<div class="not dikkat"><p><strong>Anahtarınızı kaybetmeyin.</strong> Kullanıcı dosyaları ve yedekler şifrelidir. Anahtar kaybolursa başka yere taşınan yedekler (parolanız yoksa) açılamaz.</p></div>
+
+<h3>Karşılama penceresi</h3>
+<p>Programa her girişinizde (siz kapatana kadar) bu kılavuza giden bir karşılama penceresi çıkar. <span class="dugme">Kullanma kılavuzunu aç</span> kılavuzu tarayıcınızda açar. <strong>Bir daha gösterme</strong> kutusunu işaretleyip <span class="dugme">Başla</span>'ya basarsanız pencere bir daha gelmez. Kılavuza istediğiniz zaman sol menünün altındaki <span class="dugme">Kullanma kılavuzu</span> düğmesinden de ulaşırsınız (internet gerekir).</p>
+<figure class="dar"><img src="img/karsilama.png" alt="Karşılama penceresi" loading="lazy"><figcaption>Açılışta çıkan karşılama penceresi.</figcaption></figure>
+
+<h2 id="ekran">Ekran düzeni</h2>
+<p>Solda menü, sağda çalışma alanı vardır. Pencere daralırsa menü, üst çubuktaki düğmeyle açılan bir çekmeceye dönüşür.</p>
+<figure><img src="img/derslerim.png" alt="Derslerim ekranı" loading="lazy"><figcaption>Derslerim ekranı: dersler kartlarla listelenir; altta yeni ders formu, 2. dönemi açma ve yeni eğitim yılı bölümleri bulunur.</figcaption></figure>
+<table>
+  <tr><th>Menü</th><th>Ne işe yarar</th></tr>
+  <tr><td>Derslerim</td><td>Dersleri listeler, yeni ders ekler; dönem tarihleri, 2. dönemi açma ve yeni eğitim yılı buradan yapılır.</td></tr>
+  <tr><td>Sınıflar</td><td>Sınıfları ve öğrencileri yönetir; PDF'den liste, resimli liste, ayrılan öğrenciler.</td></tr>
+  <tr><td>Projeler</td><td>Öğrenci proje görevleri, konu havuzu ve ölçütler.</td></tr>
+  <tr><td>Yıllık Plan</td><td>Hazır planı yükler ya da ders bilgi formundan plan hazırlar.</td></tr>
+  <tr><td>Koordinatörlük</td><td>İşletme ziyaretleri ve aylık görev formu (görevi olmayan kapatabilir).</td></tr>
+  <tr><td>Arşiv</td><td>Önceki eğitim yıllarının dersleri.</td></tr>
+  <tr><td>Ayarlar</td><td>Okul bilgileri, görünüm, idari tatiller, yedekleme, telefonla eşitleme, güncelleme.</td></tr>
+</table>
+<p>Menünün altında kullanıcı adınız ve şu düğmeler yer alır: <span class="dugme">Kullanma kılavuzu</span>, <span class="dugme">Mobil uygulama</span>, <span class="dugme">Karanlık mod</span> (aydınlık/karanlık geçiş), <span class="dugme">Çıkış</span> ve <span class="dugme">Uygulamayı kapat</span>. Ortada, açık dersleriniz eğitim yılı ve döneme göre hızlı erişim olarak sıralanır.</p>
+<figure class="dar"><img src="img/kenar-menu.png" alt="Sol menü" loading="lazy"><figcaption>Sol menü.</figcaption></figure>
+
+<h2 id="donem">Eğitim yılı, dönemler ve dersler</h2>
+<h3>Dönem tarihleri</h3>
+<p>Derslerim ekranının üstündeki <strong>Dönem tarihleri</strong> bölümünde 1. ve 2. dönemin başlangıç ve bitiş tarihlerini (varsa ara tatilleri) girin. Devamsızlık çizelgesi bu tarihlere göre haftaları üretir.</p>
+<h3>Yeni ders ekleme</h3>
+<ol class="adim">
+  <li>Derslerim ekranında <strong>Yeni ders</strong> bölümünde sınıfı seçin ve ders adını yazın.</li>
+  <li><strong>Ders günü</strong>nü seçin. Devamsızlık ve temizlik çizelgeleri bu günlere göre oluşur.</li>
+  <li>İsterseniz ders türünü işaretleyin: <strong>MESEM</strong> (iki yazılı ve 1. performans zorunlu, 2. performans isteğe bağlı; temrin ve proje yoktur) ya da <strong>Kültür dersi</strong> (temrin ve temizlik kapalıdır).</li>
+  <li>Kullanılacak sekmeleri seçin (Devamsızlık, Temrinler, Temizlik, Kontrol Çizelgesi). Notlar ve Performans her derste vardır. Sekmeleri sonradan <em>Ders ayarları</em>ndan değiştirebilirsiniz.</li>
+  <li><span class="dugme">Kaydet</span>'e basın. Ders kartındaki <span class="dugme">Not defterini aç</span> dersi açar.</li>
+</ol>
+<h3>2. dönemi açma ve yeni eğitim yılı</h3>
+<p><span class="dugme">2. Dönemi aç</span> 1. dönem derslerini 2. döneme aktarır. <strong>Dikkat:</strong> 2. dönem açıldıktan sonra 1. dönem dersleri salt okunur olur; önce 1. dönem notlarınızı tamamlayın. Yeni eğitim öğretim yılı açtığınızda önceki yılın dersleri <strong>Arşiv</strong>e taşınır.</p>
+<h3>Ders ekranı ve ders ayarları</h3>
+<p>Bir dersi açtığınızda üstte sınıf ortalaması, geçen ve baraj altı (50'nin altı) öğrenci sayıları görünür; altında sekmeler gelir: Devamsızlık, Notlar, Temrinler, Performans, Temizlik, Kontrol Çizelgesi.</p>
+<figure><img src="img/ders-ayarlari.png" alt="Ders ayarları" loading="lazy"><figcaption>Ders ayarları: ders türü, kullanılacak sekmeler ve ders gününü değiştirme.</figcaption></figure>
+<ul>
+  <li><strong>Ders gününü değiştir:</strong> seçtiğiniz tarihten itibaren yeni gün geçerli olur; önceki haftalar ve girilmiş kayıtlar değişmez.</li>
+  <li><strong>Bu ders bende değil</strong> (ders ekranının sağ üstündeki anahtar): dersi başka öğretmene verdiyseniz işaretleyin; tüm girişler kilitlenir, geri gelirse işareti kaldırın.</li>
+</ul>
+
+<h2 id="siniflar">Sınıflar ve öğrenciler</h2>
+<figure><img src="img/siniflar.png" alt="Sınıflar ekranı" loading="lazy"><figcaption>Sınıflar: üstte sınıf sekmeleri, altında öğrenci tablosu.</figcaption></figure>
+<h3>Sınıf listesi nasıl girilir?</h3>
+<ul>
+  <li><strong>PDF'den sınıf listesi aktar:</strong> okul sisteminden aldığınız sınıf listesi PDF'sini <em>Dosya Seç</em> ile seçin; sınıf ve öğrenciler okunur.</li>
+  <li><strong>Elle:</strong> <em>Yeni sınıf</em>'a basıp sınıf adını yazın; <em>Öğrenci ekle</em> kutusuna her satıra okul numarası ve ad soyad yazın ya da listeyi yapıştırın, ardından <em>Listeye ekle</em>. Yeni eklenen öğrenci numara sırasına göre yerleşir.</li>
+  <li><strong>Resimli liste yükle:</strong> öğrenci fotoğraflarının da bulunduğu PDF'yi seçin. Fotoğraflar okul numarasıyla sınıftaki öğrencilerle eşleşir; yeni öğrenci eklenmez. Sınıfta olmayan ya da fazla olan kayıtlar bildirilir, mevcut fotoğrafı değiştirmeden önce onay istenir.</li>
+</ul>
+<div class="not"><p>Tabloda ad ve okul numarasını doğrudan düzeltebilirsiniz. Değişiklikler <span class="dugme">Kaydet</span>'e basınca işlenir; yanlış bir şey yaptıysanız <span class="dugme">Geri al</span> vardır.</p></div>
+<h3>Ayrılan öğrenciler</h3>
+<p>Okuldan ya da sınıftan ayrılan öğrenciyi <span class="dugme">Ayrıldı</span> ile işaretleyin: notları saklanır, yeni giriş kapanır ve öğrenci "Ayrılan öğrenciler" listesine geçer (<span class="dugme">Geri geldi</span> ile geri alınır). Ayrılan öğrenciler ders çizelgelerinde listelenmez. <span class="dugme">Sil</span> yalnız yanlış eklenen kayıt içindir.</p>
+
+<h2 id="profil">Öğrenci profili</h2>
+<p>Sınıflar tablosunda öğrencinin satırındaki <span class="dugme">Profil</span> düğmesi öğrenci profilini açar.</p>
+<figure><img src="img/ogrenci-profil.png" alt="Öğrenci profili" loading="lazy"><figcaption>Öğrenci profili: fotoğraf, BEP işareti, derslerdeki not ortalaması ve gözlem notları.</figcaption></figure>
+<ul>
+  <li><strong>Fotoğraf:</strong> kamera düğmesiyle eklenir, okla öğrenciler arasında gezilir.</li>
+  <li><strong>BEP / Kaynaştırma öğrencisi:</strong> kazanım bazlı yazılılarda sınıftan ayrı soruları cevaplar; puanlar ayrı girilir.</li>
+  <li><strong>Derslerimdeki not ortalaması:</strong> öğrencinin tüm derslerinizdeki dönem notları.</li>
+  <li><strong>Gözlem / Not:</strong> tarihli not yazın, isterseniz etiket ekleyin (ör. Disiplin, Veli Görüşmesi, Olumlu ya da kendi etiketiniz); kayıtları etikete göre süzebilirsiniz.</li>
+</ul>
+
+<h2 id="devam">Devamsızlık</h2>
+<figure><img src="img/devamsizlik.png" alt="Devamsızlık çizelgesi" loading="lazy"><figcaption>Devamsızlık: dönem haftaları sütun, öğrenciler satırdır.</figcaption></figure>
+<p>Sütunlar dersin yapıldığı günlerdir. Bir hücreye tıklayarak o öğrenciyi işaretleyin (D devamsız, R raporlu gibi). Tarihin üstüne tıklayınca o gün için <strong>ders yapıldı</strong> işaretlenir. Resmî ve idari tatiller (Ayarlar → İdari tatil günleri) çizelgede kapalı görünür ve girişe kapanır. Temrinde devamsız (D) işaretlenen gün, aynı tarihli temrine otomatik D yazılır. Çıktı için <span class="dugme">Yazdır</span> kullanılır.</p>
+
+<h2 id="notlar">Notlar</h2>
+<figure><img src="img/notlar.png" alt="Notlar" loading="lazy"><figcaption>Notlar: yazılılar, performanslar, uygulama (temrin) ortalaması ve dönem notu yan yana.</figcaption></figure>
+<h3>Dönem notu nasıl hesaplanır?</h3>
+<p>Dönem notu, girilmiş olan notların ortalamasıdır: 1. yazılı, 2. yazılı, 1. performans, 2. performans, uygulama notu (temrinlerin ortalaması; iki uygulama notu varsa ikisi ayrı ayrı) ve 2. dönemde proje. Girilmemiş notlar ortalamaya katılmaz. MESEM derslerinde iki yazılı ve 1. performans girilmeden not oluşmaz. Geçme notu 50'dir; yıl sonu notu iki dönem notunun ortalamasıdır.</p>
+<h3>Yazılı notları</h3>
+<ul>
+  <li>Yazılı notunu hücreye doğrudan yazın; <span class="dugme">Kaydet</span>'e basınca işlenir.</li>
+  <li><strong>Kazanım gir:</strong> yazılıyı soru soru girmek için sütun başlığındaki düğmeyi kullanın. Her soru bir öğrenme çıktısına karşılık gelir ve puanı vardır (toplam 100). Öğrenci puanları soru soru girilir, toplam yazılı notu olur.</li>
+</ul>
+<figure><img src="img/kazanim.png" alt="Kazanım bazlı yazılı girişi" loading="lazy"><figcaption>Kazanım bazlı yazılı: her soru için puan girilir, toplam otomatik hesaplanır.</figcaption></figure>
+<ul>
+  <li><strong>Sınav analizi:</strong> soru bazında başarıyı gösterir ve çıktısı alınabilir.</li>
+  <li>Girilen değerler: bir sayı ya da kod. Kodlar aşağıdadır.</li>
+</ul>
+<h3>Kodlar</h3>
+<table>
+  <tr><th>Kod</th><th>Anlamı</th><th>Hesaba etkisi</th></tr>
+  <tr><td>D</td><td>Devamsız</td><td>Puan girilmişse o puan geçerli, girilmemişse 0 olarak ortalamaya katılır.</td></tr>
+  <tr><td>R</td><td>Raporlu</td><td>Ortalamaya katılmaz.</td></tr>
+  <tr><td>İ</td><td>İzinli</td><td>Ortalamaya katılmaz.</td></tr>
+  <tr><td>F</td><td>Faaliyette</td><td>Ortalamaya katılmaz.</td></tr>
+  <tr><td>-</td><td>Kod yok</td><td>Puan girilmişse geçerli, girilmemişse ortalamaya katılmaz.</td></tr>
+  <tr><td>DY</td><td>Deney yapmadı (yalnız temrinde)</td><td>Puan yoksa 0 sayılır.</td></tr>
+</table>
+<p>Çıktının altında bu açıklamalar yazılıdır. Notlar ekranının <span class="dugme">Yazdır</span> düğmesi not çizelgesini PDF'e ya da yazıcıya gönderir.</p>
+
+<h2 id="temrin">Temrinler</h2>
+<figure><img src="img/temrinler.png" alt="Temrinler" loading="lazy"><figcaption>Temrinler: her temrin bir sütundur; sağdaki Uygulama sütunu temrinlerin ortalamasıdır.</figcaption></figure>
+<h3>Temrin ekleme</h3>
+<ul>
+  <li><span class="dugme">Temrin ekle</span>: adı, tarihi ve ölçütleri girin.</li>
+  <li><span class="dugme">PDF'ten temrin ekle</span>: temrin listesi ve ölçütleri bir PDF dosyasından alınır.</li>
+  <li><strong>Bu derste 2. uygulama notu var:</strong> açarsanız temrinler iki gruba (Uygulama 1 ve 2) ayrılır, iki ayrı uygulama notu hesaplanır.</li>
+</ul>
+<h3>Ölçütler ve puan girişi</h3>
+<p>Her temrin için ölçütleri <strong>Ölçütler</strong> penceresinde tanımlarsınız; ölçüt puanlarının toplamı tam <strong>100</strong> olmalıdır. Ölçüt eklemediyseniz temrine 100 üzerinden tek puan girilir.</p>
+<figure><img src="img/temrin-olcutler.png" alt="Ölçütler penceresi" loading="lazy"><figcaption>Ölçütler penceresi: ad ve puan; toplam 100 olmalı.</figcaption></figure>
+<p>Temrini <span class="dugme">Düzenle</span> ile açtığınızda öğrenciler satırda, ölçütler sütunda görünür. Her hücreye ölçüt puanını yazın; <strong>Toplam</strong> sütunu temrin notunu verir. <strong>Kod</strong> sütunundan D, DY, R, İ, F gibi kodlar seçilir.</p>
+<h3>Toplam notu ölçütlere dağıt</h3>
+<p>Ölçütü olan bir temrinde <strong>Toplam notu ölçütlere dağıt</strong> anahtarını açın. Böylece ekrana bir <strong>Toplam</strong> sütunu eklenir: orada yazdığınız not ölçütlere ağırlıklarıyla dağıtılır (performans ekranındaki gibi). Dağıtılan ölçüt puanlarını istediğiniz gibi değiştirebilirsiniz; sonuç toplama yansır. Ölçütleri elle girilmiş bir öğrenciye yeni toplam yazarsanız üzerine yazılıp yazılmayacağı sorulur.</p>
+<figure><img src="img/temrin-dagit.png" alt="Temrin düzenleme, toplamdan dağıtma açık" loading="lazy"><figcaption>Temrin düzenleme: "Toplam notu ölçütlere dağıt" açık; Toplam sütunu görünür.</figcaption></figure>
+<h3>Sınır aşımı uyarısı</h3>
+<p>Bir ölçütün puanı o ölçütün en yüksek puanını ya da temrinin toplamı 100'ü aşıyorsa (örneğin dışarıdan aktarılan notlarda) bu puanlar <strong>kırmızı</strong> gösterilir, ekranın üstünde hangi öğrencilerde sınır aşımı olduğu yazılır ve temrin listesinde sütun başlığında "N öğrencide sınır aşımı" görünür. Aşan değerler girilebilir ve kaydedilebilir; düzeltmek size kalır.</p>
+<h3>Temrin sırası</h3>
+<p><span class="dugme">Temrinleri sırala</span> düğmesi (Temrine git kutusunun solunda) bir pencere açar. Temrinleri ↑ ve ↓ okları ile yukarı aşağı taşıyın; sıra hemen kaydedilir ve listede, yazdırmada ve temrinler arası geçişte geçerli olur. İki uygulama notu varsa yalnız seçili uygulamanın temrinleri sıralanır.</p>
+<figure class="dar"><img src="img/temrin-sirala.png" alt="Temrinleri sırala penceresi" loading="lazy"><figcaption>Temrinleri sırala.</figcaption></figure>
+
+<h2 id="performans">Performans</h2>
+<p>İki çizelge vardır: <strong>Ders içi performans</strong> ve <strong>Performans uygulama</strong>; her biri 1. ya da 2. performans notuna yazılır ("Bu çizelgenin notu" seçimi). Her çizelgenin ölçütleri vardır (toplamı 100). <strong>Toplam</strong> kutusuna yazdığınız puan ölçütlere ağırlıklarıyla dağıtılır; dağıtılan puanları elle değiştirebilirsiniz.</p>
+<figure><img src="img/performans.png" alt="Performans" loading="lazy"><figcaption>Performans: ölçütler sütun, toplam en sağdadır.</figcaption></figure>
+<h3>Çıktı (yazdırma)</h3>
+<p><span class="dugme">Yazdır</span> çizelgenin kâğıt görünümünü açar: sayfa boyu (A4 dikey/yatay), ders öğretmeni, isteğe bağlı 2. ve 3. öğretmen ve müdür imza satırları seçilir; <span class="dugme">Yazdır / PDF kaydet</span> ya da <span class="dugme">Excel indir</span> ile çıktı alınır. Performans çıktısında <strong>Kod sütunu yoktur</strong> ve <strong>ayrılan öğrenciler rapora alınmaz</strong>; sıra numaraları kalan öğrencilere göre verilir.</p>
+<figure><img src="img/performans-yazdir.png" alt="Performans yazdırma önizlemesi" loading="lazy"><figcaption>Performans çıktısı önizlemesi.</figcaption></figure>
+
+<h2 id="temizlik">Temizlik çizelgesi ve kontrol çizelgeleri</h2>
+<h3>Temizlik</h3>
+<p>Devamsızlık çizelgesi gibi çalışır; ders günlerinde temizlik görevi alan öğrencileri işaretlersiniz. Çizelgenin üstündeki <strong>Temizlik Görevleri</strong> bölümünde görev işaretlerini tanımlarsınız: bir harf ve açıklama yazıp <em>İşaret ekle</em>'ye basın ya da <em>Varsayılanları yükle</em> ile M (Masa) ve S (Süpürge) işaretlerini ekleyin. Tanımlar tüm derslerinizde geçerlidir.</p>
+<figure><img src="img/temizlik.png" alt="Temizlik çizelgesi" loading="lazy"><figcaption>Temizlik çizelgesi.</figcaption></figure>
+<h3>Kontrol çizelgeleri</h3>
+<p>Kendi çizelgenizi ekleyin (ör. "Önlük ve gözlük kontrolü", "Defter imzası"). İki tür vardır: <strong>onay</strong> (her öğrenci için işaret kutusu) ve <strong>metin</strong> (her öğrenci için yazılan kısa not).</p>
+<figure><img src="img/kontrol.png" alt="Kontrol çizelgesi" loading="lazy"><figcaption>Kontrol çizelgesi.</figcaption></figure>
+
+<h2 id="paylasim">Öğretmenler arası not paylaşımı</h2>
+<p>Derse birlikte giren öğretmenlerle notları dosyayla paylaşırsınız. Ders ekranında <span class="dugme">Not paylaşımı</span>'na basın.</p>
+<figure><img src="img/not-paylasimi.png" alt="Not paylaşımı" loading="lazy"><figcaption>Not paylaşımı: paylaşılacak notları ve öğrencileri seçin.</figcaption></figure>
+<ul>
+  <li><strong>Notları dosyaya aktar:</strong> paylaşmak istediğiniz notları (yazılı, performans, temrin) ve öğrencileri işaretleyin, <span class="dugme">Dosyayı indir</span>'e basın. Dosya şifresizdir; yalnız seçtiklerinizi içerir.</li>
+  <li><strong>Dosyadan not al:</strong> diğer öğretmenin dosyasını seçin. Öğrenciler okul numarasıyla eşleştirilir; hangi bölümlerin aktarılacağını seçersiniz. Seçilen bölümlerde dosyada notu olan öğrencilerin notları gelenle değişir, diğer öğrencilere dokunulmaz.</li>
+  <li><strong>Sınıfta olmayan öğrenciler:</strong> dosyada olup sınıfınızda bulunmayan öğrenciler varsa <em>"Bunları sınıfa 'Ayrıldı' olarak ekle ve notlarını aktar"</em> seçeneği çıkar. İşaretlerseniz bu öğrenciler sınıfa ayrılmış olarak eklenir ve notları aktarılır.</li>
+</ul>
+<div class="not dikkat"><p>Dosya başka bir ders ya da sınıf için hazırlanmışsa program uyarır; doğru dersi açtığınızdan emin olun. Salt okunur derslerde not alınamaz.</p></div>
+
+<h2 id="diger">Projeler, yıllık plan, koordinatörlük, arşiv</h2>
+<h3>Projeler</h3>
+<figure><img src="img/projeler.png" alt="Projeler" loading="lazy"><figcaption>Projeler.</figcaption></figure>
+<p><strong>Proje ver</strong> ile ders, öğrenci ve konu seçilir. <strong>Takip</strong> sekmesinde kontrol tarihleri (1. ve 2. kontrol), son teslim ve teslim durumu izlenir. <strong>Konu havuzu</strong> proje konularını ders ve öğrenme birimine göre saklar; <strong>Ölçütler</strong> proje türlerinin değerlendirme ölçütlerini tanımlar (türleri ve ölçütleri siz belirlersiniz). Proje notu yalnız 2. dönemde görünür ve dönem notuna katılır.</p>
+<h3>Yıllık plan</h3>
+<figure><img src="img/yillik-plan.png" alt="Yıllık plan" loading="lazy"><figcaption>Yıllık plan.</figcaption></figure>
+<p><strong>Hazır plan yükle</strong> ile okulunuzda hazırladığınız Excel ya da Word planını yükleyin; <strong>Ders bilgi formundan hazırla</strong> ile MEB ders bilgi formunun PDF'inden yıllık ve günlük planı hazırlatın. Plan hafta hafta görünür ve ders ekranından izlenir.</p>
+<h3>Koordinatörlük</h3>
+<figure><img src="img/koordinatorluk.png" alt="Koordinatörlük" loading="lazy"><figcaption>Koordinatörlük.</figcaption></figure>
+<p>Haftalık işletme ziyaretlerinizi (işletme, gün ve saat) girin, okulun koordinatörlük yıllık planını (Excel ya da PDF) yükleyin ve <strong>Aylık rapor hazırla</strong> ile aylık görev formunu oluşturun. Görevi olmayan öğretmenler Ayarlar'dan "Koordinatörlük görevim var" anahtarını kapatır; menüden kalkar, girilenler saklanır.</p>
+<h3>Arşiv</h3>
+<p>Yeni eğitim öğretim yılı açıldığında önceki yılın dersleri buraya taşınır ve salt okunur olarak görüntülenir.</p>
+
+<h2 id="ayarlar">Ayarlar</h2>
+<figure><img src="img/ayarlar.png" alt="Ayarlar" loading="lazy"><figcaption>Ayarlar: okul bilgileri, görünüm, idari tatil günleri, yedekleme.</figcaption></figure>
+<ul>
+  <li><strong>Okul, öğretmen ve müdür adı:</strong> çıktıların başlığında ve imza alanlarında kullanılır.</li>
+  <li><strong>Görünüm:</strong> aydınlık / karanlık tema ve 12 ana renk. Seçim hemen uygulanır. Çıktılar her zaman açık renklidir.</li>
+  <li><strong>İdari tatil günleri:</strong> eklenen gün tüm derslerinizde devamsızlık ve temizlik girişine kapanır.</li>
+  <li><strong>Yedekle / Geri yükle:</strong> aşağıda anlatılır.</li>
+  <li><strong>Telefonla eşitle</strong> ve <strong>Güncelleme</strong> (yalnız USB programında görünür): eşitleme için <a href="#m-esitle">buraya</a>, güncelleme için <a href="#guncelleme">buraya</a> bakın.</li>
+  <li><strong>Program Hakkında:</strong> sürüm ve yapım numarası, kullanım şartları.</li>
+</ul>
+
+<h2 id="yedek">Yedekleme ve veri güvenliği</h2>
+<h3>Verileriniz nerede?</h3>
+<p>USB programında verileriniz programın yanındaki gizli <code>.veri</code> klasöründe saklanır; her kullanıcının dosyası ayrıdır ve <code>.veri/yedekler</code> içinde son günlere ait kopyalar da tutulur. Klasörü görmek için dosya yöneticisinde "gizli dosyaları göster"i açın. Tüm kullanıcı dosyaları ve yedekler şifrelidir.</p>
+<h3>Yedek alma</h3>
+<ol class="adim">
+  <li><strong>Ayarlar → Yedekle → Yedeği indir</strong>'e basın.</li>
+  <li>İnen zip dosyasını güvenli bir yere, isterseniz kendi bulut alanınıza yükleyin. Zip dosyasının parolası <strong>dosya anahtarınızdır</strong>.</li>
+</ol>
+<h3>Yedekten geri yükleme</h3>
+<ul>
+  <li><strong>Program içinden:</strong> Ayarlar → Geri yükle → yedek dosyasını seçin. Yedekteki veriler bu profildekilerin yerine geçer. Başka anahtarla alınmış yedek için o anahtar ya da alındığı sıradaki parola sorulur.</li>
+  <li><strong>Sıfırdan:</strong> giriş ekranında <span class="dugme">Yedekten oturum aç / kurtar</span> ile yedek dosyasından yeni bir kullanıcı açılır. Program silinse bile veriler böyle kurtarılır.</li>
+</ul>
+<div class="not dikkat"><p><strong>Düzenli yedek alın</strong> (en azından her dönem sonunda ve büyük değişikliklerden önce). USB belleğin bozulması ya da kaybolması halinde tek kurtarma yolu yedektir. İndirilen Excel ve PDF çıktıları şifrelenmez.</p></div>
+<h3>Parola ve anahtar</h3>
+<ul>
+  <li>Parolalı kullanıcıda parola unutulursa dosya anahtarıyla yeni parola belirlenir.</li>
+  <li>Parolasız kullanıcıda programı bellekten açan herkes girebilir; bilgisayarı paylaşıyorsanız parolalı kullanıcıyı seçin.</li>
+  <li><strong>Anahtarı göster</strong> (Ayarlar) parolanızı ya da anahtarınızı doğruladıktan sonra anahtarı gösterir.</li>
+  <li><strong>Tümünü sil</strong> bu kullanıcının tüm sınıf, ders ve notlarını siler; geri alınamaz.</li>
+</ul>
+
+<h2 id="m-kurulum">Telefon uygulaması: kurulum ve ilk açılış</h2>
+<p>Uygulamayı <a href="#mobil">yukarıdaki karekod ya da bağlantıyla</a> Google Play'den kurun: <code>https://play.google.com/store/apps/details?id=com.selcukterzioglu.notdefteri</code></p>
+<div class="telefonlar">
+  <figure><img src="img/mobil-karsilama.png" alt="Telefon: karşılama ekranı" loading="lazy"><figcaption>İlk açılış (kullanım şartlarını kabul ettikten sonra).</figcaption></figure>
+</div>
+<p>İlk açılışta kullanım şartlarını kabul edin; ardından üç seçenek vardır:</p>
+<ul>
+  <li><strong>Yeni kullanıcı oluştur:</strong> adınızı ve okulunuzu yazıp ister parolalı ister parolasız kullanıcı kurun. Parolalı kullanıcıda uygulama her açılışta parola sorar. Dosya anahtarınızı mutlaka saklayın.</li>
+  <li><strong>Yedek dosyası seç (.zip):</strong> bilgisayardaki Ayarlar → Yedeği indir ile aldığınız dosyayı telefona aktarıp seçin.</li>
+  <li><strong>Bilgisayardan QR ile aktar:</strong> bilgisayar programındaki QR kodunu okutarak veriler kablosuz aktarılır (<a href="#m-esitle">ayrıntı</a>).</li>
+</ul>
+
+<h2 id="m-ekranlar">Telefon: ana ekranlar</h2>
+<p>Altta beş bölümlük bir menü vardır: <strong>Ana Sayfa</strong>, <strong>Dersler</strong>, ortadaki <strong>+ (hızlı işlem)</strong> düğmesi, <strong>Takvim</strong> ve <strong>Profil</strong>.</p>
+<div class="telefonlar">
+  <figure><img src="img/mobil-anasayfa.png" alt="Telefon: ana sayfa" loading="lazy"><figcaption>Ana Sayfa: bugünün dersleri, genel bakış ve hızlı işlemler.</figcaption></figure>
+  <figure><img src="img/mobil-dersler.png" alt="Telefon: dersler" loading="lazy"><figcaption>Dersler: dönem ve arşive göre süzülen ders kartları, girilen not oranı.</figcaption></figure>
+  <figure><img src="img/mobil-ders.png" alt="Telefon: ders ekranı" loading="lazy"><figcaption>Ders ekranı: Notlar, Temrinler, Performans, Devamsızlık, Temizlik, Kontrol sekmeleri.</figcaption></figure>
+</div>
+<ul>
+  <li><strong>Ana Sayfa:</strong> bugünün dersleri (<em>Yoklama Al</em> düğmesiyle), sınıf ortalaması, girilecek not ve baraj altı sayısı; <em>Not Gir</em>, <em>Yoklama</em>, <em>Ders Ekle</em> ve <em>Sınıflar</em> hızlı işlemleri.</li>
+  <li><strong>Dersler:</strong> derslerinizi dönem ve arşive göre listeler, dönem tarihlerini ve yeni dersi buradan yönetirsiniz. Dersi açınca üstteki sekmeler masaüstündekilerle aynıdır.</li>
+  <li><strong>Ders ayarları</strong> (sağ üstteki düğme) ders türünü, kullanılacak sekmeleri ve not paylaşımını içerir.</li>
+  <li>Sağ üstteki büyüteçle öğrenci arayabilirsiniz (numara ya da ad).</li>
+</ul>
+
+<h2 id="m-not">Telefon: not ve temrin girişi</h2>
+<h3>Yazılı notları</h3>
+<p><strong>Notlar</strong> sekmesinde 1. ve 2. yazılı arasında geçin, bir öğrencinin kartındaki puan kutusuna dokunup notu girin. Yazılıyı soru bazında girmek için <em>Soruları düzenle</em>, sonuçları görmek için <em>Sınav analizi</em> kullanılır. Kartın altında 1. performans, 2. performans, uygulama ve dönem notu özet olarak görünür.</p>
+<h3>Temrin ve performans girişi</h3>
+<div class="telefonlar">
+  <figure><img src="img/mobil-temrinler.png" alt="Telefon: temrinler" loading="lazy"><figcaption>Temrinler: temrin şeridinden seçilir, öğrenci kartında temrin notu görünür.</figcaption></figure>
+  <figure><img src="img/mobil-temrin-paneli.png" alt="Telefon: temrin puan paneli" loading="lazy"><figcaption>Puan paneli: kod düğmeleri, Tümü Tam ve ölçüt ölçüt puan.</figcaption></figure>
+  <figure><img src="img/mobil-performans.png" alt="Telefon: performans" loading="lazy"><figcaption>Performans.</figcaption></figure>
+</div>
+<ol class="adim">
+  <li><strong>Temrinler</strong> sekmesinde üstteki şeritten temrini seçin (<em>+ Yeni</em> ile yeni temrin, <em>Dosyadan yükle</em> ile temrin listesi eklenir).</li>
+  <li>Bir öğrencinin kartına dokunun. Puan paneli açılır: üstte öğrenci ve temrin geçişi, kod düğmeleri (D, DY, R, İ, F, -), toplam puan ve <span class="dugme">Tümü Tam</span>.</li>
+  <li>Her ölçüt için hazır puan düğmelerine dokunun, kaydırma çubuğunu sürükleyin, <span class="dugme">−</span>/<span class="dugme">+</span> ile ayarlayın ya da puanı yazın. Büyük ölçütlerde yazarak giriş de vardır.</li>
+  <li><span class="dugme">Sonraki Öğrenci</span> düğmesi aynı temrinde bir sonraki öğrenciye geçer; son öğrencide <em>Bitir</em> yazar.</li>
+</ol>
+<p><em>(1.3.4 ve sonraki sürümlerde)</em> Telefonda da masaüstündeki gibi: <strong>Toplam notu ölçütlere dağıt</strong> anahtarı (temrin düzenlemede), temrinleri <strong>Sırala</strong> düğmesiyle yeniden sıralama, puan sınırı aşımının <strong>kırmızı</strong> gösterilmesi ve not paylaşımında <strong>"Ayrıldı olarak ekle"</strong> seçeneği bulunur. Temrin tanımını (ad, tarih, ölçütler) <em>Düzenle</em> ile değiştirirsiniz.</p>
+
+<h2 id="m-yoklama">Telefon: yoklama ve takvim</h2>
+<div class="telefonlar">
+  <figure><img src="img/mobil-devamsizlik.png" alt="Telefon: devamsızlık" loading="lazy"><figcaption>Devamsızlık: hafta şeridinden tarih, ders yapıldı anahtarı ve öğrenci listesi.</figcaption></figure>
+  <figure><img src="img/mobil-takvim.png" alt="Telefon: takvim" loading="lazy"><figcaption>Takvim: seçilen günün dersleri ve yaklaşan tatiller.</figcaption></figure>
+</div>
+<ul>
+  <li><strong>Devamsızlık:</strong> üstteki şeritten haftayı/tarihi seçin (girilen haftalar ✓ ile işaretlenir, tatiller soluktur). <em>Ders yapıldı</em> anahtarını açın ve öğrencilerin işaretlerini girin.</li>
+  <li><strong>Takvim:</strong> üstteki hafta şeridinden günü seçin; o günün dersleri ve <em>Yoklama Al</em> düğmesi görünür, altında yaklaşan resmî tatiller listelenir. Oklarla aylar arasında gezilir.</li>
+</ul>
+
+<h2 id="m-profil">Telefon: profil ve ayarlar</h2>
+<div class="telefonlar">
+  <figure><img src="img/mobil-profil.png" alt="Telefon: profil" loading="lazy"><figcaption>Profil: Sınıflar ve Ayarlar.</figcaption></figure>
+  <figure><img src="img/mobil-siniflar.png" alt="Telefon: sınıflar" loading="lazy"><figcaption>Sınıflar.</figcaption></figure>
+  <figure><img src="img/mobil-ayarlar.png" alt="Telefon: ayarlar" loading="lazy"><figcaption>Ayarlar: okul bilgileri, eşitleme, yedek, güvenlik, görünüm.</figcaption></figure>
+</div>
+<ul>
+  <li><strong>Sınıflar:</strong> öğrenci listeleri, PDF'den liste aktarma ve öğrenci kaydı.</li>
+  <li><strong>Ayarlar:</strong> okul bilgileri, devamsızlık işaretleri, temizlik görevleri, idari tatiller, <em>Bilgisayarla eşitle (QR)</em>, <em>Yedek al</em> / yedek dosyası seçme, <em>Açılışta parola sor</em>, <em>Dosya anahtarını göster</em>, görünüm (karanlık görünüm, ana renk) ve tehlikeli bölge (<em>Tüm verileri sil</em>, <em>Kullanıcıyı sil</em>).</li>
+</ul>
+<div class="not dikkat"><p>Parolasız kullanıcıda veriler şifreli saklanır ama parola sorulmaz: telefonunuzun ekran kilidini açan herkes görebilir. Telefonda öğrenci verisi tutuyorsanız <em>Açılışta parola sor</em>'u açmanız önerilir.</p></div>
+
+<h2 id="m-esitle">Bilgisayarla eşitleme (QR ile)</h2>
+<p>Verilerinizi bilgisayar ile telefon arasında kablo ya da bulut kullanmadan taşıyabilirsiniz. İnternet gerekmez; telefon ve bilgisayar <strong>aynı Wi-Fi ağında</strong> olmalıdır (ya da bilgisayar telefonun erişim noktasına/USB bağlantı paylaşımına bağlanmalıdır).</p>
+<ol class="adim">
+  <li>Bilgisayarda <strong>Ayarlar → Telefonla eşitle → QR kodu göster</strong>'e basın. Ekranda bir QR kodu çıkar ve telefon beklenir.</li>
+  <li>Telefondaki Not Defteri'nde <strong>Profil → Ayarlar → Bilgisayarla eşitle (QR)</strong>'ye basın (ilk açılışta <em>Bilgisayardan QR ile aktar</em>) ve kamerayla bilgisayardaki kodu okutun.</li>
+  <li>Telefon bulununca aktarım yönünü seçin ve onaylayın: bilgisayardan telefona ya da telefondan bilgisayara. Aktarım, hedefteki verilerin yerine geçer; seçtiğiniz yönü dikkatle onaylayın.</li>
+</ol>
+<div class="not"><p>Bulunamazsa iki cihazın aynı ağda olduğunu kontrol edin; telefonun erişim noktasına bağlanmayı da deneyebilirsiniz. Bu özellik yalnız USB programında (başlatıcı programda) vardır. İsterseniz yedek zip dosyasıyla da veri taşıyabilirsiniz.</p></div>
+
+<h2 id="sss">Sık sorulanlar</h2>
+<h3>Program açılmıyor ya da boş pencere geliyor.</h3>
+<p>Bilgisayarda Edge, Chrome, Chromium veya Brave'in güncel bir sürümü olmalı. Hiçbiri yoksa program varsayılan tarayıcıda bir sekme olarak açılır. USB bellekten çalıştırıyorsanız <code>app</code> klasörünün yerinde olduğundan emin olun.</p>
+<h3>Girilen notlar kayboldu mu?</h3>
+<p>Ders ekranında puanlar <span class="dugme">Kaydet</span>'e basınca (ya da dersten ayrılırken sorulduğunda) kaydedilir; "Kaydedilmemiş değişiklikler" etiketi bekleyen değişikliği gösterir. Üstte kırmızı "Kaydedilemedi!" uyarısı çıkarsa USB bellek çıkmış, dolu ya da program kapanmış olabilir; hemen <em>Yedeği indir</em>'i kullanın.</p>
+<h3>2. dönemi açtım, 1. dönem notlarını değiştiremiyorum.</h3>
+<p>2. dönem açıldığında 1. dönem dersleri salt okunur olur. Bu bir güvencedir; notları 2. dönemi açmadan önce tamamlayın.</p>
+<h3>Parolamı unuttum.</h3>
+<p>Giriş ekranında dosya (kurtarma) anahtarıyla yeni parola belirleyebilirsiniz. Anahtar da yoksa veriler kurtarılamaz; bu yüzden anahtarı ve yedekleri saklayın.</p>
+<h3>Bilgisayardaki verileri telefona nasıl alırım?</h3>
+<p>En kolayı <a href="#m-esitle">QR ile eşitleme</a>; ya da Ayarlar → Yedeği indir ile zip alıp telefonda ilk açılışta (ya da Profil → Ayarlar'da) yedek dosyasını seçin.</p>
+<h3>Aşan puanları nasıl bulurum?</h3>
+<p>Aktarımla gelen ya da elle girilen sınır dışı puanlar temrin ekranlarında kırmızı gösterilir; düzenleme ekranının üstündeki uyarı yazısı hangi öğrencilerde olduğunu listeler.</p>
+
+<h2 id="guncelleme">Güncelleme ve sürümler</h2>
+<ul>
+  <li><strong>Bilgisayar (USB):</strong> program internet varsa yeni sürüm olup olmadığına bakar (Ayarlar → Güncelleme: her açılışta, günde bir, haftada bir ya da kapalı). Yeni sürüm varsa sorar; onaylarsanız indirip kendini yeniler ve yeniden açılır. Güncelleme sürerken belleği çıkarmayın; <code>.veri</code> klasörüne dokunulmaz. Elle güncellemek için <a href="https://github.com/selcukterzioglu/not-defteri/releases/latest">son sürümü</a> indirip program dosyalarının üzerine kopyalayın, <code>.veri</code> klasörünü silmeyin.</li>
+  <li><strong>Telefon:</strong> Google Play uygulamayı kendiliğinden günceller; isterseniz Play Store'dan elle de güncelleyebilirsiniz.</li>
+</ul>
+
+<footer>
+  <p>Not Defteri · © 2026 Selçuk Terzioğlu · <a href="https://github.com/selcukterzioglu/not-defteri">GitHub</a> · <a href="../gizlilik/">Gizlilik politikası</a></p>
+  <p>Bu kılavuzdaki ekran görüntüleri uydurma örnek verilerle hazırlanmıştır.</p>
+</footer>
+</main>
+</div>
+</body>
+</html>
