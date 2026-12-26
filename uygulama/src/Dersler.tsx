@@ -202,10 +202,10 @@ function YeniDers({ veri, yil, degistir, ac }: Ozellik & { yil: Yil }) {
     d.yil === yil.ad && d.donem === donem && d.sinifId === secili &&
     d.ad.toLocaleLowerCase('tr') === ad.trim().toLocaleLowerCase('tr'))
   return (
-    <section className="kart dolgu">
-      <h3 className="kart-basligi"><Simge ad="arti" /> Yeni ders ({donem}. dönem)</h3>
-      {!secili ? <p>Önce "Sınıflar" bölümünden bir sınıf ekleyin.</p> : (
-        <form className="alanlar" onSubmit={e => {
+    <details className="kart katlanir">
+      <summary><Simge ad="arti" /> Yeni ders ({donem}. dönem)</summary>
+      {!secili ? <p className="govde">Önce "Sınıflar" bölümünden bir sınıf ekleyin.</p> : (
+        <form className="alanlar govde" onSubmit={e => {
           e.preventDefault()
           const id = yeniId()
           degistir(v => void v.dersler.push({ id, yil: yil.ad, donem, sinifId: secili, ad: ad.trim(), gun, planId, ...secenek, temrinler: [], notlar: {}, kayitlar: {} }))
@@ -235,6 +235,6 @@ function YeniDers({ veri, yil, degistir, ac }: Ozellik & { yil: Yil }) {
           {ayni && <span className="uyari">Bu ders zaten var.</span>}
         </form>
       )}
-    </section>
+    </details>
   )
 }

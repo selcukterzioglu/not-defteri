@@ -249,7 +249,7 @@ textarea.yapistir { display: block; width: 100%; margin-bottom: .7rem; backgroun
 .durum.tamamlandi { border-color: var(--yesil-kenar); background: var(--yesil-soft); color: var(--yesil); }
 .ozet-kartlari { display: flex; gap: .75rem; }
 .ozet-kart { display: flex; flex-direction: column; gap: .35rem; min-width: 4.5rem; padding: .65rem .9rem; border: 1px solid var(--cizgi); border-radius: .7rem; background: var(--kart); }
-.ozet-kart small { color: var(--soluk); font-size: .68rem; text-transform: uppercase; letter-spacing: .04em; }
+.ozet-kart small { color: var(--soluk); font-size: .75rem; }
 .ozet-kart strong { font-size: 1.15rem; }
 .ozet-kart.gecen strong { color: var(--yesil); }
 .ozet-kart.kalan strong { color: var(--kirmizi); }
@@ -310,14 +310,14 @@ input[type=file] { padding: 0; border: 0; background: none; }
 .satir.ara.cizgili { margin-top: .9rem; padding-top: .9rem; }
 
 /* Dönem grupları ve arşiv */
-.grup-basligi { margin: 0 0 .7rem; color: var(--yazi-2); font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; }
+.grup-basligi { margin: 0 0 .7rem; color: var(--yazi-2); font-size: .8rem; }
 .yil-basligi { margin: 0 0 .9rem; padding-bottom: .5rem; border-bottom: 1px solid var(--cizgi); font-size: 1.15rem; }
 .form-notu { flex-basis: 100%; }
 
 /* Ayrılan öğrenciler, yıl adımları */
 .tablo tr.ayrilan td { background: var(--zemin-2); color: var(--soluk-2); }
 .tablo tr.ayrilan .avatar { filter: grayscale(1); opacity: .6; }
-.tablo .ayrilan-basligi th { padding-top: .9rem; border-top: 2px solid var(--cizgi); color: var(--soluk); font-size: .72rem; letter-spacing: .06em; text-align: left; text-transform: uppercase; }
+.tablo .ayrilan-basligi th { padding-top: .9rem; border-top: 2px solid var(--cizgi); color: var(--soluk); font-size: .72rem; text-align: left; }
 small.ayrildi { display: block; margin-left: 2.35rem; color: var(--kirmizi); font-size: .7rem; font-weight: 500; }
 .bep-isareti { display: inline-block; width: .4rem; height: .4rem; margin-left: .45rem; border-radius: 50%; background: currentColor; vertical-align: middle; }
 .bep-basligi { margin-top: 1.5rem; }
@@ -362,7 +362,7 @@ small.ayrildi { display: block; margin-left: 2.35rem; color: var(--kirmizi); fon
 .tablo tbody tr > [data-imlec], .tablo tbody tr > [data-imlec] .ad-dugmesi { color: var(--vurgu-yazi) !important; }
 .tablo tbody tr > td.ad[data-imlec] { box-shadow: inset 3px 0 0 var(--vurgu); }
 .tablo thead th[data-imlec] { background: var(--vurgu) !important; }
-.tablo thead th[data-imlec], .tablo thead th[data-imlec] :is(button, span, small) { color: var(--vurgu-ustu) !important; }
+.tablo thead th[data-imlec], .tablo thead th[data-imlec] :is(span, small) { color: var(--vurgu-ustu) !important; }
 .ayrilan-basligi th span { position: sticky; left: .6rem; }
 .devam-tablo .avatar { display: none; }
 .devam-tablo small.ayrildi { margin-left: 0; }
@@ -381,7 +381,7 @@ small.ayrildi { display: block; margin-left: 2.35rem; color: var(--kirmizi); fon
 .tablo.devam-tablo .tatil.ara { background: var(--yesil-soft); color: var(--yesil); }
 .tablo.devam-tablo .tatil.idari { background: var(--turuncu-soft); color: var(--turuncu); }
 .tablo.devam-tablo td.tatil { padding: .4rem 0; text-align: center; }
-.devam-tablo td.tatil span { display: inline-block; writing-mode: vertical-rl; transform: rotate(180deg); font-size: .72rem; font-weight: 700; letter-spacing: .12em; white-space: nowrap; }
+.devam-tablo td.tatil span { display: inline-block; writing-mode: vertical-rl; transform: rotate(180deg); font-size: .72rem; font-weight: 700; white-space: nowrap; }
 /* Başlık satırı üstte kalan, altında kaydırma çubuğu olan çizelge */
 .sabit-cerceve { margin-bottom: 1rem; }
 .sabit-cerceve .sabit-kutu { margin: 0; }
@@ -502,7 +502,7 @@ button.geri-dugmesi { border-color: transparent; background: #d70015; color: #ff
 .sekmeler button.secili .simge { color: var(--vurgu-yazi); }
 .kart, .arac-cubugu, .kod-karti { border-radius: 1rem; box-shadow: var(--golge); }
 .baslik h1, .sayfa-basligi h1 { font-size: 1.65rem; letter-spacing: -.022em; }
-.ayar-dugmesi { margin-left: auto; padding: .65rem 1.1rem; border-color: transparent; background: var(--vurgu); color: var(--vurgu-ustu); font-size: .9rem; font-weight: 600; box-shadow: 0 2px 8px var(--vurgu-golge); }
+.ayar-dugmesi { margin-left: auto; padding: .5rem 1rem; background: var(--kart); color: var(--yazi-2); font-size: .875rem; font-weight: 500; }
 .avatar { display: inline-grid; place-items: center; width: 1.75rem; height: 1.75rem; margin-right: .6rem; border-radius: 50%; background: var(--segment); color: var(--yazi-2); font-size: .65rem; font-weight: 700; vertical-align: middle; }
 .rozet { display: inline-block; min-width: 2.5rem; padding: .3rem .4rem; color: var(--yesil); font-weight: 700; font-variant-numeric: tabular-nums; }
 .rozet.dusuk { color: var(--kirmizi); }
@@ -528,7 +528,7 @@ th.yazili button, .tablo th.temrin button { border-color: transparent; backgroun
 .kenar .kenar-dersler { flex: 1; min-height: 0; overflow-y: auto; gap: 1rem; padding-top: 1rem; border-top: 1px solid var(--cizgi); }
 .kenar .kenar-dersler button { gap: .5rem; padding-inline: .5rem; font-size: .8rem; }
 .kenar-dersler > div { display: flex; flex-direction: column; gap: .8rem; }
-.kenar-dersler h2 { margin: 0 0 .3rem; padding: 0 .55rem; color: var(--soluk-2); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; }
+.kenar-dersler h2 { margin: 0 0 .3rem; padding: 0 .55rem; color: var(--soluk-2); font-size: .75rem; }
 .kenar-dersler p { margin: 0 .55rem; color: var(--soluk); font-size: .8rem; }
 .kenar-dersler p.kenar-yil { color: var(--yazi); font-size: .78rem; font-weight: 600; }
 .kenar-sinif { flex: none; min-width: 2.6rem; padding: .1rem .35rem; border-radius: .35rem; background: var(--segment); color: var(--yazi-2); font-size: .7rem; font-weight: 700; text-align: center; }
@@ -1032,7 +1032,7 @@ video.kamera { display: block; width: 100%; max-height: 60vh; margin-bottom: .7r
 /* Sağdaki dosya düğmeleri soldaki seçim kutusu ve düğmelerle aynı hizada */
 .olcut-dosya { align-self: flex-end; align-items: stretch; margin: 0; }
 .olcut-turu select, .olcut-turu > button, .olcut-dosya > * { box-sizing: border-box; height: 2.25rem; }
-.olcut-adi { max-width: 24rem; margin-bottom: .8rem; }
+label.olcut-adi { max-width: 24rem; margin-bottom: .8rem; }
 .olcut-uyarisi { display: flex; align-items: center; gap: .5rem; padding: .55rem .8rem; border: 1px solid var(--kirmizi-kenar); border-radius: .6rem; background: var(--kirmizi-soft); color: var(--kirmizi); }
 
 /* Temrin başlıkları: düzenle düğmeleri aynı hizada, altta */
