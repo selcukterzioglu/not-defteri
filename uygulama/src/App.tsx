@@ -1,5 +1,5 @@
 import { onayIste } from './ileti'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Ayarlar } from './Ayarlar'
 import { Arsiv, Dersler } from './Dersler'
 import { HaftalikCizelge } from './HaftalikCizelge'
@@ -15,9 +15,11 @@ import { birinciDonemDersi, donemKilidi, kilitleriKoru, kilitliMi, sekmeAcik } f
 import { temrinDevamsizlari } from './devam'
 import { DersAyarlari } from './DersAyarlari'
 import { NotPaylasim } from './NotPaylasim'
-import { arsivde, numarayaGore } from './yil'
+import { arsivde, guncelYil, numarayaGore } from './yil'
 import type { Veri } from './model'
 import { Notlar } from './Notlar'
+import { GenelBakis } from './GenelBakis'
+import { UstPanel } from './UstPanel'
 import { OzetKartlari, ProfilAc } from './arayuz'
 import { Profil } from './Profil'
 import { OgretmenBaglami, TamEkranBaglami, YerlerBaglami } from './yerler'
@@ -31,6 +33,7 @@ import { PlanDugmesi, YillikPlan } from './YillikPlan'
 import { projeliOgrenciler, projeleriNotlara } from './proje'
 import { Projeler } from './Projeler'
 import { yedekIndir } from './yedekIndir'
+import { yolOku, yolMetni, yolYaz, type Yol } from './yol'
 
 type Sekme = (typeof SEKMELER)[number][0]
 type Sayfa = AnaSayfa | { dersId: string }
@@ -38,8 +41,16 @@ const SEKMELER = [['devam', 'Devamsızlık', 'liste'], ['notlar', 'Notlar', 'tab
 
 export function App({ oturum, cikis, kapat }: { oturum: Oturum; cikis: () => void; kapat?: () => void }) {
   const [veri, setVeri] = useState<Veri>(oturum.veri)
-  const [sayfa, setSayfa] = useState<Sayfa>('dersler')
-  const [secilenSekme, setSekme] = useState<Sekme>('notlar')
+  const [sayfa, setSayfa] = useState<Sayfa>(() => {
+    const yol = yolOku(location.hash, veri.dersler)
+    return 'sayfa' in yol ? yol.sayfa : { dersId: yol.dersId }
+  })
+  const [yeniDersIstegi, setYeniDersIstegi] = useState(0)
+  const [secilenSekme, setSekme] = useState<Sekme>(() => {
+    const yol = yolOku(location.hash, veri.dersler)
+    return 'sayfa' in yol ? 'notlar' : yol.sekme
+  })
+  const ilkYol = useRef(true)
   const [tamEkranYeri, setTamEkranYeri] = useState<string>()
   const [planId, setPlanId] = useState<string>()
   const [profilId, setProfilId] = useState<string>()
@@ -59,6 +70,7 @@ export function App({ oturum, cikis, kapat }: { oturum: Oturum; cikis: () => voi
       return numarayaGore(kilitleriKoru(eski, yeni))
     })
   }, [])
+  const yil = guncelYil(veri)
   const [kayit, setKayit] = useState({ bekliyor: false, hata: false })
   const [yazici] = useState(() => kaydedici<Veri>(async v => {
     await veriYaz(oturum.id, v, oturum.kilit)
@@ -76,6 +88,11 @@ export function App({ oturum, cikis, kapat }: { oturum: Oturum; cikis: () => voi
     window.addEventListener('beforeunload', uyar)
     return () => window.removeEventListener('beforeunload', uyar)
   }, [yazilmamis])
+  async function yeniDersAc() {
+    if (!await ayrilabilir()) return
+    if (yil && yil.donem > 0) setYeniDersIstegi(x => x + 1)
+    setSayfa('dersler')
+  }
   async function ayril(sonra: () => void) {
     if (!await ayrilabilir()) return
     if (await yazici.bitir() || await onayIste('Son değişiklikler kaydedilemedi; çıkarsanız kaybolur. Yine de çıkılsın mı?', { evet: 'Yine de çık', tehlike: true })) sonra()
@@ -88,6 +105,29 @@ export function App({ oturum, cikis, kapat }: { oturum: Oturum; cikis: () => voi
   const gorunur = (s: Sekme) => !ders || s === 'notlar' || s === 'performans' || sekmeAcik(ders, s)
   // Seçili sekme bu derste kapalıysa Notlar gösterilir; diğer derse geçince seçim geri gelir
   const sekme = gorunur(secilenSekme) ? secilenSekme : 'notlar'
+
+  // Sayfa, ders ve sekme durumunu adres çubuğuna yansıt.
+  useEffect(() => {
+    const yol: Yol = ders ? { dersId: ders.id, sekme } : { sayfa: typeof sayfa === 'string' ? sayfa : 'dersler' }
+    if (location.hash !== yolMetni(yol)) yolYaz(yol, ilkYol.current ? 'replace' : 'push')
+    ilkYol.current = false
+  }, [ders?.id, sayfa, sekme])
+
+  // Tarayıcının geri/ileri düğmeleri URL'deki duruma döner.
+  useEffect(() => {
+    const dinle = () => {
+      const hedef = yolOku(location.hash, veri.dersler)
+      const mevcut: Yol = ders ? { dersId: ders.id, sekme } : { sayfa: typeof sayfa === 'string' ? sayfa : 'dersler' }
+      if (yolMetni(hedef) === yolMetni(mevcut)) return
+      void (async () => {
+        if (!await ayrilabilir()) { yolYaz(mevcut, 'push'); return }
+        if ('sayfa' in hedef) setSayfa(hedef.sayfa)
+        else { setSekme(hedef.sekme); setSayfa({ dersId: hedef.dersId }) }
+      })()
+    }
+    window.addEventListener('popstate', dinle)
+    return () => window.removeEventListener('popstate', dinle)
+  }, [ders?.id, secilenSekme, sayfa, sekme, veri.dersler])
   const sekmeAc = async (hedef: Sekme) => { if (hedef !== sekme && await ayrilabilir()) setSekme(hedef) }
   // Tam ekran yalnız açıldığı dersin açıldığı sekmesinde geçerlidir
   const ekranYeri = `${ders?.id} ${sekme}`
@@ -104,10 +144,12 @@ export function App({ oturum, cikis, kapat }: { oturum: Oturum; cikis: () => voi
 
   return (
     <div className="kabuk">
+      <a className="atla-baglantisi yazdirma-disi" href="#ana-icerik" onClick={e => { e.preventDefault(); document.getElementById('ana-icerik')?.focus() }}>İçeriğe geç</a>
       <Karsilama />
-      <KenarMenu veri={veri} sayfa={typeof sayfa === 'string' ? sayfa : arsivDersi ? 'arsiv' : undefined} dersId={ders?.id} git={git} dersAc={dersAc} cikis={() => void ayril(cikis)} kapat={kapat && (() => void ayril(kapat))} />
+      <KenarMenu veri={veri} sayfa={typeof sayfa === 'string' ? sayfa : arsivDersi ? 'arsiv' : 'dersler'} dersId={ders?.id} git={git} dersAc={dersAc} cikis={() => void ayril(cikis)} kapat={kapat && (() => void ayril(kapat))} yeniDers={() => void yeniDersAc()} />
       <ProfilAc.Provider value={setProfilId}>
       <div className="icerik">
+      <UstPanel veri={veri} kilit={oturum.kilit} git={git} dersAc={dersAc} yeniDers={() => void yeniDersAc()} />
       {kayit.hata && (
         <div className="kayit-hatasi yazdirma-disi" role="alert">
           <Simge ad="uyari" />
@@ -115,7 +157,7 @@ export function App({ oturum, cikis, kapat }: { oturum: Oturum; cikis: () => voi
           <button className="kaydet" onClick={() => void yedekIndir(veri, oturum.kilit)}><Simge ad="indir" /> Yedeği indir</button>
         </div>
       )}
-      <main>
+      <main id="ana-icerik" tabIndex={-1}>
         {ders && sinif ? (
           <>
             <div className="ders-basligi yazdirma-disi">
@@ -148,9 +190,9 @@ export function App({ oturum, cikis, kapat }: { oturum: Oturum; cikis: () => voi
               {sekme === 'notlar' ? <div ref={setOzetYeri} /> : <OzetKartlari ders={ders} sinif={sinif} />}
             </div>
             <div className="arac-cubugu yazdirma-disi">
-              <div className="sekmeler">
+              <div className="sekmeler" role="group" aria-label="Ders bölümleri">
                 {SEKMELER.filter(([hedef]) => gorunur(hedef)).map(([hedef, ad, simge]) => (
-                  <button key={hedef} className={sekme === hedef ? 'secili' : ''} onClick={() => sekmeAc(hedef)}><Simge ad={simge} /> {ad}</button>
+                  <button key={hedef} className={sekme === hedef ? 'secili' : ''} aria-pressed={sekme === hedef} onClick={() => sekmeAc(hedef)}><Simge ad={simge} /> {ad}</button>
                 ))}
               </div>
               <div className="tam-yeri" ref={setTamBaslikYeri} />
@@ -185,6 +227,8 @@ export function App({ oturum, cikis, kapat }: { oturum: Oturum; cikis: () => voi
             </TamEkranBaglami.Provider>
             </OgretmenBaglami.Provider>
           </>
+        ) : sayfa === 'genel' ? (
+          <GenelBakis veri={veri} git={git} dersAc={dersiAc} />
         ) : sayfa === 'siniflar' ? (
           <Siniflar veri={veri} degistir={degistir} />
         ) : sayfa === 'plan' ? (
@@ -198,7 +242,7 @@ export function App({ oturum, cikis, kapat }: { oturum: Oturum; cikis: () => voi
         ) : sayfa === 'arsiv' ? (
           <Arsiv veri={veri} degistir={degistir} ac={dersiAc} />
         ) : (
-          <Dersler veri={veri} degistir={degistir} ac={dersiAc} siniflaraGit={() => git('siniflar')} planaGit={() => git('plan')} />
+          <Dersler veri={veri} degistir={degistir} ac={dersiAc} siniflaraGit={() => git('siniflar')} planaGit={() => git('plan')} yeniDers={yeniDersIstegi} yeniDersKullanildi={() => setYeniDersIstegi(0)} />
         )}
       </main>
       </div>

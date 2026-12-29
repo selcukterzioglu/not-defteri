@@ -1,5 +1,5 @@
 import { onayIste } from './ileti'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { donemKilidi, kilitliMi, sekmeAcik, sekmeIsaretle, type SekmeSecenekleri, takvimYili, yilGecerli, yillaraGore } from './hesap'
 import { eskiyenDuzeltmeler } from './koordinator'
 import { yeniId, type Ders, type Veri, type Yil } from './model'
@@ -24,7 +24,7 @@ function DersKartlari({ dersler, veri, degistir, ac }: Ozellik & { dersler: Ders
         const neden = d.bendeDegil ? 'bu ders bende değil' : donemKilidi(veri.dersler, d) ? 'salt okunur' : ''
         return (
           <li key={d.id} className="kart dolgu">
-            <div className="satir ara"><span><span className="cip">{sinifAdi}</span>{d.mesem && <> <span className="cip sari">MESEM</span></>}{d.kultur && <> <span className="cip yesil">Kültür</span></>}</span><small>{d.yil} · {d.donem}. dönem</small></div>
+            <div className="satir ara"><span><span className="cip">{sinifAdi}</span>{d.mesem && <> <span className="cip sari">MESEM</span></>}{d.kultur && <> <span className="cip yesil">Kültür</span></>}</span><small title={`${d.yil} · ${d.donem}. dönem`}>{d.donem}. dönem</small></div>
             <h3>{d.ad}</h3>
             <p>{sonDersGunu(d) ? `${GUNLER[sonDersGunu(d)! - 1]} · ` : ''}{ogrenci} öğrenci{sekmeAcik(d, 'temrinler') && ` · ${d.temrinler.length} temrin`}{kilitli && <> · <Simge ad="kilit" /> {neden}</>}</p>
             <div className="alt">
@@ -60,7 +60,7 @@ export function Arsiv({ veri, degistir, ac }: Ozellik) {
   )
 }
 
-export function Dersler({ veri, degistir, ac, siniflaraGit, planaGit }: Ozellik & { siniflaraGit: () => void; planaGit: () => void }) {
+export function Dersler({ veri, degistir, ac, siniflaraGit, planaGit, yeniDers, yeniDersKullanildi }: Ozellik & { siniflaraGit: () => void; planaGit: () => void; yeniDers?: number; yeniDersKullanildi?: () => void }) {
   const yil = guncelYil(veri)
 
   if (!yil) {
@@ -111,12 +111,12 @@ export function Dersler({ veri, degistir, ac, siniflaraGit, planaGit }: Ozellik 
           </section>
         )
       })}
-      {yil.donem > 0 && <YeniDers veri={veri} yil={yil} degistir={degistir} ac={ac} />}
+      {yil.donem > 0 && <YeniDers veri={veri} yil={yil} degistir={degistir} ac={ac} yeniDers={yeniDers} yeniDersKullanildi={yeniDersKullanildi} />}
       {yil.donem === 1 && (
         <section className="kart dolgu">
           <div className="satir ara">
             <div><strong>2. dönem</strong><p className="ipucu">1. dönem dersleri 2. döneme aktarılır.</p></div>
-            <button className="koyu" disabled={!dersler.length} onClick={() =>
+            <button className="ikincil" disabled={!dersler.length} onClick={() =>
               void onayIste('2. dönem açılsın mı? 1. dönem dersleri 2. döneme aktarılır ve 1. dönem kayıtları salt okunur olur.').then(e => e && donemiAc(2))}>
               2. Dönemi aç
             </button>
@@ -142,12 +142,12 @@ function YilAc({ veri, degistir }: { veri: Veri; degistir: Degistir }) {
   return (
     <details className="kart katlanir" open={!guncel}>
       <summary><Simge ad="arti" /> Yeni eğitim öğretim yılı aç</summary>
-      <form className="govde" onSubmit={async e => {
+      <form className="govde" autoComplete="off" onSubmit={async e => {
         e.preventDefault()
         if (!gecerli || t.hata || (guncel && !await onayIste(`${ad.trim()} yılı açılsın mı? ${guncel} dersleri arşive taşınır.`))) return
         degistir(v => void v.yillar.push({ ad: ad.trim(), donem: 0, takvim: t.takvim }))
       }}>
-        <label className="alan">Eğitim öğretim yılı <input value={ad} onChange={e => setAd(e.target.value)} /></label>
+        <label className="alan">Eğitim öğretim yılı <input name="egitimYili" value={ad} onChange={e => setAd(e.target.value)} /></label>
         <TakvimAlanlari deger={t.deger} setDeger={t.setDeger} />
         <div className="satir">
           <button className="kaydet" disabled={!gecerli || !!t.hata}>Yılı aç</button>
@@ -168,7 +168,7 @@ function DonemTarihleri({ veri, yil, degistir }: { veri: Veri; yil: Yil; degisti
   return (
     <details className="kart katlanir" open={acik}>
       <summary>Dönem tarihleri {!yil.takvim && <span className="cip sari">girilmedi</span>}</summary>
-      <form className="govde" onSubmit={async e => {
+      <form className="govde" autoComplete="off" onSubmit={async e => {
         e.preventDefault()
         if (t.hata) return
         const eskiyen = eskiyenDuzeltmeler(veri, yil.ad, t.takvim)
@@ -189,7 +189,8 @@ function DonemTarihleri({ veri, yil, degistir }: { veri: Veri; yil: Yil; degisti
   )
 }
 
-function YeniDers({ veri, yil, degistir, ac }: Ozellik & { yil: Yil }) {
+function YeniDers({ veri, yil, degistir, ac, yeniDers, yeniDersKullanildi }: Ozellik & { yil: Yil; yeniDers?: number; yeniDersKullanildi?: () => void }) {
+  const form = useRef<HTMLDetailsElement>(null)
   const [sinifId, setSinifId] = useState('')
   const [ad, setAd] = useState('')
   const [gun, setGun] = useState(0)
@@ -201,24 +202,32 @@ function YeniDers({ veri, yil, degistir, ac }: Ozellik & { yil: Yil }) {
   const ayni = veri.dersler.some(d =>
     d.yil === yil.ad && d.donem === donem && d.sinifId === secili &&
     d.ad.toLocaleLowerCase('tr') === ad.trim().toLocaleLowerCase('tr'))
+  useEffect(() => {
+    if (!yeniDers || !form.current) return
+    form.current.open = true
+    const yumusak = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    form.current.scrollIntoView({ behavior: yumusak ? 'smooth' : 'auto', block: 'center' })
+    if (window.matchMedia('(pointer: fine)').matches) form.current.querySelector<HTMLInputElement>('input')?.focus({ preventScroll: true })
+    yeniDersKullanildi?.()
+  }, [yeniDers])
   return (
-    <details className="kart katlanir">
+    <details ref={form} className="kart katlanir">
       <summary><Simge ad="arti" /> Yeni ders ({donem}. dönem)</summary>
       {!secili ? <p className="govde">Önce "Sınıflar" bölümünden bir sınıf ekleyin.</p> : (
-        <form className="alanlar govde" onSubmit={e => {
+        <form className="alanlar govde" autoComplete="off" onSubmit={e => {
           e.preventDefault()
           const id = yeniId()
           degistir(v => void v.dersler.push({ id, yil: yil.ad, donem, sinifId: secili, ad: ad.trim(), gun, planId, ...secenek, temrinler: [], notlar: {}, kayitlar: {} }))
           ac(id)
         }}>
           <label className="alan">Sınıf
-            <select value={secili} onChange={e => setSinifId(e.target.value)}>
+            <select name="sinif" value={secili} onChange={e => setSinifId(e.target.value)}>
               {siniflar.map(s => <option key={s.id} value={s.id}>{s.ad}</option>)}
             </select>
           </label>
-          <label className="alan genis-alan">Ders adı <input value={ad} onChange={e => setAd(e.target.value)} required /></label>
+          <label className="alan genis-alan">Ders adı <input name="dersAdi" value={ad} onChange={e => setAd(e.target.value)} required /></label>
           <label className="alan">Ders günü
-            <select value={gun} onChange={e => setGun(Number(e.target.value))}>
+            <select name="dersGunu" value={gun} onChange={e => setGun(Number(e.target.value))}>
               <option value={0} disabled>Seçin</option>
               {GUNLER.map((g, i) => <option key={g} value={i + 1}>{g}</option>)}
             </select>
@@ -232,7 +241,7 @@ function YeniDers({ veri, yil, degistir, ac }: Ozellik & { yil: Yil }) {
               return yeni
             })} />
           <button className="kaydet" disabled={!ad.trim() || !gun || ayni}>Kaydet</button>
-          {ayni && <span className="uyari">Bu ders zaten var.</span>}
+          {ayni && <span className="uyari" role="alert">Bu ders zaten var.</span>}
         </form>
       )}
     </details>

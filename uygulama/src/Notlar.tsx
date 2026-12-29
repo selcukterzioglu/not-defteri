@@ -171,12 +171,12 @@ export function Notlar({ ozetYeri, kilitli, ayarlar, ders: kayitliDers, birinciD
                 {projeli && (
                   <>
                     <td>
-                      <input type="checkbox" aria-label={`${o.ad} proje aldı`} disabled={kapali || sayfadan} title={sayfadan ? 'Projeler sayfasından yürütülüyor' : undefined} checked={!!n.projeAldi}
+                      <input name={`proje-aldi-${o.id}`} type="checkbox" aria-label={`${o.ad} proje aldı`} disabled={kapali || sayfadan} title={sayfadan ? 'Projeler sayfasından yürütülüyor' : undefined} checked={!!n.projeAldi}
                         onChange={e => projeIsaretle(o.id, o.ad, e.target.checked)} />
                     </td>
                     <td className="sol">
                       {n.projeAldi ? (
-                        <input className="proje" aria-label={`${o.ad} proje görevi`} placeholder={kapali ? '' : 'Proje konusu...'} disabled={kapali || sayfadan}
+                        <input className="proje" name={`proje-gorevi-${o.id}`} aria-label={`${o.ad} proje görevi`} placeholder={kapali ? '' : 'Proje konusu…'} disabled={kapali || sayfadan}
                           value={n.projeGorevi ?? ''} onChange={e => kaydet(o.id, 'projeGorevi', e.target.value || undefined)} />
                       ) : <span className="yok">—</span>}
                     </td>

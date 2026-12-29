@@ -35,7 +35,7 @@ function Liste({ veri, yil, degistir }: { veri: Veri; yil: Yil; degistir: Degist
 
   return (
     <>
-      <form className="alanlar" onSubmit={async e => {
+      <form className="alanlar" autoComplete="off" onSubmit={async e => {
         e.preventDefault()
         if (!tarih || hata) return
         const sayi = kayitliDers(veri, yil.ad, tarih)
@@ -44,8 +44,8 @@ function Liste({ veri, yil, degistir }: { veri: Veri; yil: Yil; degistir: Degist
         setTarih('')
         setAciklama('')
       }}>
-        <label className="alan">Tatil günü <input type="date" value={tarih} onChange={e => setTarih(e.target.value)} /></label>
-        <label className="alan genis-alan">Açıklama (isteğe bağlı) <input value={aciklama} placeholder="Örn. Kar tatili" onChange={e => setAciklama(e.target.value)} /></label>
+        <label className="alan">Tatil günü <input name="tatil-gunu" type="date" value={tarih} onChange={e => setTarih(e.target.value)} /></label>
+        <label className="alan genis-alan">Açıklama (isteğe bağlı) <input name="tatil-aciklamasi" value={aciklama} placeholder="Örn. Kar tatili" onChange={e => setAciklama(e.target.value)} /></label>
         <button className="ekle" disabled={!tarih || !!hata}><Simge ad="arti" /> Tatil ekle</button>
         {hata && <span className="uyari form-notu">{hata}</span>}
       </form>

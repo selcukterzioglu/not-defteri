@@ -28,7 +28,7 @@ export function Kok() {
   if (kapandi) {
     return (
       <main className="baska-sekme">
-        <section className="kart dolgu"><h1>Not Defteri kapandı</h1><p>Bu pencereyi kapatabilir, USB belleği "güvenle kaldır" ile çıkarabilirsiniz.</p></section>
+        <section className="kart dolgu"><h1>Not Defteri kapandı</h1><p>Bu pencereyi kapatabilir, USB belleği “güvenle kaldır” ile çıkarabilirsiniz.</p></section>
       </main>
     )
   }

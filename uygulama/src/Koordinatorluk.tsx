@@ -48,7 +48,7 @@ function YilSayfasi({ veri, yil, degistir }: { veri: Veri; yil: Yil; degistir: D
     if (!yeni || !sayi) {
       return setAktarma({ tamam: false, metin: `"${dosya.name}" içinde yıllık plan okunamadı. Dosyada AY, HAFTA ve Planlanan Faaliyetler sütunlu bir tablo olmalı; PDF'te tablo çizgileri bulunmalı (taranmış belge okunamaz). Plan değiştirilmedi.` })
     }
-    if (!await onayIste(`"${dosya.name}" dosyasından ${sayi} haftalık plan okundu. ${plan ? 'Mevcut planın yerine geçsin mi?' : 'Plan yüklensin mi?'}`)) return
+    if (!await onayIste(`“${dosya.name}” dosyasından ${sayi} haftalık plan okundu. ${plan ? 'Mevcut planın yerine geçsin mi?' : 'Plan yüklensin mi?'}`)) return
     t.degistir(x => void (x.plan = yeni))
     setAktarma({ tamam: true, metin: `✓ ${sayi} hafta okundu. Aşağıdan kontrol edip Kaydet'e basın.` })
   }
@@ -95,7 +95,7 @@ function YilSayfasi({ veri, yil, degistir }: { veri: Veri; yil: Yil; degistir: D
                   const ad = z.isletme || `${i + 1}. satır`
                   return (
                     <tr key={z.id}>
-                      <td className="sol isletme"><input aria-label={`${i + 1}. satır işletme adı`} value={z.isletme} autoFocus={!z.isletme} onChange={e => alanDegistir(z.id, { isletme: e.target.value })} /></td>
+                      <td className="sol isletme"><input aria-label={`${i + 1}. satır işletme adı`} value={z.isletme} onChange={e => alanDegistir(z.id, { isletme: e.target.value })} /></td>
                       <td>
                         <select aria-label={`${ad} günü`} value={z.gun} onChange={e => alanDegistir(z.id, { gun: Number(e.target.value) })}>
                           {GUNLER.map((g, n) => <option key={g} value={n + 1}>{g}</option>)}
@@ -169,7 +169,7 @@ function AySecimi({ planVar, yil, sec, kapat }: { planVar: boolean; yil: Yil; se
   useEffect(() => pencere.current?.showModal(), [])
   return (
     <dialog ref={pencere} className="pencere" onClose={kapat} aria-labelledby="ay-secimi">
-      <form className="pencere-ic" onSubmit={e => { e.preventDefault(); sec(ay) }}>
+      <form className="pencere-ic" autoComplete="off" onSubmit={e => { e.preventDefault(); sec(ay) }}>
         <header><h2 id="ay-secimi">Aylık rapor</h2><button type="button" aria-label="Kapat" onClick={kapat}>✕</button></header>
         <div className="pencere-govde">
           <label className="alan">Hangi ayın raporu hazırlansın?

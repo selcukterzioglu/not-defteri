@@ -20,9 +20,9 @@ interface Ozellik { kilitli: boolean; veri: Veri; ders: Ders; sinif: Sinif; degi
 export function Performans(p: Ozellik) {
   const [tur, setTur] = useState<PerfTuru>('dersIci')
   const sekmeler = (
-    <div className="sekmeler">
+    <div className="sekmeler" role="group" aria-label="Performans türü">
       {TURLER.map(([t, ad]) => (
-        <button key={t} className={t === tur ? 'secili' : ''} onClick={async () => { if (t !== tur && await ayrilabilir()) setTur(t) }}>
+        <button key={t} className={t === tur ? 'secili' : ''} aria-pressed={t === tur} onClick={async () => { if (t !== tur && await ayrilabilir()) setTur(t) }}>
           Performans: {ad}
         </button>
       ))}

@@ -23,6 +23,15 @@ const parolaHatasi = (parola: string, tekrar: string) => parolaKurali(parola) ||
 type Acik = { tur: 'yeni' } | { tur: 'yedek' } | { tur: 'sartlar' } | { tur: 'parola' | 'anahtar' | 'sil'; profil: Profil }
   | { tur: 'bozuk'; profil: Profil; hata: BozukDosya }
 
+function GirisMarkasi() {
+  return (
+    <div className="giris-marka">
+      <span><Simge ad="defter" /></span>
+      <div><strong translate="no">Not Defteri</strong><small>Öğretmen panosu</small></div>
+    </div>
+  )
+}
+
 export function Giris({ gir, kapat }: { gir: (o: Oturum) => void; kapat?: () => void }) {
   const [liste, setListe] = useState<Profil[]>()
   const [okunamadi, setOkunamadi] = useState<unknown>()
@@ -62,6 +71,7 @@ export function Giris({ gir, kapat }: { gir: (o: Oturum) => void; kapat?: () => 
   if (okunamadi || yeni || !liste) {
     return (
       <main className="giris">
+        <GirisMarkasi />
         {okunamadi instanceof BozukDosya ? (
           <section className="kart dolgu giris-kutu">
             <h1>Kayıtlar okunamadı</h1>
@@ -80,6 +90,7 @@ export function Giris({ gir, kapat }: { gir: (o: Oturum) => void; kapat?: () => 
 
   return (
     <main className="giris">
+      <GirisMarkasi />
       <h1>{liste.length ? 'Kim giriş yapıyor?' : 'Not Defteri\'ne hoş geldiniz'}</h1>
       <p className="giris-aciklama">{liste.length ? 'Devam etmek için profilinizi seçin veya yeni bir öğretmen hesabı ekleyin.' : 'Başlamak için bir öğretmen hesabı ekleyin ya da yedeğinizden oturum açın.'}</p>
       <ul className="profiller">
@@ -152,7 +163,7 @@ function YeniKullanici({ liste, sifreliAcildi }: { liste: Profil[]; sifreliAcild
   const hazir = sifrelenebilir && !!ad.trim() && !ayni && sifreli !== undefined && !hata && !suruyor
 
   return (
-    <form className="giris-formu" onSubmit={async e => {
+    <form className="giris-formu" autoComplete="off" onSubmit={async e => {
       e.preventDefault()
       if (!hazir) return
       setSuruyor(true)
@@ -164,8 +175,8 @@ function YeniKullanici({ liste, sifreliAcildi }: { liste: Profil[]; sifreliAcild
         setSuruyor(false)
       }
     }}>
-      <label className="alan">Ad Soyad <input value={ad} onChange={e => setAd(e.target.value)} required data-odak autoFocus autoComplete="off" /></label>
-      <label className="alan">Okul adı (isteğe bağlı) <input value={okul} onChange={e => setOkul(e.target.value)} autoComplete="off" /></label>
+      <label className="alan">Ad Soyad <input name="ad" value={ad} onChange={e => setAd(e.target.value)} required data-odak autoComplete="off" /></label>
+      <label className="alan">Okul adı (isteğe bağlı) <input name="okul" value={okul} onChange={e => setOkul(e.target.value)} autoComplete="off" /></label>
       <fieldset className="giris-bicimi">
         <legend>Giriş biçimi</legend>
         <label className="secim-satiri">
@@ -179,13 +190,13 @@ function YeniKullanici({ liste, sifreliAcildi }: { liste: Profil[]; sifreliAcild
       </fieldset>
       {sifreli && (
         <>
-          <label className="alan">Parola <input type="password" value={parola} onChange={e => setParola(e.target.value)} autoComplete="new-password" /></label>
-          <label className="alan">Parola (tekrar) <input type="password" value={tekrar} onChange={e => setTekrar(e.target.value)} autoComplete="new-password" /></label>
+          <label className="alan">Parola <input name="parola" type="password" value={parola} onChange={e => setParola(e.target.value)} autoComplete="new-password" /></label>
+          <label className="alan">Parola (tekrar) <input name="parola-tekrar" type="password" value={tekrar} onChange={e => setTekrar(e.target.value)} autoComplete="new-password" /></label>
           <ParolaOlcutleri parola={parola} tekrar={tekrar} />
         </>
       )}
       {!sifrelenebilir && <p className="uyari">Bu adreste şifreleme çalışmıyor; uygulamayı programdan ya da localhost adresinden açın.</p>}
-      {ayni && <p className="uyari">Bu adla bir kullanıcı var; listeden seçin.</p>}
+      {ayni && <p className="uyari" role="alert">Bu adla bir kullanıcı var; listeden seçin.</p>}
       <button className="kaydet" disabled={!hazir}>{suruyor ? 'Oluşturuluyor…' : 'Kullanıcı oluştur'}</button>
     </form>
   )
@@ -233,11 +244,11 @@ function ParolaGirisi({ profil, gir }: { profil: Profil; gir: (o: Oturum) => voi
     }}>
       {bozuk && <BozukUyarisi hata={bozuk} acildi={() => { setBozuk(undefined); setHata('Yedek açıldı. Yeniden giriş yapın.') }} />}
       {unuttum && (
-        <label className="alan">Kurtarma anahtarı <input value={kurtarma} onChange={e => setKurtarma(e.target.value)} required data-odak autoFocus autoComplete="off" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" /></label>
+        <label className="alan">Kurtarma anahtarı <input name="kurtarma" value={kurtarma} onChange={e => setKurtarma(e.target.value)} required data-odak autoComplete="off" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" /></label>
       )}
       {!unuttum && <p className="ipucu">{profil.ad} için parolayı girin:</p>}
-      <input type="password" aria-label={unuttum ? 'Yeni parola' : 'Parola'} placeholder={unuttum ? 'Yeni parola…' : 'Parola…'} value={parola} onChange={e => setParola(e.target.value)} required data-odak autoFocus={!unuttum} autoComplete={unuttum ? 'new-password' : 'current-password'} />
-      {unuttum && <label className="alan">Yeni parola (tekrar) <input type="password" value={tekrar} onChange={e => setTekrar(e.target.value)} required autoComplete="new-password" /></label>}
+      <input name="parola" type="password" aria-label={unuttum ? 'Yeni parola' : 'Parola'} placeholder={unuttum ? 'Yeni parola…' : 'Parola…'} value={parola} onChange={e => setParola(e.target.value)} required data-odak autoComplete={unuttum ? 'new-password' : 'current-password'} />
+      {unuttum && <label className="alan">Yeni parola (tekrar) <input name="parola-tekrar" type="password" value={tekrar} onChange={e => setTekrar(e.target.value)} required autoComplete="new-password" /></label>}
       {unuttum && <ParolaOlcutleri parola={parola} tekrar={tekrar} />}
       {hata && <p className="uyari" role="alert">{hata}</p>}
       <button className="kaydet" disabled={suruyor}>{suruyor ? 'Açılıyor…' : unuttum ? 'Parolayı yenile ve gir' : 'Giriş yap'}</button>
@@ -268,7 +279,7 @@ function AnahtarGirisi({ profil, gir }: { profil: Profil; gir: (o: Oturum) => vo
     }}>
       {bozuk && <BozukUyarisi hata={bozuk} acildi={() => { setBozuk(undefined); setHata('Yedek açıldı. Yeniden giriş yapın.') }} />}
       <p>Bu kullanıcının saklı anahtarı bulunamadı. Dosya anahtarını bir kez yazın.</p>
-      <label className="alan">Dosya anahtarı <input value={anahtar} onChange={e => setAnahtar(e.target.value)} required data-odak autoFocus autoComplete="off" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" /></label>
+      <label className="alan">Dosya anahtarı <input name="anahtar" value={anahtar} onChange={e => setAnahtar(e.target.value)} required data-odak autoComplete="off" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" /></label>
       {hata && <p className="uyari" role="alert">{hata}</p>}
       <button className="kaydet" disabled={suruyor}>{suruyor ? 'Açılıyor…' : 'Giriş yap'}</button>
     </form>
@@ -314,13 +325,13 @@ function YedektenAc({ gir, sifreliAcildi }: { gir: (o: Oturum) => void; sifreliA
       setSuruyor(false)
     }}>
       <p className="ipucu">Yedek dosyasındaki tüm veriler yeni bir kullanıcı olarak açılır; listedeki kullanıcılar değişmez.</p>
-      <label className="alan">Yedek dosyası (.zip ya da .json) <input type="file" accept=".zip,.json" required onChange={e => { setDosya(e.target.files?.[0]); sifirla() }} /></label>
-      <label className="alan">Dosya anahtarı ya da parola <input type="password" value={sir} onChange={e => { setSir(e.target.value); sifirla() }} autoComplete="off" /></label>
+      <label className="alan">Yedek dosyası (.zip ya da .json) <input name="yedek-dosyasi" type="file" accept=".zip,.json" required onChange={e => { setDosya(e.target.files?.[0]); sifirla() }} /></label>
+      <label className="alan">Dosya anahtarı ya da parola <input name="yedek-parola" type="password" value={sir} onChange={e => { setSir(e.target.value); sifirla() }} autoComplete="off" /></label>
       {parolaGerek && (
         <>
           <p>Bu yedek parolalı bir kullanıcıya ait. Yeni parola belirleyin.</p>
-          <label className="alan">Yeni parola <input type="password" value={parola} onChange={e => setParola(e.target.value)} data-odak autoFocus autoComplete="new-password" /></label>
-          <label className="alan">Yeni parola (tekrar) <input type="password" value={tekrar} onChange={e => setTekrar(e.target.value)} autoComplete="new-password" /></label>
+          <label className="alan">Yeni parola <input name="yeni-parola" type="password" value={parola} onChange={e => setParola(e.target.value)} data-odak autoComplete="new-password" /></label>
+          <label className="alan">Yeni parola (tekrar) <input name="parola-tekrar" type="password" value={tekrar} onChange={e => setTekrar(e.target.value)} autoComplete="new-password" /></label>
           <ParolaOlcutleri parola={parola} tekrar={tekrar} />
         </>
       )}
@@ -348,7 +359,7 @@ function SilmeOnayi({ profil, sil }: { profil: Profil; sil: (parola: string) => 
     }}>
       <p><strong>{profil.ad}</strong> parolalı bir kullanıcı. Silmek için parolasını yazın.</p>
       <p className="uyari">Kullanıcının tüm dersleri, sınıfları ve notları silinir. Bu işlem geri alınamaz.</p>
-      <label className="alan">Parola <input type="password" value={parola} onChange={e => setParola(e.target.value)} required data-odak autoFocus autoComplete="off" /></label>
+      <label className="alan">Parola <input name="parola" type="password" value={parola} onChange={e => setParola(e.target.value)} required data-odak autoComplete="off" /></label>
       <p className="ipucu">Parolanızı unuttuysanız aynı kutuya kurtarma anahtarını yazabilirsiniz.</p>
       {hata && <p className="uyari" role="alert">{hata}</p>}
       <button className="tehlike" disabled={suruyor}>{suruyor ? 'Denetleniyor…' : 'Kullanıcıyı sil'}</button>
@@ -363,7 +374,7 @@ function BozukUyarisi({ hata, acildi }: { hata: BozukDosya; acildi: () => void }
   const zaman = hata.yedek?.toLocaleString('tr-TR', { dateStyle: 'long', timeStyle: 'short' })
   return (
     <div className="giris-formu" role="alert">
-      <p className="uyari">Veri dosyası okunamıyor. Bellek "güvenle kaldır" denmeden çıkarılmış olabilir.</p>
+      <p className="uyari">Veri dosyası okunamıyor. Bellek “güvenle kaldır” denmeden çıkarılmış olabilir.</p>
       {zaman ? (
         <>
           <p className="ipucu">

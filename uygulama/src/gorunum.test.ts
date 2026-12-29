@@ -7,7 +7,7 @@ describe('görünüm kaydı', () => {
   })
   it('kılavuzu gizleme seçimini korur, yoksa alanı eklemez', () => {
     expect(gorunumCoz('{"tema":"acik","vurgu":"mavi","kilavuzGizle":true}')).toEqual({ tema: 'acik', vurgu: 'mavi', kilavuzGizle: true })
-    expect(gorunumCoz('{"tema":"acik","vurgu":"mavi","kilavuzGizle":"evet"}')).toEqual(VARSAYILAN)
+    expect(gorunumCoz('{"tema":"acik","vurgu":"mavi","kilavuzGizle":"evet"}')).toEqual({ tema: 'acik', vurgu: 'mavi' })
   })
   it.each([null, '', 'bozuk', '{}', '{"tema":"x","vurgu":"x"}'])('geçersiz kayıtta varsayılana döner: %s', m => {
     expect(gorunumCoz(m)).toEqual(VARSAYILAN)

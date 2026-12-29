@@ -104,7 +104,7 @@ function CizelgeDuzenle({ ilk, kilitli, veri, ders, sinif, dersiDegistir, kapat 
           </div>
           {kayitli && !kilitli && (
             <button className="tehlike" onClick={async () => {
-              if (!await onayIste(`"${kayitli.ad}" çizelgesi ve girişleri silinsin mi?`, { evet: 'Sil', tehlike: true })) return
+              if (!await onayIste(`“${kayitli.ad}” çizelgesi ve girişleri silinsin mi?`, { evet: 'Sil', tehlike: true })) return
               dersiDegistir(d => void (d.kontroller = d.kontroller!.filter(x => x.id !== ilk.id)))
               kapat()
             }}><Simge ad="sil" /> Çizelgeyi sil</button>
@@ -112,7 +112,7 @@ function CizelgeDuzenle({ ilk, kilitli, veri, ders, sinif, dersiDegistir, kapat 
         </div>
         <fieldset className="kilit alanlar" disabled={kilitli}>
           <label className="alan genis-alan">Çizelge adı
-            <input value={c.ad} placeholder="Örn. Defter kontrolü" autoFocus={!kayitli} onChange={e => t.degistir(x => void (x.ad = e.target.value))} />
+            <input name="cizelgeAdi" value={c.ad} placeholder="Örn. Defter kontrolü" onChange={e => t.degistir(x => void (x.ad = e.target.value))} />
           </label>
           <label className="alan">Onay tipi
             <select value={c.tur} onChange={e => turSec(e.target.value as KontrolCizelgesi['tur'])}>

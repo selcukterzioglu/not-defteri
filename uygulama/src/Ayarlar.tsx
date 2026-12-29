@@ -75,14 +75,14 @@ export function Ayarlar({ veri, degistir, yukle, kilit }: { veri: Veri; degistir
       <YerlerBaglami.Provider value={{ durum, araclar }}><Araclar taslak={t} /></YerlerBaglami.Provider>
       <section className="kart dolgu">
         {ALANLAR.map(([alan, etiket]) => (
-          <label key={alan} className="alan">{etiket} <input value={t.taslak[alan]} onChange={e => t.degistir(a => void (a[alan] = e.target.value))} /></label>
+          <label key={alan} className="alan">{etiket} <input name={alan} autoComplete="off" value={t.taslak[alan]} onChange={e => t.degistir(a => void (a[alan] = e.target.value))} /></label>
         ))}
       </section>
       <section className="kart dolgu">
         <div className="satir ara">
           <div><strong>Koordinatörlük</strong><p className="ipucu">Göreviniz yoksa kapatın: menüden kalkar, girdikleriniz saklanır.</p></div>
           <label className="secim-satiri">
-            <input type="checkbox" role="switch" checked={!veri.koordinatorluk?.gorevYok}
+            <input name="koordinatorluk-gorevi" type="checkbox" role="switch" checked={!veri.koordinatorluk?.gorevYok}
               onChange={e => { const gorevli = e.target.checked; degistir(v => void (v.koordinatorluk = { ...v.koordinatorluk, gorevYok: !gorevli || undefined })) }} />
             Koordinatörlük görevim var
           </label>
@@ -108,7 +108,7 @@ export function Ayarlar({ veri, degistir, yukle, kilit }: { veri: Veri; degistir
           <div><strong>Geri yükle</strong><p className="ipucu">Yedek dosyasındaki veriler bu profildekilerin yerine geçer.</p></div>
           <label className="dosya-dugmesi">
             <Simge ad="yukle" /> Yedek dosyası seç
-            <input type="file" accept=".zip,.json,application/zip,application/json" onChange={e => {
+            <input name="yedek-dosyasi" type="file" accept=".zip,.json,application/zip,application/json" onChange={e => {
               const dosya = e.target.files?.[0]
               e.target.value = ''
               if (dosya) void geriYukle(dosya)
@@ -116,8 +116,8 @@ export function Ayarlar({ veri, degistir, yukle, kilit }: { veri: Veri; degistir
           </label>
         </div>
         {sifreli && (
-          <form className="satir" onSubmit={e => { e.preventDefault(); void sifreliYukle() }}>
-            <label className="alan">Yedek şifreli: dosya anahtarı ya da parolası <input type="password" value={parola} onChange={e => setParola(e.target.value)} required autoFocus autoComplete="off" /></label>
+          <form className="satir" autoComplete="off" onSubmit={e => { e.preventDefault(); void sifreliYukle() }}>
+            <label className="alan">Yedek şifreli: dosya anahtarı ya da parolası <input name="yedek-parola" type="password" value={parola} onChange={e => setParola(e.target.value)} required autoComplete="off" /></label>
             <button className="kaydet">Yedeği aç</button>
             <button type="button" onClick={() => setSifreli(undefined)}>Vazgeç</button>
           </form>
@@ -168,7 +168,7 @@ function TumunuSil({ kilit, sil }: { kilit: Kilit; sil: () => void }) {
     }}>
       <p className="uyari">Tüm dersler, sınıflar, notlar ve planlar silinir. Bu işlem geri alınamaz.</p>
       <label className="alan">{parolasiz ? 'Dosya anahtarı' : 'Parola ya da dosya anahtarı'}
-        <input type={parolasiz ? 'text' : 'password'} value={sir} onChange={e => setSir(e.target.value)} required data-odak autoComplete="off" spellCheck={false} />
+        <input name="silme-anahtari" type={parolasiz ? 'text' : 'password'} value={sir} onChange={e => setSir(e.target.value)} required data-odak autoComplete="off" spellCheck={false} />
       </label>
       {hata && <p className="uyari" role="alert">{hata}</p>}
       <button className="tehlike" disabled={suruyor}>{suruyor ? 'Denetleniyor…' : 'Tüm verileri sil'}</button>

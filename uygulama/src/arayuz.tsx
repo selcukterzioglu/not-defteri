@@ -43,7 +43,7 @@ export function useArama() {
     kutu: (
       <label className="arama">
         <Simge ad="ara" />
-        <input type="search" aria-label="Öğrenci ara" placeholder="Ara..." title="Ad ya da okul numarasıyla ara" value={aranan} onChange={e => setAranan(e.target.value)} />
+        <input type="search" aria-label="Öğrenci ara" placeholder="Ara…" title="Ad ya da okul numarasıyla ara" value={aranan} onChange={e => setAranan(e.target.value)} />
       </label>
     ),
   }
@@ -58,7 +58,7 @@ const basHarfler = (ad: string) => {
 }
 
 export const Avatar = ({ o }: { o: Ogrenci }) => o.foto
-  ? <img className="avatar" src={o.foto} alt="" />
+  ? <img className="avatar" src={o.foto} alt="" width={28} height={28} loading="lazy" decoding="async" />
   : <span className="avatar" aria-hidden="true">{basHarfler(o.ad)}</span>
 
 export function OgrenciAdi({ o }: { o: Ogrenci }) {
@@ -66,8 +66,7 @@ export function OgrenciAdi({ o }: { o: Ogrenci }) {
   const ad = <><Avatar o={o} />{o.ad}</>
   return (
     <td className="ad ayrac">
-      {/* Sekme tuşuyla puan hücreleri arasında gezerken ada uğranmaz */}
-      {profilAc ? <button className="ad-dugmesi" tabIndex={-1} title="Öğrenci profili" onClick={() => profilAc(o.id)}>{ad}</button> : ad}
+      {profilAc ? <button className="ad-dugmesi" title="Öğrenci profili" onClick={() => profilAc(o.id)}>{ad}</button> : ad}
       {/* Göze batmasın diye yalnız adla aynı renkte bir nokta; ne olduğu üzerine gelince ve ekran okuyucuda söylenir */}
       {o.bep && <span className="bep-isareti" title="BEP / kaynaştırma öğrencisi"><span className="gizli-metin">BEP öğrencisi</span></span>}
       {o.ayrildi && <small className="ayrildi">Ayrıldı: {tarihMetni(o.ayrildi)}</small>}

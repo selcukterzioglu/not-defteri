@@ -71,7 +71,7 @@ export function ProjeOlcutleri({ veri, degistir }: { veri: Veri; degistir: Degis
   }
 
   async function turSil() {
-    if (!await onayIste(`"${tur.ad || 'Adsız tür'}" türü ve ölçütleri listeden kaldırılsın mı? Verilmiş projeler etkilenmez.`, { evet: 'Kaldır', tehlike: true })) return
+    if (!await onayIste(`“${tur.ad || 'Adsız tür'}” türü ve ölçütleri listeden kaldırılsın mı? Verilmiş projeler etkilenmez.`, { evet: 'Kaldır', tehlike: true })) return
     t.degistir(x => void x.splice(i, 1))
     setSecilen(0)
   }

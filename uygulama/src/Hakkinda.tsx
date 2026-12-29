@@ -16,7 +16,7 @@ export function Hakkinda() {
         </div>
         {/* Temaya uyan sürüm görünür */}
         {([['acik', logoAcik], ['koyu', logo]] as const).map(([tema, kaynak]) => (
-          <img key={tema} className={`hakkinda-logo ${tema}-logo`} src={kaynak} width={255} height={63} alt="Selçuk Terzioğlu — Elektronik Öğretmeni" />
+          <img key={tema} className={`hakkinda-logo ${tema}-logo`} src={kaynak} width={255} height={63} loading="lazy" alt="Selçuk Terzioğlu — Elektronik Öğretmeni" />
         ))}
       </div>
       <div className="satir cizgili"><button onClick={() => setSartlar(true)}>Kullanım şartları</button></div>

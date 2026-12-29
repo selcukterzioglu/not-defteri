@@ -1,5 +1,5 @@
 // Fotoğraf kırpma: resim büyütülüp küçültülür ve kaydırılır, çerçevenin içi alınır.
-import { useEffect, useRef, useState, type PointerEvent, type WheelEvent } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type WheelEvent } from 'react'
 import { BOY, EN, fotoKes } from './foto'
 
 const EN_COK = 6
@@ -77,21 +77,30 @@ export function Kirp({ dosya, ipucu, tamam, hata, vazgec }: {
     void fotoKes(dosya, { x: (resim.en - en) / 2 - k.x / s, y: (resim.boy - boy) / 2 - k.y / s, en, boy }).then(tamam, hata)
   }
 
+  function tus(e: KeyboardEvent<HTMLDivElement>) {
+    const adim = e.shiftKey ? 40 : 10
+    const yon = e.key === 'ArrowLeft' ? [-1, 0] : e.key === 'ArrowRight' ? [1, 0] : e.key === 'ArrowUp' ? [0, -1] : e.key === 'ArrowDown' ? [0, 1] : undefined
+    if (!yon) return
+    e.preventDefault()
+    oynat(1, { x: 0, y: 0 }, { x: yon[0] * adim, y: yon[1] * adim })
+  }
+
   const g = sinirla(konum)
   return (
     <div className="kirp">
-      <div className="kirp-sahne" onPointerMove={surukle} onPointerUp={birak} onPointerCancel={birak} onWheel={tekerlek}
+      <div className="kirp-sahne" role="group" tabIndex={0} aria-label="Fotoğraf kırpma alanı" aria-describedby="kirp-ipucu"
+        onKeyDown={tus} onPointerMove={surukle} onPointerUp={birak} onPointerCancel={birak} onWheel={tekerlek}
         onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); parmaklar.current.set(e.pointerId, { x: e.clientX, y: e.clientY }) }}>
         <div className="kirp-cerceve" ref={alan} style={{ aspectRatio: `${EN} / ${BOY}` }}>
           {adres && (
-            <img src={adres} alt="" draggable={false} onError={e => hata(e)}
+            <img src={adres} alt="" width={resim?.en} height={resim?.boy} draggable={false} onError={e => hata(e)}
               onLoad={e => setResim({ en: e.currentTarget.naturalWidth, boy: e.currentTarget.naturalHeight })}
               style={resim && { width: resim.en * kapla * g.olcek, transform: `translate(-50%, -50%) translate(${g.x}px, ${g.y}px)` }} />
           )}
         </div>
       </div>
       <div className="kirp-alt">
-        <p>{ipucu}</p>
+        <p id="kirp-ipucu">{ipucu}</p>
         <input type="range" aria-label="Büyütme" min={1} max={EN_COK} step={0.01} value={g.olcek}
           onChange={e => oynat(Number(e.target.value) / g.olcek, { x: 0, y: 0 }, { x: 0, y: 0 })} />
         <div>

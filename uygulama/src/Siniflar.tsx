@@ -34,9 +34,9 @@ export function Siniflar({ veri, degistir }: { veri: Veri; degistir: Degistir })
       <SayfaBasligi baslik="Sınıflar" aciklama={`${yil} Eğitim Öğretim Yılı sınıfları. PDF'den sınıf listesi aktarabilirsiniz.`}>
         <div className="satir"><div ref={setDurum} /><div className="satir" ref={setAraclar} /></div>
       </SayfaBasligi>
-      <div className="satir yazdirma-disi">
+      <div className="satir yazdirma-disi" role="group" aria-label="Sınıf seçimi">
         {siniflar.map(s => (
-          <button key={s.id} className={s.id === secili ? 'koyu' : ''} onClick={async () => { if (s.id !== secili && await ayrilabilir()) setSecili(s.id) }}>
+          <button key={s.id} className={s.id === secili ? 'koyu' : ''} aria-pressed={s.id === secili} onClick={async () => { if (s.id !== secili && await ayrilabilir()) setSecili(s.id) }}>
             {s.ad || '(adsız)'} <small>({siniftakiler(s).length})</small>
           </button>
         ))}
@@ -129,7 +129,7 @@ function SinifDuzenle({ veri, sinif: kayitli, degistir }: { veri: Veri; sinif: S
       <Araclar taslak={t} kaydet={kaydet} yazdir={() => setYazdir(true)} />
       <section className="kart dolgu">
         <div className="alanlar">
-          <label className="alan">Sınıf adı <input value={sinif.ad} onChange={e => degistirS(s => void (s.ad = e.target.value))} /></label>
+          <label className="alan">Sınıf adı <input name="sinifAdi" value={sinif.ad} onChange={e => degistirS(s => void (s.ad = e.target.value))} /></label>
           <ResimliListe sinif={sinif} degistir={degistirS} />
           <button className="tehlike" disabled={kullanan} title={kullanan ? 'Bu sınıfa bağlı ders var' : ''}
             onClick={() => void onayIste(`${sinif.ad} sınıfı silinsin mi?`, { evet: 'Sil', tehlike: true }).then(e => e && degistir(v => void (v.siniflar = v.siniflar.filter(s => s.id !== sinif.id))))}>
@@ -145,7 +145,7 @@ function SinifDuzenle({ veri, sinif: kayitli, degistir }: { veri: Veri; sinif: S
             <tr key={o.id}>
               <td className="soluk">{i + 1}</td>
               <td>
-                <input className="puan" inputMode="numeric" aria-label={`${o.ad} okul no`} defaultValue={o.no} key={o.no}
+                <input className="puan" name={`okul-no-${o.id}`} autoComplete="off" inputMode="numeric" aria-label={`${o.ad} okul no`} defaultValue={o.no} key={o.no}
                   onBlur={e => {
                     const no = Number(e.target.value)
                     if (no === o.no) return
@@ -156,7 +156,7 @@ function SinifDuzenle({ veri, sinif: kayitli, degistir }: { veri: Veri; sinif: S
                   }} />
               </td>
               <td className="ad">
-                <input aria-label={`${o.no} ad soyad`} value={o.ad} onChange={e => ogrenciDegistir(o.id, x => void (x.ad = e.target.value))} />
+                <input name={`ad-soyad-${o.id}`} autoComplete="off" aria-label={`${o.no} ad soyad`} value={o.ad} onChange={e => ogrenciDegistir(o.id, x => void (x.ad = e.target.value))} />
               </td>
               <td className="islem">
                 {profilDugmesi(o)}
@@ -178,7 +178,7 @@ function SinifDuzenle({ veri, sinif: kayitli, degistir }: { veri: Veri; sinif: S
                 {ayrilanlar.map((o, i) => (
                   <tr key={o.id} className="ayrilan">
                     <td className="soluk">{i + 1}</td><td>{o.no}</td><td className="ad">{o.ad}</td>
-                    <td><input type="date" aria-label={`${o.ad} ayrılış tarihi`} value={o.ayrildi}
+                    <td><input type="date" name={`ayrilis-${o.id}`} aria-label={`${o.ad} ayrılış tarihi`} value={o.ayrildi}
                       onChange={e => e.target.value && ogrenciDegistir(o.id, x => void (x.ayrildi = e.target.value))} /></td>
                     <td className="islem">
                       {profilDugmesi(o)}
@@ -199,7 +199,7 @@ function SinifDuzenle({ veri, sinif: kayitli, degistir }: { veri: Veri; sinif: S
       <section className="kart dolgu">
       <h3 className="kart-basligi">Öğrenci ekle</h3>
       <p className="ipucu">Her satıra okul numarası ve ad soyad yazın ya da listeyi yapıştırın.</p>
-      <textarea className="yapistir" rows={5} value={metin} onChange={e => setMetin(e.target.value)} placeholder={'101 Ali Örnek\n102 Ayşe Deneme'} />
+      <textarea className="yapistir" name="ogrenci-listesi" rows={5} aria-label="Öğrenci listesi (okul numarası ve ad soyad)" autoComplete="off" spellCheck={false} value={metin} onChange={e => setMetin(e.target.value)} placeholder={'101 Ali Örnek\n102 Ayşe Deneme'} />
       <div><button onClick={ekle} disabled={!metin.trim()}>Listeye ekle</button></div>
       {atlanan.length > 0 && <div className="uyari">Eklenemeyen satırlar:<ul>{atlanan.map(a => <li key={a}>{a}</li>)}</ul></div>}
       </section>

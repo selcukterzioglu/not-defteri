@@ -4,7 +4,7 @@ import { parolaKurali, parolaOlcutleri } from './sifre'
 export function ParolaOlcutleri({ parola, tekrar }: { parola: string; tekrar: string }) {
   return (
     <>
-      <ul className="parola-olcutleri" aria-label="Parola ölçütleri">
+      <ul className="parola-olcutleri" aria-label="Parola ölçütleri" aria-live="polite">
         {parolaOlcutleri(parola).map(o => (
           <li key={o.ad} className={!parola ? undefined : o.tamam ? 'tamam' : 'eksik'}>
             <span aria-hidden="true">{!parola ? '•' : o.tamam ? '✓' : '✗'}</span> {o.ad}
@@ -12,7 +12,7 @@ export function ParolaOlcutleri({ parola, tekrar }: { parola: string; tekrar: st
           </li>
         ))}
       </ul>
-      {tekrar && !parolaKurali(parola) && parola !== tekrar && <p className="uyari">Parolalar aynı değil.</p>}
+      {tekrar && !parolaKurali(parola) && parola !== tekrar && <p className="uyari" role="alert">Parolalar aynı değil.</p>}
     </>
   )
 }

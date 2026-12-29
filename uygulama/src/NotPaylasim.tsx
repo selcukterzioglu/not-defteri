@@ -25,9 +25,9 @@ export function NotPaylasim(p: Ozellik) {
       {acik && (
         <Pencere genis baslik="Öğretmenler arası not paylaşımı" altBaslik={`${p.sinif.ad} · ${p.ders.ad}`} kapat={kapat} alt={false}>
           <p className="ipucu">Derse birlikte giren öğretmenler notları dosyayla paylaşır. Dosya şifresizdir; yalnız seçtiğiniz notları ve öğrencileri içerir.</p>
-          <div className="sekmeler paylasim-sekmeleri">
-            <button className={yon === 'gonder' ? 'secili' : ''} onClick={() => setYon('gonder')}><Simge ad="indir" /> Notları dosyaya aktar</button>
-            <button className={yon === 'al' ? 'secili' : ''} onClick={() => setYon('al')}><Simge ad="yukle" /> Dosyadan not al</button>
+          <div className="sekmeler paylasim-sekmeleri" role="group" aria-label="Paylaşım yönü">
+            <button className={yon === 'gonder' ? 'secili' : ''} aria-pressed={yon === 'gonder'} onClick={() => setYon('gonder')}><Simge ad="indir" /> Notları dosyaya aktar</button>
+            <button className={yon === 'al' ? 'secili' : ''} aria-pressed={yon === 'al'} onClick={() => setYon('al')}><Simge ad="yukle" /> Dosyadan not al</button>
           </div>
           {yon === 'gonder' ? <Gonder {...p} kapat={kapat} /> : <Al {...p} kapat={kapat} />}
         </Pencere>

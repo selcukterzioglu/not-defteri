@@ -60,7 +60,7 @@ export function Projeler({ veri, degistir }: { veri: Veri; degistir: Degistir })
   return (
     <div>
       <SayfaBasligi baslik="Projeler" aciklama={`Öğrenci proje görevleri${yil ? ` · ${yil.ad}` : ''}`}>
-        <div className="satir">
+        <div className="satir" role="group" aria-label="Proje görünümü">
           <button className={gorunum === 'takip' ? 'ekle' : ''} aria-pressed={gorunum === 'takip'} onClick={() => void gorunumAc('takip')}><Simge ad="liste" /> Takip</button>
           <button className={gorunum === 'havuz' ? 'ekle' : ''} aria-pressed={gorunum === 'havuz'} onClick={() => void gorunumAc('havuz')}><Simge ad="tablo" /> Konu havuzu</button>
           <button className={gorunum === 'olcutler' ? 'ekle' : ''} aria-pressed={gorunum === 'olcutler'} onClick={() => void gorunumAc('olcutler')}><Simge ad="kontrol" /> Ölçütler</button>
@@ -81,7 +81,7 @@ export function Projeler({ veri, degistir }: { veri: Veri; degistir: Degistir })
             <div className="ozet-kart gecen"><small>Notlanan</small><strong>{say('notlu')}</strong></div>
           </div>
           <div className="arac-cubugu">
-            <select aria-label="Derse göre süz" value={suzgec} onChange={e => setSuzgec(e.target.value)}>
+            <select name="ders-suzgeci" aria-label="Derse göre süz" value={suzgec} onChange={e => setSuzgec(e.target.value)}>
               <option value="">Bütün dersler</option>
               {dersSecenekleri.map(([id, ad]) => <option key={id} value={id}>{ad}</option>)}
             </select>
@@ -97,9 +97,9 @@ export function Projeler({ veri, degistir }: { veri: Veri; degistir: Degistir })
                   const d = durum(p, gun)
                   const bitti = !!p.teslim || d === 'notlu'
                   return (
-                    <tr key={p.id} className="proje-satiri" onClick={() => setSecili(p.id)}>
+                    <tr key={p.id}>
                       <td className="soluk">{o.no}</td>
-                      <td className="ad"><button className="ad-dugmesi">{o.ad}</button></td>
+                      <td className="ad"><button className="ad-dugmesi" title="Projeyi aç" aria-label={`${o.ad} projesini aç`} onClick={() => setSecili(p.id)}>{o.ad}</button></td>
                       <td className="sol">{sinif} · {ders.ad}</td>
                       <td className="sol">{p.konu}</td>
                       <td>{tarih(p.verilis, false)}</td>
@@ -185,12 +185,12 @@ function ProjeVer({ veri, degistir, kapat }: { veri: Veri; degistir: Degistir; k
   }
 
   const tarihAlani = (alan: keyof typeof tarihler, ad: string) => (
-    <label className="alan">{ad}<input type="date" value={tarihler[alan]} onChange={e => setTarihler({ ...tarihler, [alan]: e.target.value })} /></label>
+    <label className="alan">{ad}<input type="date" name={`proje-${alan}`} value={tarihler[alan]} onChange={e => setTarihler({ ...tarihler, [alan]: e.target.value })} /></label>
   )
   const metinAlani = (alan: keyof typeof BOS_KONU, ad: string, satir = 0) => (
     <label className="alan">{ad}
-      {satir ? <textarea rows={satir} value={konu[alan]} onChange={e => setKonu({ ...konu, [alan]: e.target.value })} />
-        : <input value={konu[alan]} onChange={e => setKonu({ ...konu, [alan]: e.target.value })} />}
+      {satir ? <textarea rows={satir} name={`proje-${alan}`} autoComplete="off" value={konu[alan]} onChange={e => setKonu({ ...konu, [alan]: e.target.value })} />
+        : <input name={`proje-${alan}`} autoComplete="off" value={konu[alan]} onChange={e => setKonu({ ...konu, [alan]: e.target.value })} />}
     </label>
   )
 
@@ -206,7 +206,7 @@ function ProjeVer({ veri, degistir, kapat }: { veri: Veri; degistir: Degistir; k
       <div className="proje-form proje-ver">
         <div className="konu-sutunu">
           <label className="alan">Ders
-            <select value={dersId} onChange={e => {
+            <select name="proje-dersi" value={dersId} onChange={e => {
               setDersId(e.target.value)
               setOgrenciId('')
               setHavuzDersi(dersinHavuzu(dersler.find(d => d.id === e.target.value)))
@@ -216,7 +216,7 @@ function ProjeVer({ veri, degistir, kapat }: { veri: Veri; degistir: Degistir; k
             </select>
           </label>
           <label className="alan">Öğrenci
-            <select value={ogrenciId} onChange={e => setOgrenciId(e.target.value)}>
+            <select name="proje-ogrencisi" value={ogrenciId} onChange={e => setOgrenciId(e.target.value)}>
               <option value="">{ogrenciler.length ? 'Öğrenci seçin…' : 'Proje verilmemiş öğrenci kalmadı'}</option>
               {ogrenciler.map(o => <option key={o.id} value={o.id}>{o.no} · {o.ad}</option>)}
             </select>
@@ -224,11 +224,11 @@ function ProjeVer({ veri, degistir, kapat }: { veri: Veri; degistir: Degistir; k
           {havuz.length ? (
             <>
               <label className="alan">Konu havuzundaki ders
-                <select value={havuzDersi} onChange={e => { setHavuzDersi(e.target.value); setKonuId('') }}>
+                <select name="havuz-dersi" value={havuzDersi} onChange={e => { setHavuzDersi(e.target.value); setKonuId('') }}>
                   {havuzDersleri.map(a => <option key={a}>{a}</option>)}
                 </select>
               </label>
-              <label className="alan">Konu ara<input type="search" value={aranan} onChange={e => setAranan(e.target.value)} /></label>
+              <label className="alan">Konu ara<input name="konu-arama" type="search" autoComplete="off" value={aranan} onChange={e => setAranan(e.target.value)} /></label>
               <p className="konu-basligi" id="konu-basligi">Listeden bir konu seçin <span>{konular.length} konu</span></p>
               <div className="konu-listesi" role="radiogroup" aria-labelledby="konu-basligi">
                 {konular.map(k => (
@@ -250,7 +250,7 @@ function ProjeVer({ veri, degistir, kapat }: { veri: Veri; degistir: Degistir; k
           {metinAlani('calisma', 'Yapılacak çalışma', 3)}
           {metinAlani('urun', 'Teslim edilecek ürün', 2)}
           <label className="alan">Proje türü
-            <select value={tur} onChange={e => setTur(e.target.value as ProjeTuru)}>{turListesi(veri).map(x => <option key={x.ad}>{x.ad}</option>)}</select>
+            <select name="proje-turu" value={tur} onChange={e => setTur(e.target.value as ProjeTuru)}>{turListesi(veri).map(x => <option key={x.ad}>{x.ad}</option>)}</select>
           </label>
           <div className="alanlar">
             {tarihAlani('verilis', 'Veriliş')}
@@ -471,11 +471,11 @@ function Havuz({ veri, degistir }: { veri: Veri; degistir: Degistir }) {
     <>
       <div className="arac-cubugu">
         <div className="satir">
-          <select aria-label="Derse göre süz" value={secili} onChange={e => setDers(e.target.value)}>
+          <select name="havuz-ders-suzgeci" aria-label="Derse göre süz" value={secili} onChange={e => setDers(e.target.value)}>
             <option value="">Bütün dersler ({havuz.length})</option>
             {dersler.map(d => <option key={d} value={d}>{d}</option>)}
           </select>
-          <label className="arama"><Simge ad="ara" /><input type="search" aria-label="Konu ara" placeholder="Konu ara..." value={aranan} onChange={e => setAranan(e.target.value)} /></label>
+          <label className="arama"><Simge ad="ara" /><input type="search" aria-label="Konu ara" placeholder="Konu ara…" value={aranan} onChange={e => setAranan(e.target.value)} /></label>
           <span className="ipucu">{gorunen.length} konu</span>
         </div>
         <div className="satir">
@@ -499,7 +499,7 @@ function Havuz({ veri, degistir }: { veri: Veri; degistir: Degistir }) {
                   <td className="sol">{k.calisma}</td><td className="sol">{k.urun}</td><td>{k.zorluk}</td>
                   <td className="proje-islem">
                     <button aria-label={`${k.konu} konusunu düzenle`} title="Düzenle" onClick={() => setDuzenlenen(k)}><Simge ad="kalem" /></button>
-                    <button aria-label={`${k.konu} konusunu sil`} title="Sil" onClick={() => void sil([k], `"${k.konu}" havuzdan silinsin mi?`)}><Simge ad="sil" /></button>
+                    <button aria-label={`${k.konu} konusunu sil`} title="Sil" onClick={() => void sil([k], `“${k.konu}” havuzdan silinsin mi?`)}><Simge ad="sil" /></button>
                   </td>
                 </tr>
               ))}

@@ -316,7 +316,7 @@ function IsaretTanimlari({ tur, renk, veri, degistir }: { tur: Tur; renk: Renk; 
             }}>Sil</button>
           </div>
         ))}
-        <form className="alanlar" onSubmit={e => {
+        <form className="alanlar" autoComplete="off" onSubmit={e => {
           e.preventDefault()
           if (hata) return
           degistir(v => void (v[alan] = [...(v[alan] ?? []), { harf: harfDuzelt(harf), ad: ad.trim() }]))

@@ -7,6 +7,9 @@ export type Degistir = (islem: (taslak: Veri) => void) => void
 /** Kaydetme sonucu; soru sorulduysa yanıt sonradan gelir. */
 type Onay = boolean | void | Promise<boolean | void>
 
+/** Etiketten form alanı adı üretir. */
+const alanAdi = (s: string) => s.toLocaleLowerCase('tr').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+
 /** Puan hücresi: odaktan çıkınca ya da Enter ile kaydeder; geçersiz giriş kaydedilmez. */
 export function Hucre(p: {
   deger: Deger | undefined
@@ -60,6 +63,7 @@ export function Hucre(p: {
         autoCapitalize="characters"
         enterKeyHint="next"
         data-sutun={p.sutun}
+        name={`${p.sutun}-${alanAdi(p.etiket)}`}
         aria-label={p.etiket}
         aria-invalid={!!hata}
         onChange={e => setMetin(e.target.value)}

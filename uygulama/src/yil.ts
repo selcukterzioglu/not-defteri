@@ -50,7 +50,11 @@ export const ogrenciSirasi = (sinif: Sinif) =>
 
 export const siniftakiler = (sinif: Sinif | undefined): Ogrenci[] => sinif?.ogrenciler.filter(o => !o.ayrildi) ?? []
 
-export const tarihMetni = (t: string) => t.split('-').reverse().join('.')
+const TARIH = /^\d{4}-\d{2}-\d{2}$/
+const tarihUzun = new Intl.DateTimeFormat('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' })
+const tarihKisa = new Intl.DateTimeFormat('tr-TR', { day: '2-digit', month: '2-digit', timeZone: 'UTC' })
+export const tarihMetni = (t: string) => TARIH.test(t) ? tarihUzun.format(new Date(`${t}T00:00:00Z`)) : t
+export const tarihGunAy = (t: string) => TARIH.test(t) ? tarihKisa.format(new Date(`${t}T00:00:00Z`)) : t
 
 export function bugun(gun = new Date()) {
   const iki = (n: number) => String(n).padStart(2, '0')

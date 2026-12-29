@@ -201,7 +201,7 @@ function PlanGorunumu({ veri, plan, degistir, yazdir, gunluk, yenidenHazirla }: 
       <section className="kart dolgu">
         <div className="satir ara">
           <div><strong>{plan.ad}</strong><p className="ipucu">{plan.yil} · {new Set(nolar.filter(Boolean)).size} ders haftası · {plan.dosya}</p></div>
-          <button className="tehlike" onClick={() => void onayIste(`"${plan.ad}" planı silinsin mi? Derslerin notları etkilenmez.`, { evet: 'Sil', tehlike: true }).then(e => e && degistir(v => planSil(v, plan.id)))}><Simge ad="sil" /> Planı sil</button>
+          <button className="tehlike" onClick={() => void onayIste(`“${plan.ad}” planı silinsin mi? Derslerin notları etkilenmez.`, { evet: 'Sil', tehlike: true }).then(e => e && degistir(v => planSil(v, plan.id)))}><Simge ad="sil" /> Planı sil</button>
         </div>
         <div className="satir">
           <button onClick={excelIndir}><Simge ad="indir" /> Excel olarak indir</button>
@@ -226,7 +226,7 @@ function PlanGorunumu({ veri, plan, degistir, yazdir, gunluk, yenidenHazirla }: 
       </section>
 
       <div className="satir plan-araclari">
-        <label className="arama"><Simge ad="ara" /><input type="search" aria-label="Planda ara" placeholder="Planda ara..." value={aranan} onChange={e => setAranan(e.target.value)} /></label>
+        <label className="arama"><Simge ad="ara" /><input type="search" aria-label="Planda ara" placeholder="Planda ara…" value={aranan} onChange={e => setAranan(e.target.value)} /></label>
         <button onClick={() => setAcik(new Set(hepsiAcik ? [] : gorunen.map(g => g.i)))}>{hepsiAcik ? 'Tümünü kapat' : 'Tümünü aç'}</button>
       </div>
       {duzenlenen !== undefined && <HaftaDuzenle plan={plan} sira={duzenlenen} degistir={degistir} kapat={() => setDuzenlenen(undefined)} />}

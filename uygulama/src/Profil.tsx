@@ -78,10 +78,10 @@ export function Profil({ veri, ogrenciId, degistir, etiketDegistir, git, kapat }
                 <strong>{ogrenci.ad}</strong>
               </div>
               <button className="ok" aria-label="Sonraki öğrenci" title="Sonraki öğrenci" disabled={!sonraki} onClick={() => sonraki && void ayril(() => git(sonraki.id))}><Simge ad="ileri" /></button>
-              <input ref={dosya} className="foto-dosyasi" type="file" accept="image/*" hidden onChange={e => { sec(e.target.files?.[0]); e.target.value = '' }} />
+              <input ref={dosya} className="foto-dosyasi" name="ogrenci-fotografi" type="file" accept="image/*" hidden onChange={e => { sec(e.target.files?.[0]); e.target.value = '' }} />
             </div>
             <label className="profil-karti bep-secenegi">
-              <input type="checkbox" role="switch" checked={!!ogrenci.bep}
+              <input name="bep" type="checkbox" role="switch" checked={!!ogrenci.bep}
                 onChange={e => degistir(o => { if (e.target.checked) o.bep = true; else delete o.bep })} />
               <span>
                 <strong>BEP / Kaynaştırma öğrencisi</strong>
@@ -101,7 +101,7 @@ export function Profil({ veri, ogrenciId, degistir, etiketDegistir, git, kapat }
       {kamera && <Kamera cek={sec} kapat={() => setKamera(false)} />}
       {kirpilan && (
         <Pencere alt={false} baslik="Fotoğrafı kırp" altBaslik={ogrenci.ad} kapat={() => setKirpilan(undefined)}>
-          <Kirp dosya={kirpilan} ipucu="Resmi fareyle sürükleyin, tekerlekle ya da sürgüyle büyütün." hata={fotoHatasi} vazgec={() => setKirpilan(undefined)}
+          <Kirp dosya={kirpilan} ipucu="Resmi fareyle sürükleyin; tekerlekle veya sürgüyle büyütün. Klavyede ok tuşları kaydırır, Shift+ok tuşları daha hızlı kaydırır." hata={fotoHatasi} vazgec={() => setKirpilan(undefined)}
             tamam={foto => { setKirpilan(undefined); degistir(o => void (o.foto = foto)) }} />
         </Pencere>
       )}

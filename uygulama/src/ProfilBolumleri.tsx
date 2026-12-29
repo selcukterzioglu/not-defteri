@@ -77,7 +77,7 @@ export function Gozlemler({ gozlemler, dersler, ozel, degistir, ozelDegistir, so
   }
 
   async function etiketSil(ad: string) {
-    if (!await sor(`"${ad}" etiketi silinsin mi? Eski notlarda yazısı kalır.`, 'Sil')) return
+    if (!await sor(`“${ad}” etiketi silinsin mi? Eski notlarda yazısı kalır.`, 'Sil')) return
     ozelDegistir(ozel.filter(e => e !== ad))
     setForm(f => ({ ...f, etiketler: f.etiketler.filter(e => e !== ad) }))
     if (silinebilir.length === 1) setSilme(false)
@@ -98,7 +98,7 @@ export function Gozlemler({ gozlemler, dersler, ozel, degistir, ozelDegistir, so
   async function duzenle(g: Gozlem) {
     if (yarim.current && g.id !== form.id && !await sor('Yazdığınız kaydedilmemiş not silinsin mi?', 'Sil')) return
     setForm({ id: g.id, tarih: g.tarih, metin: g.metin, etiketler: etiketleri(g) })
-    kart.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    kart.current?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' })
   }
 
   return (
@@ -106,17 +106,17 @@ export function Gozlemler({ gozlemler, dersler, ozel, degistir, ozelDegistir, so
       <div className="profil-karti yeni-not" ref={kart}>
         <div className="not-basligi">
           <b>{form.id ? 'Notu Düzenle' : 'Yeni Gözlem / Not'}</b>
-          <input type="date" aria-label="Notun tarihi" value={form.tarih} onChange={e => e.target.value && setForm({ ...form, tarih: e.target.value })} />
+          <input type="date" name="gozlem-tarihi" autoComplete="off" aria-label="Notun tarihi" value={form.tarih} onChange={e => e.target.value && setForm({ ...form, tarih: e.target.value })} />
         </div>
-        <textarea rows={2} aria-label="Not" placeholder="Gözleminizi yazın… (ör. Önlüksüz geldi, derste çok aktifti)" value={form.metin} onChange={e => setForm({ ...form, metin: e.target.value })} />
+        <textarea rows={2} name="gozlem-metni" autoComplete="off" aria-label="Not" placeholder="Gözleminizi yazın… (ör. Önlüksüz geldi, derste çok aktifti)" value={form.metin} onChange={e => setForm({ ...form, metin: e.target.value })} />
         <div className="etiket-basligi">
           <small>ETİKETLER (İSTEĞE BAĞLI · ÇOKLU)</small>
           {silinebilir.length > 0 && <button className="baglanti" onClick={() => { setSilme(!silme); setYeni(undefined) }}>{silme ? 'Bitti' : 'Etiket sil'}</button>}
           <button className="baglanti" onClick={() => { setYeni(yeni === undefined ? '' : undefined); setSilme(false) }}>+ Özel etiket</button>
         </div>
         {yeni !== undefined && (
-          <form className="etiket-ekle" onSubmit={e => { e.preventDefault(); etiketEkle() }}>
-            <input autoFocus maxLength={30} aria-label="Yeni etiket adı" placeholder="Etiket adı" value={yeni} onChange={e => setYeni(e.target.value)} />
+          <form className="etiket-ekle" autoComplete="off" onSubmit={e => { e.preventDefault(); etiketEkle() }}>
+            <input maxLength={30} name="yeni-etiket" autoComplete="off" aria-label="Yeni etiket adı" placeholder="Etiket adı" value={yeni} onChange={e => setYeni(e.target.value)} />
             <button type="submit" disabled={!yeni.trim()}>Ekle</button>
           </form>
         )}

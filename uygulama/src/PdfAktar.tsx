@@ -138,7 +138,7 @@ function Onizleme({ yil, pdf, veri, degistir, vazgec, tamam }: {
           <p>Bu sınıf zaten var, güncellenecek: {yeni.length} yeni öğrenci, {adiDegisen.length} ad güncellemesi.</p>
           {pdfteYok.length > 0 && (
             <p className="uyari">
-              PDF'te olmayan öğrenciler (silinmez; ayrıldılarsa listede "Ayrıldı" olarak işaretleyin): {pdfteYok.map(o => `${o.no} ${o.ad}`).join(', ')}
+              PDF'te olmayan öğrenciler (silinmez; ayrıldılarsa listede “Ayrıldı” olarak işaretleyin): {pdfteYok.map(o => `${o.no} ${o.ad}`).join(', ')}
             </p>
           )}
         </div>

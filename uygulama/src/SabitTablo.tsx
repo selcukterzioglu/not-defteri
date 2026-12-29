@@ -62,7 +62,7 @@ export function SabitTablo({ kutu: disKutu, tamEkran, arac, children }: { kutu?:
   const sayfa = (yon: 1 | -1) => {
     const k = kutu.current!
     const sabit = [...k.querySelectorAll<HTMLElement>('thead .sabit-no, thead .ad')].reduce((a, h) => a + h.offsetWidth, 0)
-    k.scrollBy({ left: yon * Math.max(80, (k.clientWidth - sabit) * .8), behavior: 'smooth' })
+    k.scrollBy({ left: yon * Math.max(80, (k.clientWidth - sabit) * .8), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
   }
 
   return (
