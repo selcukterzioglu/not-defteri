@@ -1283,7 +1283,7 @@ label.olcut-adi { max-width: 24rem; margin-bottom: .8rem; }
   .takvim-gunler { display: grid; grid-template-columns: repeat(7, 1fr); gap: .1rem; margin: .85rem 0 .35rem; color: var(--soluk-2); font-size: .6rem; font-weight: 600; text-align: center; letter-spacing: .03em; }
   .takvim-izgara { display: grid; grid-template-columns: repeat(7, 1fr); gap: .2rem; }
   .takvim-izgara > span { height: 2.1rem; }
-  .takvim-izgara button { position: relative; width: 100%; height: 2.1rem; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--yazi-2); font-size: .75rem; font-variant-numeric: tabular-nums; box-shadow: none; }
+  .takvim-izgara button { position: relative; width: 2.1rem; height: 2.1rem; justify-self: center; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--yazi-2); font-size: .75rem; font-variant-numeric: tabular-nums; box-shadow: none; }
   .takvim-izgara button:hover:not(:disabled) { background: var(--vurgu-soft); color: var(--vurgu-yazi); filter: none; }
   .takvim-izgara button.secili { background: var(--vurgu); color: var(--vurgu-ustu); font-weight: 700; box-shadow: 0 5px 11px color-mix(in srgb, var(--vurgu) 32%, transparent); }
   .takvim-izgara button.bugun:not(.secili) { box-shadow: inset 0 0 0 1px var(--vurgu); color: var(--vurgu-yazi); }
