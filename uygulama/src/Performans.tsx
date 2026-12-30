@@ -158,12 +158,12 @@ function Cizelge({ tur, sekmeler, kilitli, veri, ders, sinif, degistir }: Ozelli
               <tr>
                 <th className="sabit-no">No</th><th className="ad ayrac">Ad Soyad</th>
                 {olcutler.map(o => <th key={o.id} className="olcut ayrac" title={o.ad}><span>{o.ad}</span><small>{o.puan}</small></th>)}
-                <th className="vurgu ayrac">Toplam<br /><small>{sinir}</small></th>
-                <th className="ayrac">Kod</th><th className="sonuc">Sonuç</th>
+                {toplamdanDagit && <th className="vurgu ayrac">Dağıtım<br /><small>{sinir}</small></th>}
+                <th className="ayrac">Kod</th><th className="sonuc">Toplam</th>
               </tr>
             </thead>
             <tbody>
-              <OgrenciSatirlari sinif={sinif} sutun={5 + olcutler.length} satir={o => {
+              <OgrenciSatirlari sinif={sinif} sutun={4 + olcutler.length + (toplamdanDagit ? 1 : 0)} satir={o => {
                 const kod = t.taslak.kodlar?.[o.id]
                 const kapali = katilmaz(kod) || !!o.ayrildi
                 return (
@@ -180,11 +180,13 @@ function Cizelge({ tur, sekmeler, kilitli, veri, ders, sinif, degistir }: Ozelli
                         })} />
                     </td>
                   ))}
-                  <td className="vurgu ayrac">
-                    <Hucre sutun="toplam" etiket={`${o.ad} toplam`} enFazla={sinir} kodlar={false} kapali={kapali || !toplamdanDagit}
-                      deger={perfToplami(olcutler, puanlar[o.id]) ?? undefined}
-                      kaydet={d => toplamYaz(o.id, o.ad, d as number | undefined)} />
-                  </td>
+                  {toplamdanDagit && (
+                    <td className="vurgu ayrac">
+                      <Hucre sutun="toplam" etiket={`${o.ad} toplam`} enFazla={sinir} kodlar={false} kapali={kapali}
+                        deger={perfToplami(olcutler, puanlar[o.id]) ?? undefined}
+                        kaydet={d => toplamYaz(o.id, o.ad, d as number | undefined)} />
+                    </td>
+                  )}
                   <td className="ayrac">
                     <select disabled={!!o.ayrildi} aria-label={`${o.ad} kod`} value={kod ?? ''} onChange={e => t.degistir(c => {
                       const kodlar = (c.kodlar ??= {})

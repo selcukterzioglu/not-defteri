@@ -316,7 +316,7 @@ function TemrinDuzenle({ kilitli, ayarlar, ilk, ikili, ders, sinif, dersiDegisti
           ...OGRENCI_SUTUNLARI,
           ...temrin.olcutler.map(o => ({ ad: o.ad, alt: o.puan, dik: true })),
           ...(olcutlu ? [] : [{ ad: 'Puan' }]),
-          { ad: 'Kod' }, { ad: 'Sonuç' },
+          { ad: 'Kod' }, { ad: olcutlu ? 'Toplam' : 'Sonuç' },
         ]}
         satirlar={ogrenciHucreleri(sinif).map(({ o, hucreler }) => {
           const k = ogrenciKayitlari[o.id]
@@ -417,7 +417,7 @@ function TemrinDuzenle({ kilitli, ayarlar, ilk, ikili, ders, sinif, dersiDegisti
                 <th className="sabit-no">No</th><th className="ad ayrac">Ad Soyad</th>
                 {temrin.olcutler.map(o => <th key={o.id} className="olcut ayrac" title={o.ad}><span>{o.ad}</span><small>{o.puan}</small></th>)}
                 {!olcutlu && <th className="ayrac">Puan</th>}
-                {dagitimli && <th className="vurgu ayrac">Toplam<br /><small>{toplamPuan}</small></th>}
+                {dagitimli && <th className="vurgu ayrac">Dağıtım<br /><small>{toplamPuan}</small></th>}
                 <th className="ayrac">Kod</th>
                 <th className="sonuc">{olcutlu ? 'Toplam' : 'Sonuç'}</th>
               </tr>
