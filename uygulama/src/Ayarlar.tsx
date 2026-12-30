@@ -2,6 +2,7 @@ import { bilgiVer, onayIste } from './ileti'
 import { useState } from 'react'
 import { Araclar, SayfaBasligi } from './arayuz'
 import { YerlerBaglami } from './yerler'
+import type { Oturum } from './depo'
 import { Simge } from './Simge'
 import { IdariTatiller } from './IdariTatiller'
 import { GorunumAyari } from './GorunumAyari'
@@ -14,13 +15,17 @@ import { sirDogruMu, type Kilit } from './sifre'
 import { Pencere } from './Pencere'
 import { yedekAc, type AcilanYedek } from './yedek'
 import { Esitle } from './Esitle'
+import { parolasizGirisAyarla, profiller } from './depo'
+import { useEffect } from 'react'
 import { baslaticiIstegi } from './kasa'
 import { yedekIndir } from './yedekIndir'
 import { tarihMetni } from './yil'
 
 const ALANLAR = [['okul', 'Okul adı'], ['ogretmen', 'Öğretmen adı'], ['mudur', 'Müdür adı']] as const
 
-export function Ayarlar({ veri, degistir, yukle, kilit }: { veri: Veri; degistir: Degistir; yukle: (v: Veri) => void; kilit: Kilit }) {
+export function Ayarlar({ veri, degistir, yukle, kilit, oturum }: { veri: Veri; degistir: Degistir; yukle: (v: Veri) => void; kilit: Kilit; oturum: Oturum }) {
+  const [parolasiz, setParolasiz] = useState(false)
+  useEffect(() => { void profiller().then(l => setParolasiz(!!l.find(p => p.id === oturum.id)?.parolasizGiris)) }, [oturum.id])
   const t = useTaslak(veri.ayarlar, ayarlar => degistir(v => void (v.ayarlar = ayarlar)))
   const [durum, setDurum] = useState<HTMLElement | null>(null)
   const [araclar, setAraclar] = useState<HTMLElement | null>(null)
@@ -129,6 +134,15 @@ export function Ayarlar({ veri, degistir, yukle, kilit }: { veri: Veri; degistir
           {anahtarGorunur ? <p className="kurtarma-anahtari">{kilit.kurtarma}</p> : <button onClick={() => setAnahtarGorunur(true)}><Simge ad="kilit" /> Anahtarı göster</button>}
         </div>
       </section>
+      {!kilit.baslik.parolasiz && (
+        <section className="kart dolgu">
+          <label className="satir ara">
+            <div><strong>Girişte parola sorma</strong><p className="ipucu">Açıkken bu kullanıcı parola sorulmadan açılır; dosya anahtarı bu bilgisayarda saklanır. Ortak bilgisayarlarda açmayın.</p></div>
+            <input type="checkbox" role="switch" checked={parolasiz}
+              onChange={async e => { const acik = e.target.checked; await parolasizGirisAyarla(oturum, acik); setParolasiz(acik) }} />
+          </label>
+        </section>
+      )}
       <section className="kart dolgu">
         <div className="satir ara">
           <div><strong>Tüm verileri sil</strong><p className="ipucu">Tüm dersler, sınıflar ve notlar silinir.</p></div>

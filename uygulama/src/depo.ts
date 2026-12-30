@@ -8,7 +8,9 @@ import type { AcilanYedek } from './yedek'
 
 const OTURUM = 'not-defteri-oturum'
 
-export interface Profil { id: string; sonGiris: number; ad: string; okul: string; sifreli?: boolean }
+export interface Profil { id: string; sonGiris: number; ad: string; okul: string; sifreli?: boolean
+  /** Parolalı kullanıcı parola sorulmadan açılır; dosya anahtarı bu bilgisayarda saklıdır. */
+  parolasizGiris?: boolean }
 /** Giriş yapmış kullanıcı. yeniAnahtar: kullanıcıya gösterilip saklatılacak dosya anahtarı. */
 export interface Oturum { id: string; veri: Veri; kilit: Kilit; yeniAnahtar?: string }
 
@@ -204,11 +206,23 @@ export async function profilSil(id: string, sir = '') {
 export async function oturumuSurdur(): Promise<Oturum | undefined> {
   const id = sessionStorage.getItem(OTURUM)
   const p = id ? (await profiller()).find(p => p.id === id) : undefined
-  if (!p || p.sifreli) return undefined
+  if (!p || (p.sifreli && !p.parolasizGiris)) return undefined
   const metin = await kasa.oku(p.id)
   const kayit = (await anahtarlar())[p.id]
   // Henüz şifrelenmemiş ya da anahtarı kayıp profil listeden tıklanarak açılır
   return metin !== null && kayit && sifreliMi(metin) ? anahtarlaAc(p.id, metin, kayit.anahtar) : undefined
+}
+
+/** Parolalı kullanıcının girişte parola sorulup sorulmayacağı. Açılırsa dosya anahtarı bu bilgisayarda saklanır. */
+export async function parolasizGirisAyarla({ id, veri, kilit }: Oturum, acik: boolean) {
+  const liste = await profiller()
+  const p = liste.find(p => p.id === id)
+  if (!p?.sifreli || !kilit.kurtarma) return
+  if (acik) await anahtarYaz(id, { ad: veri.ayarlar.ogretmen, anahtar: kilit.kurtarma })
+  else await anahtarYaz(id)
+  if (acik) p.parolasizGiris = true
+  else delete p.parolasizGiris
+  await listeYaz(liste)
 }
 
 export const cikisYap = () => sessionStorage.removeItem(OTURUM)

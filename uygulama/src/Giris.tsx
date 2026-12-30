@@ -47,11 +47,10 @@ export function Giris({ gir, kapat }: { gir: (o: Oturum) => void; kapat?: () => 
   }
 
   async function sec(profil: Profil) {
-    if (profil.sifreli) return setAcik({ tur: 'parola', profil })
     try {
-      const oturum = await girisYap(profil.id)
+      const oturum = (!profil.sifreli || profil.parolasizGiris) ? await girisYap(profil.id) : undefined
       if (oturum) ac(oturum)
-      else setAcik({ tur: 'anahtar', profil })
+      else setAcik(profil.sifreli ? { tur: 'parola', profil } : { tur: 'anahtar', profil })
     } catch (e) {
       if (e instanceof BozukDosya) setAcik({ tur: 'bozuk', profil, hata: e })
       else bilgiVer(mesaj(e))
@@ -190,8 +189,8 @@ function YeniKullanici({ liste, sifreliAcildi }: { liste: Profil[]; sifreliAcild
       </fieldset>
       {sifreli && (
         <>
-          <label className="alan">Parola <input name="parola" type="password" value={parola} onChange={e => setParola(e.target.value)} autoComplete="new-password" /></label>
-          <label className="alan">Parola (tekrar) <input name="parola-tekrar" type="password" value={tekrar} onChange={e => setTekrar(e.target.value)} autoComplete="new-password" /></label>
+          <label className="alan">Parola <ParolaAlani name="parola" value={parola} onChange={e => setParola(e.target.value)} autoComplete="new-password" /></label>
+          <label className="alan">Parola (tekrar) <ParolaAlani name="parola-tekrar" value={tekrar} onChange={e => setTekrar(e.target.value)} autoComplete="new-password" /></label>
           <ParolaOlcutleri parola={parola} tekrar={tekrar} />
         </>
       )}
@@ -213,6 +212,19 @@ function Kurtarma({ kurtarma, devam }: { kurtarma: string; devam: () => void }) 
       <label className="secim-satiri"><input type="checkbox" checked={yazildi} onChange={e => setYazildi(e.target.checked)} /> Anahtarı yazıp sakladım</label>
       <button className="kaydet" disabled={!yazildi} onClick={devam}>Devam et</button>
     </section>
+  )
+}
+
+/** Parola kutusu; sağındaki düğmeyle yazılan görülür. */
+function ParolaAlani(p: React.InputHTMLAttributes<HTMLInputElement>) {
+  const [goster, setGoster] = useState(false)
+  return (
+    <span className="parola-alani">
+      <input {...p} type={goster ? 'text' : 'password'} />
+      <button type="button" className="goz" aria-pressed={goster} aria-label={goster ? 'Parolayı gizle' : 'Parolayı göster'} title={goster ? 'Parolayı gizle' : 'Parolayı göster'} onClick={() => setGoster(!goster)}>
+        <Simge ad={goster ? 'gozKapali' : 'goz'} />
+      </button>
+    </span>
   )
 }
 
@@ -247,8 +259,8 @@ function ParolaGirisi({ profil, gir }: { profil: Profil; gir: (o: Oturum) => voi
         <label className="alan">Kurtarma anahtarı <input name="kurtarma" value={kurtarma} onChange={e => setKurtarma(e.target.value)} required data-odak autoComplete="off" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" /></label>
       )}
       {!unuttum && <p className="ipucu">{profil.ad} için parolayı girin:</p>}
-      <input name="parola" type="password" aria-label={unuttum ? 'Yeni parola' : 'Parola'} placeholder={unuttum ? 'Yeni parola…' : 'Parola…'} value={parola} onChange={e => setParola(e.target.value)} required data-odak autoComplete={unuttum ? 'new-password' : 'current-password'} />
-      {unuttum && <label className="alan">Yeni parola (tekrar) <input name="parola-tekrar" type="password" value={tekrar} onChange={e => setTekrar(e.target.value)} required autoComplete="new-password" /></label>}
+      <ParolaAlani name="parola" aria-label={unuttum ? 'Yeni parola' : 'Parola'} placeholder={unuttum ? 'Yeni parola…' : 'Parola…'} value={parola} onChange={e => setParola(e.target.value)} required data-odak autoComplete={unuttum ? 'new-password' : 'current-password'} />
+      {unuttum && <label className="alan">Yeni parola (tekrar) <ParolaAlani name="parola-tekrar" value={tekrar} onChange={e => setTekrar(e.target.value)} required autoComplete="new-password" /></label>}
       {unuttum && <ParolaOlcutleri parola={parola} tekrar={tekrar} />}
       {hata && <p className="uyari" role="alert">{hata}</p>}
       <button className="kaydet" disabled={suruyor}>{suruyor ? 'Açılıyor…' : unuttum ? 'Parolayı yenile ve gir' : 'Giriş yap'}</button>
@@ -326,12 +338,12 @@ function YedektenAc({ gir, sifreliAcildi }: { gir: (o: Oturum) => void; sifreliA
     }}>
       <p className="ipucu">Yedek dosyasındaki tüm veriler yeni bir kullanıcı olarak açılır; listedeki kullanıcılar değişmez.</p>
       <label className="alan">Yedek dosyası (.zip ya da .json) <input name="yedek-dosyasi" type="file" accept=".zip,.json" required onChange={e => { setDosya(e.target.files?.[0]); sifirla() }} /></label>
-      <label className="alan">Dosya anahtarı ya da parola <input name="yedek-parola" type="password" value={sir} onChange={e => { setSir(e.target.value); sifirla() }} autoComplete="off" /></label>
+      <label className="alan">Dosya anahtarı ya da parola <ParolaAlani name="yedek-parola" value={sir} onChange={e => { setSir(e.target.value); sifirla() }} autoComplete="off" /></label>
       {parolaGerek && (
         <>
           <p>Bu yedek parolalı bir kullanıcıya ait. Yeni parola belirleyin.</p>
-          <label className="alan">Yeni parola <input name="yeni-parola" type="password" value={parola} onChange={e => setParola(e.target.value)} data-odak autoComplete="new-password" /></label>
-          <label className="alan">Yeni parola (tekrar) <input name="parola-tekrar" type="password" value={tekrar} onChange={e => setTekrar(e.target.value)} autoComplete="new-password" /></label>
+          <label className="alan">Yeni parola <ParolaAlani name="yeni-parola" value={parola} onChange={e => setParola(e.target.value)} data-odak autoComplete="new-password" /></label>
+          <label className="alan">Yeni parola (tekrar) <ParolaAlani name="parola-tekrar" value={tekrar} onChange={e => setTekrar(e.target.value)} autoComplete="new-password" /></label>
           <ParolaOlcutleri parola={parola} tekrar={tekrar} />
         </>
       )}
@@ -359,7 +371,7 @@ function SilmeOnayi({ profil, sil }: { profil: Profil; sil: (parola: string) => 
     }}>
       <p><strong>{profil.ad}</strong> parolalı bir kullanıcı. Silmek için parolasını yazın.</p>
       <p className="uyari">Kullanıcının tüm dersleri, sınıfları ve notları silinir. Bu işlem geri alınamaz.</p>
-      <label className="alan">Parola <input name="parola" type="password" value={parola} onChange={e => setParola(e.target.value)} required data-odak autoComplete="off" /></label>
+      <label className="alan">Parola <ParolaAlani name="parola" value={parola} onChange={e => setParola(e.target.value)} required data-odak autoComplete="off" /></label>
       <p className="ipucu">Parolanızı unuttuysanız aynı kutuya kurtarma anahtarını yazabilirsiniz.</p>
       {hata && <p className="uyari" role="alert">{hata}</p>}
       <button className="tehlike" disabled={suruyor}>{suruyor ? 'Denetleniyor…' : 'Kullanıcıyı sil'}</button>

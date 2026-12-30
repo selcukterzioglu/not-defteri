@@ -253,7 +253,7 @@ export function App({ oturum, cikis, kapat }: { oturum: Oturum; cikis: () => voi
         ) : sayfa === 'koordinatorluk' ? (
           <Koordinatorluk veri={veri} degistir={degistir} />
         ) : sayfa === 'ayarlar' ? (
-          <Ayarlar veri={veri} degistir={degistir} yukle={setVeri} kilit={oturum.kilit} />
+          <Ayarlar veri={veri} degistir={degistir} yukle={setVeri} kilit={oturum.kilit} oturum={oturum} />
         ) : sayfa === 'arsiv' ? (
           <Arsiv veri={veri} degistir={degistir} ac={dersiAc} />
         ) : (
