@@ -272,6 +272,9 @@ textarea.yapistir { display: block; width: 100%; margin-bottom: .7rem; backgroun
 
 .kart, .arac-cubugu, .kod-karti { border: 1px solid var(--cizgi); border-radius: .9rem; background: var(--kart); box-shadow: 0 1px 2px var(--golge-renk); }
 .arac-cubugu { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem; padding: .75rem; margin-bottom: 1.2rem; }
+.araclar .kaydet { order: 2; }
+.tam-ikon { order: 1; flex: none; padding-inline: .55rem; border-color: var(--vurgu-kenar); background: var(--vurgu-soft); color: var(--vurgu-yazi); }
+.tam-ikon:hover:not(:disabled) { background: var(--vurgu); color: var(--vurgu-ustu); }
 .sekmeler, .araclar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .arama { display: flex; align-items: center; gap: .5rem; padding: 0 .7rem; border: 1px solid var(--cizgi); border-radius: .55rem; background: var(--zemin-2); color: var(--soluk-2); }
 .arama input { width: 11rem; border: 0; padding: .4rem 0; background: none; font-size: .875rem; }

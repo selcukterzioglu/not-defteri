@@ -29,16 +29,10 @@ function hazirla(t: PdfTemrin, varOlan: boolean): Bulunan {
   return { ad: t.ad, olcutler, uyarilar: t.uyarilar, varOlan, secili: !varOlan && uygun, duzeltmeli: !uygun }
 }
 
-/** "PDF'ten temrin ekle" düğmesi; dosya seçimi, açıklama ve bulunan temrinler pencerede. */
-export function TemrinAktar({ ders, ikili, ilkGrup, ekle }: { ders: Ders; ikili: boolean; ilkGrup: Grup; ekle: (temrinler: Temrin[]) => void }) {
-  const [acik, setAcik] = useState(false)
-  return (
-    <>
-      <button onClick={() => setAcik(true)} aria-haspopup="dialog"><Simge ad="dosya" /> PDF'ten temrin ekle</button>
-      {acik && <AktarPenceresi ders={ders} ikili={ikili} ilkGrup={ilkGrup} kapat={() => setAcik(false)}
-        ekle={yeni => { ekle(yeni); setAcik(false); bilgiVer(`${yeni.length} temrin eklendi.`) }} />}
-    </>
-  )
+/** PDF'ten temrin ekleme penceresi; "Temrin ekle" penceresinden açılır. */
+export function TemrinAktar({ ders, ikili, ilkGrup, ekle, kapat }: { ders: Ders; ikili: boolean; ilkGrup: Grup; ekle: (temrinler: Temrin[]) => void; kapat: () => void }) {
+  return <AktarPenceresi ders={ders} ikili={ikili} ilkGrup={ilkGrup} kapat={kapat}
+    ekle={yeni => { ekle(yeni); kapat(); bilgiVer(`${yeni.length} temrin eklendi.`) }} />
 }
 
 function AktarPenceresi({ ders, ikili, ilkGrup, ekle, kapat }: { ders: Ders; ikili: boolean; ilkGrup: Grup; ekle: (temrinler: Temrin[]) => void; kapat: () => void }) {

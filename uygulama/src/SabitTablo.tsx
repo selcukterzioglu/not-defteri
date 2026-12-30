@@ -8,9 +8,9 @@ import { TamEkranBaglami, YerlerBaglami } from './yerler'
  * sığmıyorsa sayfanın neresinde olunursa olunsun ekranın altında kaydırma çubuğu durur.
  * tamEkran verilirse üstünde "Tam ekran göster" düğmesi olur; metin tam ekranda listenin başlığıdır.
  * arac: düğmenin yanında duran, tam ekranda da görünen denetimler.
- * dugmeYeri: verilirse "Tam ekran göster" düğmesi tam ekran dışında oraya taşınır.
+ * Tam ekran dışında düğme, ekranın araç çubuğunda Yazdır'ın yanında simge olarak durur.
  */
-export function SabitTablo({ kutu: disKutu, tamEkran, arac, dugmeYeri, children }: { kutu?: RefObject<HTMLDivElement | null>; tamEkran?: string; arac?: ReactNode; dugmeYeri?: HTMLElement | null; children: ReactNode }) {
+export function SabitTablo({ kutu: disKutu, tamEkran, arac, children }: { kutu?: RefObject<HTMLDivElement | null>; tamEkran?: string; arac?: ReactNode; children: ReactNode }) {
   const ekran = useContext(TamEkranBaglami)
   const yerler = useContext(YerlerBaglami)
   const tam = tamEkran !== undefined && ekran.tam
@@ -72,21 +72,25 @@ export function SabitTablo({ kutu: disKutu, tamEkran, arac, dugmeYeri, children 
         // Tam ekranda başlık, gezinme ve çıkış düğmesi araç çubuğunda tek satırdadır
         <>
           {createPortal(<><strong>{tamEkran}</strong>{arac}</>, yerler.tamBaslik)}
-          {createPortal(<button type="button" onClick={() => ayarla(false)}><Simge ad="kucult" /> Tam ekrandan çık</button>, yerler.tamSon)}
+          {createPortal(<button type="button" className="tam-ikon" aria-label="Tam ekrandan çık" title="Tam ekrandan çık" onClick={() => ayarla(false)}><Simge ad="kucult" /></button>, yerler.tamSon)}
         </>
       ) : (
-        <div className="tam-satiri yazdirma-disi">
-          {tam && <strong>{tamEkran}</strong>}
-          {arac}
-          {(() => {
-            const dugme = (
-              <button type="button" onClick={() => ayarla(!tam)}>
-                <Simge ad={tam ? 'kucult' : 'buyut'} /> {tam ? 'Tam ekrandan çık' : 'Tam ekran göster'}
-              </button>
-            )
-            return !tam && dugmeYeri ? createPortal(dugme, dugmeYeri) : dugme
-          })()}
-        </div>
+        <>
+          {(tam || arac || !yerler.araclar) && (
+            <div className="tam-satiri yazdirma-disi">
+              {tam && <strong>{tamEkran}</strong>}
+              {arac}
+              {(tam || !yerler.araclar) && (
+                <button type="button" className="tam-ikon" aria-label={tam ? 'Tam ekrandan çık' : 'Tam ekran göster'} title={tam ? 'Tam ekrandan çık' : 'Tam ekran göster'} onClick={() => ayarla(!tam)}>
+                  <Simge ad={tam ? 'kucult' : 'buyut'} />
+                </button>
+              )}
+            </div>
+          )}
+          {!tam && yerler.araclar && createPortal(
+            <button type="button" className="tam-ikon" aria-label="Tam ekran göster" title="Tam ekran göster" onClick={() => ayarla(true)}><Simge ad="buyut" /></button>,
+            yerler.araclar)}
+        </>
       ))}
       <div className="kaydir kart sabit-kutu" ref={kutu} onScroll={olc}>{children}</div>
       {yer.son > 0 && (
