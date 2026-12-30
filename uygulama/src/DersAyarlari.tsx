@@ -41,13 +41,12 @@ export function DersAyarlari({ veri, ders, kilitli, degistir, children }: { veri
           <fieldset className="kilit" disabled={kilitli}>
             <SekmeSecimi ders={ders} turSec={turSec} sekmeSec={sekmeSec} />
             {sekmeAcik(ders, 'temrinler') && (
-              <div className="alan">
-                <label>
-                  <input type="checkbox" role="switch" checked={ikiUygulamaVar(ders)} disabled={ders.temrinler.some(t => t.grup === 2)}
-                    onChange={e => degistir(x => void (x.ikiUygulama = e.target.checked))} />{' '}
-                  Bu derste 2. uygulama notu var
+              <div className="secim-listesi">
+                <label className="secim-satiri">
+                  <input type="checkbox" role="switch" aria-label="Bu derste 2. uygulama notu var" checked={ikiUygulamaVar(ders)} disabled={ders.temrinler.some(t => t.grup === 2)}
+                    onChange={e => degistir(x => void (x.ikiUygulama = e.target.checked))} />
+                  <span><strong>Bu derste 2. uygulama notu var</strong>{ders.temrinler.some(t => t.grup === 2) && <small>2. uygulamayı kapatmak için önce Uygulama 2 temrinlerini silin ya da Uygulama 1'e taşıyın.</small>}</span>
                 </label>
-                {ders.temrinler.some(t => t.grup === 2) && <small className="ipucu">2. uygulamayı kapatmak için önce Uygulama 2 temrinlerini silin ya da Uygulama 1'e taşıyın.</small>}
               </div>
             )}
             <DersGunu ders={ders} degistir={degistir} />

@@ -180,7 +180,7 @@
 <figure><img src="img/ders-ayarlari.png" alt="Ders ayarları" loading="lazy"><figcaption>Ders ayarları: ders türü, kullanılacak sekmeler ve ders gününü değiştirme.</figcaption></figure>
 <ul>
   <li><strong>Ders gününü değiştir:</strong> seçtiğiniz tarihten itibaren yeni gün geçerli olur; önceki haftalar ve girilmiş kayıtlar değişmez.</li>
-  <li><strong>Bu ders bende değil</strong> (ders ekranının sağ üstündeki anahtar): dersi başka öğretmene verdiyseniz işaretleyin; tüm girişler kilitlenir, geri gelirse işareti kaldırın.</li>
+  <li><strong>Bu ders bende değil</strong> (en altta, <em>Not paylaşımı</em>nın yanında): dersi başka öğretmene verdiyseniz işaretleyin; tüm girişler kilitlenir, geri gelirse işareti kaldırın.</li>
 </ul>
 
 <h2 id="siniflar">Sınıflar ve öğrenciler</h2>
@@ -239,17 +239,16 @@
 <figure><img src="img/temrinler.png" alt="Temrinler" loading="lazy"><figcaption>Temrinler: her temrin bir sütundur; sağdaki Uygulama sütunu temrinlerin ortalamasıdır.</figcaption></figure>
 <h3>Temrin ekleme</h3>
 <ul>
-  <li><span class="dugme">Temrin ekle</span>: adı, tarihi ve ölçütleri girin.</li>
-  <li><span class="dugme">PDF'ten temrin ekle</span>: temrin listesi ve ölçütleri bir PDF dosyasından alınır.</li>
-  <li><strong>Bu derste 2. uygulama notu var:</strong> açarsanız temrinler iki gruba (Uygulama 1 ve 2) ayrılır, iki ayrı uygulama notu hesaplanır.</li>
+  <li><span class="dugme">Temrin ekle</span> bir seçim penceresi açar. <strong>Yeni temrin</strong>: adı, tarihi ve ölçütleri girin. <strong>PDF'ten temrin ekle</strong>: temrin listesi ve ölçütler bir PDF dosyasından alınır. <strong>Başka dersten kopyala</strong>: başka bir dersteki temrinleri alır. Derste 2. uygulama açıksa hangi uygulamaya ekleneceği de bu pencerede seçilir.</li>
+  <li><strong>Bu derste 2. uygulama notu var</strong> (<em>Ders ayarları</em>nda): açarsanız temrinler iki gruba (Uygulama 1 ve 2) ayrılır, iki ayrı uygulama notu hesaplanır.</li>
 </ul>
 <h3>Ölçütler ve puan girişi</h3>
 <p>Her temrin için ölçütleri <strong>Ölçütler</strong> penceresinde tanımlarsınız; ölçüt puanlarının toplamı tam <strong>100</strong> olmalıdır. Ölçüt eklemediyseniz temrine 100 üzerinden tek puan girilir.</p>
 <figure><img src="img/temrin-olcutler.png" alt="Ölçütler penceresi" loading="lazy"><figcaption>Ölçütler penceresi: ad ve puan; toplam 100 olmalı.</figcaption></figure>
 <p>Temrini <span class="dugme">Düzenle</span> ile açtığınızda öğrenciler satırda, ölçütler sütunda görünür. Her hücreye ölçüt puanını yazın; <strong>Toplam</strong> sütunu temrin notunu verir. <strong>Kod</strong> sütunundan D, DY, R, İ, F gibi kodlar seçilir.</p>
 <h3>Toplam notu ölçütlere dağıt</h3>
-<p>Ölçütü olan bir temrinde <strong>Toplam notu ölçütlere dağıt</strong> anahtarını açın. Böylece ekrana bir <strong>Toplam</strong> sütunu eklenir: orada yazdığınız not ölçütlere ağırlıklarıyla dağıtılır (performans ekranındaki gibi). Dağıtılan ölçüt puanlarını istediğiniz gibi değiştirebilirsiniz; sonuç toplama yansır. Ölçütleri elle girilmiş bir öğrenciye yeni toplam yazarsanız üzerine yazılıp yazılmayacağı sorulur.</p>
-<figure><img src="img/temrin-dagit.png" alt="Temrin düzenleme, toplamdan dağıtma açık" loading="lazy"><figcaption>Temrin düzenleme: "Toplam notu ölçütlere dağıt" açık; Toplam sütunu görünür.</figcaption></figure>
+<p>Ölçütü olan bir temrinde <span class="dugme">Ölçütler</span> penceresini açın ve ölçütlerin altındaki <strong>Toplam notu ölçütlere dağıt</strong> anahtarını açın. Böylece tabloya bir <strong>Dağıtım</strong> sütunu eklenir: orada yazdığınız not ölçütlere ağırlıklarıyla dağıtılır (Performans ekranında da aynı anahtar Ölçütler penceresindedir). Dağıtılan ölçüt puanlarını istediğiniz gibi değiştirebilirsiniz; sonuç <strong>Toplam</strong> sütununa yansır. Ölçütleri elle girilmiş bir öğrenciye yeni toplam yazarsanız üzerine yazılıp yazılmayacağı sorulur.</p>
+<figure><img src="img/temrin-dagit.png" alt="Temrin ekranı, toplamdan dağıtma açık" loading="lazy"><figcaption>Temrin ekranı: "Toplam notu ölçütlere dağıt" açık; Dağıtım sütunu görünür.</figcaption></figure>
 <h3>Sınır aşımı uyarısı</h3>
 <p>Bir ölçütün puanı o ölçütün en yüksek puanını ya da temrinin toplamı 100'ü aşıyorsa (örneğin dışarıdan aktarılan notlarda) bu puanlar <strong>kırmızı</strong> gösterilir, ekranın üstünde hangi öğrencilerde sınır aşımı olduğu yazılır ve temrin listesinde sütun başlığında "N öğrencide sınır aşımı" görünür. Aşan değerler girilebilir ve kaydedilebilir; düzeltmek size kalır.</p>
 <h3>Temrin sırası</h3>
@@ -272,7 +271,7 @@
 <figure><img src="img/kontrol.png" alt="Kontrol çizelgesi" loading="lazy"><figcaption>Kontrol çizelgesi.</figcaption></figure>
 
 <h2 id="paylasim">Öğretmenler arası not paylaşımı</h2>
-<p>Derse birlikte giren öğretmenlerle notları dosyayla paylaşırsınız. Ders ekranında <span class="dugme">Not paylaşımı</span>'na basın.</p>
+<p>Derse birlikte giren öğretmenlerle notları dosyayla paylaşırsınız. Ders ekranında <span class="dugme">Ders ayarları</span>nı açın, en alttaki <span class="dugme">Not paylaşımı</span>'na basın.</p>
 <figure><img src="img/not-paylasimi.png" alt="Not paylaşımı" loading="lazy"><figcaption>Not paylaşımı: paylaşılacak notları ve öğrencileri seçin.</figcaption></figure>
 <ul>
   <li><strong>Notları dosyaya aktar:</strong> paylaşmak istediğiniz notları (yazılı, performans, temrin) ve öğrencileri işaretleyin, <span class="dugme">Dosyayı indir</span>'e basın. Dosya şifresizdir; yalnız seçtiklerinizi içerir.</li>

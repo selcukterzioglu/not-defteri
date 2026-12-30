@@ -26,7 +26,8 @@ export function SabitTablo({ kutu: disKutu, tamEkran, arac, children }: { kutu?:
   const kutu = disKutu ?? icKutu
   const [yer, setYer] = useState({ sol: 0, son: 0, x: 0, en: 0 })
   const olc = () => {
-    const k = kutu.current!
+    const k = kutu.current
+    if (!k) return // sekme değişirken gözlemci son bir kez tetiklenebilir
     // Birkaç piksellik taşma için çubuk çıkarılmaz
     const tasma = k.scrollWidth - k.clientWidth
     const son = tasma > 4 ? tasma : 0

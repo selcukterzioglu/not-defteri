@@ -1492,3 +1492,4 @@ label.olcut-adi { max-width: 24rem; margin-bottom: .8rem; }
 .genel-liste::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
 .genel-liste::-webkit-scrollbar-thumb { border: 0; border-radius: 3px; background: transparent; }
 .genel-liste:hover::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--yazi) 28%, transparent); }
+.sekme-secimi + .secim-listesi { margin-top: .6rem; }
