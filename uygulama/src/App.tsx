@@ -158,7 +158,8 @@ export function App({ oturum, cikis, kapat }: { oturum: Oturum; cikis: () => voi
       <main id="ana-icerik" tabIndex={-1}>
         {ders && sinif ? (
           <>
-            <div className="ders-basligi yazdirma-disi">
+            <div className="ders-ust yazdirma-disi">
+            <div className="ders-basligi">
               <div>
                 {/* Uzun ders adı düğmeleri kaydırmasın diye ad, sınıfla aynı biçimde yol satırındadır */}
                 <div className="yol ders-yolu">
@@ -173,21 +174,24 @@ export function App({ oturum, cikis, kapat }: { oturum: Oturum; cikis: () => voi
                 // Kapatılan sekme sonradan açılınca ekran kendiliğinden oraya atlamasın
                 setSekme(sekme)
                 degistir(v => islem(v.dersler.find(x => x.id === ders.id)!))
-              }} />
-              <NotPaylasim key={`p${ders.id}`} veri={veri} ders={ders} sinif={sinif} kilitli={kilitli}
-                degistir={islem => degistir(v => {
-                  const d = v.dersler.find(x => x.id === ders.id)!
-                  islem(d, v.siniflar.find(s => s.id === d.sinifId)!)
-                })} />
-              {!donemKilidi(veri.dersler, ders) && (
-                <label className="bende-degil">
-                  <input type="checkbox" role="switch" checked={!!ders.bendeDegil} onChange={e => bendeDegilIsaretle(e.target.checked)} /> Bu ders bende değil
-                </label>
-              )}
+              }}>
+                <div className="ayar-ekstra">
+                <NotPaylasim key={`p${ders.id}`} veri={veri} ders={ders} sinif={sinif} kilitli={kilitli}
+                  degistir={islem => degistir(v => {
+                    const d = v.dersler.find(x => x.id === ders.id)!
+                    islem(d, v.siniflar.find(s => s.id === d.sinifId)!)
+                  })} />
+                {!donemKilidi(veri.dersler, ders) && (
+                  <label className="bende-degil">
+                    <input type="checkbox" role="switch" checked={!!ders.bendeDegil} onChange={e => bendeDegilIsaretle(e.target.checked)} /> Bu ders bende değil
+                  </label>
+                )}
+                </div>
+              </DersAyarlari>
               {/* Not ekranında özet, kaydedilmemiş notlarla birlikte hesaplanır */}
               {sekme === 'notlar' ? <div ref={setOzetYeri} /> : <OzetKartlari ders={ders} sinif={sinif} />}
             </div>
-            <div className="arac-cubugu yazdirma-disi">
+            <div className="arac-cubugu">
               <div className="sekmeler" role="group" aria-label="Ders bölümleri">
                 {SEKMELER.filter(([hedef]) => gorunur(hedef)).map(([hedef, ad, simge]) => (
                   <button key={hedef} className={sekme === hedef ? 'secili' : ''} aria-pressed={sekme === hedef} onClick={() => sekmeAc(hedef)}><Simge ad={simge} /> {ad}</button>
@@ -200,6 +204,7 @@ export function App({ oturum, cikis, kapat }: { oturum: Oturum; cikis: () => voi
                 <div className="araclar" ref={setAracYeri} />
               </div>
               <div className="tam-son" ref={setTamSonYeri} />
+            </div>
             </div>
             {kilitli && (
               <p className="kilit-uyarisi yazdirma-disi">

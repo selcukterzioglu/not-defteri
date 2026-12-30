@@ -234,12 +234,19 @@ textarea.yapistir { display: block; width: 100%; margin-bottom: .7rem; backgroun
 .yol { margin: 0 0 .5rem; color: var(--soluk); font-size: .8rem; }
 .yol button { border: 0; padding: 0; background: none; color: var(--vurgu-yazi); font-weight: 600; cursor: pointer; }
 .yol .sinif { margin: 0 .3rem; padding: .15rem .5rem; border: 1px solid var(--vurgu-kenar); border-radius: .35rem; background: var(--vurgu-soft); color: var(--vurgu-yazi); font-weight: 600; }
-.ders-basligi:has(.ders-yolu) { align-items: center; }
-.ders-basligi:has(.ders-yolu) > * { order: 2; }
-.ders-basligi > div:has(> .ders-yolu) { order: 0; flex-basis: 100%; }
-/* Özet kartları solda, düğmeler sağda */
-.ders-basligi:has(.ders-yolu) > :last-child { order: 1; margin-right: auto; }
-.ders-basligi:has(.ders-yolu) .ayar-dugmesi { margin-left: 0; }
+.ders-basligi:has(.ders-yolu) { align-items: center; flex-wrap: wrap; margin: 0 0 .75rem; }
+/* Sıra: yol (sınıf, ders adı) · sınıf ortalamaları · ders ayarları */
+.ders-basligi > div:has(> .ders-yolu) { order: 0; flex: 1 1 18rem; min-width: 0; }
+.ders-basligi:has(.ders-yolu) > :last-child { order: 1; }
+.ders-basligi:has(.ders-yolu) > .ayar-dugmesi { order: 2; margin-left: 0; }
+.ders-basligi .ozet-kartlari { gap: .5rem; }
+.ders-basligi .ozet-kart { flex-direction: row; align-items: baseline; gap: .4rem; min-width: 0; padding: .3rem .65rem; border-radius: .55rem; }
+.ders-basligi .ozet-kart strong { font-size: 1rem; }
+/* Başlık ile sekme/araç çubuğu tek panel */
+.ders-ust { margin-bottom: 1.2rem; padding: .75rem; border: 1px solid var(--cizgi); border-radius: 1rem; background: var(--kart); box-shadow: var(--golge); }
+.ders-ust .arac-cubugu { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.ayar-ekstra { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: 1rem; }
+.ayar-ekstra .ayar-dugmesi, .ayar-ekstra .bende-degil { margin-left: 0; }
 .ders-yolu { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin: 0; }
 .ders-yolu .sinif { margin: 0; }
 .ders-yolu h1.ders-adi { font-size: inherit; letter-spacing: normal; line-height: inherit; overflow-wrap: anywhere; }

@@ -1,5 +1,5 @@
 import { onayIste } from './ileti'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Pencere } from './Pencere'
 import { sekmeIsaretle } from './hesap'
 import { SekmeSecimi, type DersTuru } from './SekmeSecimi'
@@ -10,7 +10,7 @@ import { dersGunuNe, GUNLER, gunDegistir, sonDersGunu } from './takvim'
 import { bugun, tarihMetni } from './yil'
 import { ayrilabilir } from './taslak'
 
-export function DersAyarlari({ veri, ders, kilitli, degistir }: { veri: Veri; ders: Ders; kilitli: boolean; degistir: (islem: (d: Ders) => void) => void }) {
+export function DersAyarlari({ veri, ders, kilitli, degistir, children }: { veri: Veri; ders: Ders; kilitli: boolean; degistir: (islem: (d: Ders) => void) => void; children?: ReactNode }) {
   const temrinVerisi = ders.temrinler.length > 0
   const projeVerisi = Object.values(ders.notlar).some(n => n.projeAldi)
 
@@ -43,6 +43,7 @@ export function DersAyarlari({ veri, ders, kilitli, degistir }: { veri: Veri; de
             <DersGunu ders={ders} degistir={degistir} />
             <div className="ders-gunu"><PlanSecimi veri={veri} yil={ders.yil} deger={ders.planId} degistir={id => degistir(d => void (d.planId = id))} /></div>
           </fieldset>
+          {children}
           <p className="ipucu">Seçimler hemen uygulanır.</p>
         </Pencere>
       )}
