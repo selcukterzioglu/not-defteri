@@ -1,5 +1,5 @@
 import { bilgiVer, onayIste } from './ileti'
-import { Fragment, useState } from 'react'
+import { Fragment, useContext, useState } from 'react'
 import { bicimle, ikiUygulamaVar, temrinAsimi, temrinSonucu, uygulama } from './hesap'
 import { yeniId, type Ders, type Grup, type Sinif, type Temrin, type TemrinKaydi, type TemrinKodu, type Veri } from './model'
 import { Hucre, type Degistir } from './ortak'
@@ -10,6 +10,7 @@ import { sifirSayilir } from './deger'
 import { KodAciklamasi, KodKarti, TEMRIN_KODLARI, temrinKodRengi } from './KodAciklamasi'
 import { Araclar, OgrenciAdi, OgrenciSatirlari, Rozet, useArama } from './arayuz'
 import { SabitTablo } from './SabitTablo'
+import { TamEkranBaglami } from './yerler'
 import { Pencere } from './Pencere'
 import { Simge } from './Simge'
 import { katilmaz } from './deger'
@@ -26,6 +27,8 @@ export function Temrinler({ kilitli, veri, ders, sinif, degistir }: Ozellik) {
   const [acik, setAcik] = useState<Temrin>()
   /** İki uygulama notu olan derste listede görünen uygulama. */
   const [secilenGrup, setGrup] = useState<Grup>(1)
+  const [tamYeri, setTamYeri] = useState<HTMLElement | null>(null)
+  const tamEkranda = useContext(TamEkranBaglami).tam
   const dersiDegistir = (islem: (d: Ders) => void) => degistir(v => islem(v.dersler.find(x => x.id === ders.id)!))
   const ikili = ikiUygulamaVar(ders)
   const gruplar: Grup[] = ikili ? [1, 2] : [1]
@@ -72,10 +75,8 @@ export function Temrinler({ kilitli, veri, ders, sinif, degistir }: Ozellik) {
     )
   }
 
-  // Uygulama sekmeleri ve temrine geçiş tablonun üstünde, tam ekran düğmesiyle aynı satırdadır; tam ekranda da görünür
-  const listeAraci = (
-    <>
-      {ikili && (
+  const grupSekmeleri = (
+      ikili && (
         <div className="sekmeler grup-sekmeleri" role="group" aria-label="Uygulama notu">
           {gruplar.map(g => (
             <button key={g} aria-pressed={g === aktifGrup} className={g === aktifGrup ? 'secili' : ''} onClick={() => setGrup(g)}>
@@ -83,7 +84,13 @@ export function Temrinler({ kilitli, veri, ders, sinif, degistir }: Ozellik) {
             </button>
           ))}
         </div>
-      )}
+      )
+  )
+
+  // Uygulama sekmeleri ve temrine geçiş tablonun üstünde, tam ekran düğmesiyle aynı satırdadır; tam ekranda da görünür
+  const listeAraci = (
+    <>
+      {tamEkranda && grupSekmeleri}
       {grupta(aktifGrup).length > 0 && (
         <div className="satir temrin-gecis">
           {!kilitli && grupta(aktifGrup).length > 1 && (
@@ -141,11 +148,7 @@ export function Temrinler({ kilitli, veri, ders, sinif, degistir }: Ozellik) {
       )}
       <section className="kart dolgu">
         <div className="satir ara">
-          <label>
-            <input type="checkbox" role="switch" checked={ikili} disabled={ikinciDolu || kilitli}
-              onChange={e => dersiDegistir(d => void (d.ikiUygulama = e.target.checked))} />{' '}
-            Bu derste 2. uygulama notu var
-          </label>
+          {!tamEkranda && grupSekmeleri}
           {!kilitli && (
             <div className="satir">
               <TemrinAktar ders={ders} ikili={ikili} ilkGrup={aktifGrup} ekle={yeni => dersiDegistir(d => void d.temrinler.push(...yeni))} />
@@ -165,11 +168,10 @@ export function Temrinler({ kilitli, veri, ders, sinif, degistir }: Ozellik) {
               )}
             </div>
           )}
+          <span ref={setTamYeri} />
         </div>
-        {ikinciDolu && !kilitli && <small className="ipucu">2. uygulamayı kapatmak için önce Uygulama 2 temrinlerini silin ya da Uygulama 1'e taşıyın.</small>}
       </section>
-      {grupta(aktifGrup).length === 0 && <p className="ipucu">{ikili ? `Uygulama ${aktifGrup} için henüz temrin yok.` : 'Henüz temrin yok.'}</p>}
-      <SabitTablo key={aktifGrup} tamEkran="Temrinler" arac={listeAraci}>
+      <SabitTablo key={aktifGrup} tamEkran="Temrinler" arac={listeAraci} dugmeYeri={tamYeri}>
         <table className="tablo">
           <thead>
             <tr>

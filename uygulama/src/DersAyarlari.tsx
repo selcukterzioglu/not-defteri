@@ -1,7 +1,7 @@
 import { onayIste } from './ileti'
 import { useState, type ReactNode } from 'react'
 import { Pencere } from './Pencere'
-import { sekmeIsaretle } from './hesap'
+import { ikiUygulamaVar, sekmeAcik, sekmeIsaretle } from './hesap'
 import { SekmeSecimi, type DersTuru } from './SekmeSecimi'
 import { PlanSecimi } from './DersSecimi'
 import type { Ders, SecmeliSekme, Veri } from './model'
@@ -40,6 +40,16 @@ export function DersAyarlari({ veri, ders, kilitli, degistir, children }: { veri
           {kilitli && <p className="uyari">Bu ders salt okunur; ayarları değiştirilemez.</p>}
           <fieldset className="kilit" disabled={kilitli}>
             <SekmeSecimi ders={ders} turSec={turSec} sekmeSec={sekmeSec} />
+            {sekmeAcik(ders, 'temrinler') && (
+              <div className="alan">
+                <label>
+                  <input type="checkbox" role="switch" checked={ikiUygulamaVar(ders)} disabled={ders.temrinler.some(t => t.grup === 2)}
+                    onChange={e => degistir(x => void (x.ikiUygulama = e.target.checked))} />{' '}
+                  Bu derste 2. uygulama notu var
+                </label>
+                {ders.temrinler.some(t => t.grup === 2) && <small className="ipucu">2. uygulamayı kapatmak için önce Uygulama 2 temrinlerini silin ya da Uygulama 1'e taşıyın.</small>}
+              </div>
+            )}
             <DersGunu ders={ders} degistir={degistir} />
             <div className="ders-gunu"><PlanSecimi veri={veri} yil={ders.yil} deger={ders.planId} degistir={id => degistir(d => void (d.planId = id))} /></div>
           </fieldset>

@@ -8,8 +8,9 @@ import { TamEkranBaglami, YerlerBaglami } from './yerler'
  * sığmıyorsa sayfanın neresinde olunursa olunsun ekranın altında kaydırma çubuğu durur.
  * tamEkran verilirse üstünde "Tam ekran göster" düğmesi olur; metin tam ekranda listenin başlığıdır.
  * arac: düğmenin yanında duran, tam ekranda da görünen denetimler.
+ * dugmeYeri: verilirse "Tam ekran göster" düğmesi tam ekran dışında oraya taşınır.
  */
-export function SabitTablo({ kutu: disKutu, tamEkran, arac, children }: { kutu?: RefObject<HTMLDivElement | null>; tamEkran?: string; arac?: ReactNode; children: ReactNode }) {
+export function SabitTablo({ kutu: disKutu, tamEkran, arac, dugmeYeri, children }: { kutu?: RefObject<HTMLDivElement | null>; tamEkran?: string; arac?: ReactNode; dugmeYeri?: HTMLElement | null; children: ReactNode }) {
   const ekran = useContext(TamEkranBaglami)
   const yerler = useContext(YerlerBaglami)
   const tam = tamEkran !== undefined && ekran.tam
@@ -77,9 +78,14 @@ export function SabitTablo({ kutu: disKutu, tamEkran, arac, children }: { kutu?:
         <div className="tam-satiri yazdirma-disi">
           {tam && <strong>{tamEkran}</strong>}
           {arac}
-          <button type="button" onClick={() => ayarla(!tam)}>
-            <Simge ad={tam ? 'kucult' : 'buyut'} /> {tam ? 'Tam ekrandan çık' : 'Tam ekran göster'}
-          </button>
+          {(() => {
+            const dugme = (
+              <button type="button" onClick={() => ayarla(!tam)}>
+                <Simge ad={tam ? 'kucult' : 'buyut'} /> {tam ? 'Tam ekrandan çık' : 'Tam ekran göster'}
+              </button>
+            )
+            return !tam && dugmeYeri ? createPortal(dugme, dugmeYeri) : dugme
+          })()}
         </div>
       ))}
       <div className="kaydir kart sabit-kutu" ref={kutu} onScroll={olc}>{children}</div>
