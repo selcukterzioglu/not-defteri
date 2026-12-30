@@ -45,7 +45,7 @@ function Cizelge({ tur, sekmeler, kilitli, veri, ders, sinif, degistir }: Ozelli
       for (const [ad, c] of Object.entries(d.performans)) if (ad !== tur) c.hedef = digerHedef(yeni.hedef)
     }),
   )
-  const { olcutler, puanlar, hedef } = t.taslak
+  const { olcutler, puanlar, hedef, toplamdanDagit } = t.taslak
   const sinir = enYuksek(olcutler)
   const kayitlar = Object.values(puanlar)
   const digerleri = veri.dersler.filter(d => d.id !== ders.id && d.performans?.[tur]).map(d => ({
@@ -106,10 +106,6 @@ function Cizelge({ tur, sekmeler, kilitli, veri, ders, sinif, degistir }: Ozelli
             <small className="ipucu">Diğer çizelge {hedef === 'p1' ? '2.' : '1.'} Performans notuna yazılır.</small>
           </div>
         </div>
-        <p className="ipucu cizgili">
-          <strong>Toplam</strong> kutusuna puan yazarsanız ölçütlere ağırlıklarına göre dağıtılır; dağıtılan puanları elle değiştirebilirsiniz.
-          {!ders.performans?.[tur] && ' Çizelge henüz kaydedilmedi; ölçütler örnek olarak hazır geldi.'}
-        </p>
       </section>
       {olcutPenceresi && (
       <Pencere genis baslik="Ölçütler" altBaslik={tur === 'dersIci' ? 'Ders içi performans' : 'Performans uygulama'} kapat={() => setOlcutPenceresi(false)}>
@@ -145,6 +141,11 @@ function Cizelge({ tur, sekmeler, kilitli, veri, ders, sinif, degistir }: Ozelli
             })
           }} />
       </fieldset>
+      <label className="satir">
+        <input type="checkbox" role="switch" checked={!!toplamdanDagit} disabled={kilitli}
+          onChange={e => t.degistir(c => { if (e.target.checked) c.toplamdanDagit = true; else delete c.toplamdanDagit })} />
+        Toplam notu ölçütlere dağıt
+      </label>
       {!yuzMu(olcutler) && <p className="uyari">Ölçüt puanlarının toplamı {sinir}; 100 olmalı.</p>}
       <p className="ipucu">Değişiklikler puanlarla birlikte "Kaydet" ile kaydedilir.</p>
       </Pencere>
@@ -180,7 +181,7 @@ function Cizelge({ tur, sekmeler, kilitli, veri, ders, sinif, degistir }: Ozelli
                     </td>
                   ))}
                   <td className="vurgu ayrac">
-                    <Hucre sutun="toplam" etiket={`${o.ad} toplam`} enFazla={sinir} kodlar={false} kapali={kapali}
+                    <Hucre sutun="toplam" etiket={`${o.ad} toplam`} enFazla={sinir} kodlar={false} kapali={kapali || !toplamdanDagit}
                       deger={perfToplami(olcutler, puanlar[o.id]) ?? undefined}
                       kaydet={d => toplamYaz(o.id, o.ad, d as number | undefined)} />
                   </td>

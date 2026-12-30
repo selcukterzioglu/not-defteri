@@ -75,6 +75,8 @@ export type PerfTuru = 'dersIci' | 'uygulama'
 export interface PerfCizelge extends Cizelge {
   /** Toplamın yazılacağı performans notu. */
   hedef: 'p1' | 'p2'
+  /** Açıksa Toplam sütununa puan yazılır, ölçütlere ağırlıklarıyla dağıtılır. */
+  toplamdanDagit?: boolean
 }
 export type Yazili = 'y1' | 'y2'
 

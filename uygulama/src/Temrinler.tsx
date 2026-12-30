@@ -286,14 +286,15 @@ function TemrinDuzenle({ kilitli, ayarlar, ilk, ikili, ders, sinif, dersiDegisti
   }
 
   const [olcutPenceresi, setOlcutPenceresi] = useState(false)
+  const tamEkranda = useContext(TamEkranBaglami).tam
   const [bilgiPenceresi, setBilgiPenceresi] = useState(!kayitliTemrin)
   const sira = sirali.findIndex(x => x.id === ilk.id)
   /** Kaydedilmemiş değişiklik varsa önce sorulur. */
   const gec = async (hedef: Temrin) => { if (hedef.id !== ilk.id && await ayrilabilir()) git(hedef) }
 
   const gecisAraci = sirali.length > 1 && (
-    <div className="satir temrin-gecis" aria-label="Temrinler arası geçiş">
-      <button disabled={sira <= 0} aria-label="Önceki temrin" onClick={() => gec(sirali[sira - 1])}><Simge ad="geri" /> Önceki</button>
+    <div className="satir temrin-gecis temrin-gecis-orta" aria-label="Temrinler arası geçiş">
+      <button disabled={sira <= 0} aria-label="Önceki temrin" title="Önceki temrin" onClick={() => gec(sirali[sira - 1])}><Simge ad="geri" /></button>
       <select aria-label="Temrine geç" value={kayitliTemrin ? ilk.id : ''} onChange={e => gec(sirali.find(x => x.id === e.target.value)!)}>
         {!kayitliTemrin && <option value="" disabled>Yeni temrin</option>}
         {(ikili ? [1, 2] as Grup[] : [1 as Grup]).map(g => {
@@ -301,7 +302,7 @@ function TemrinDuzenle({ kilitli, ayarlar, ilk, ikili, ders, sinif, dersiDegisti
           return ikili ? <optgroup key={g} label={`Uygulama ${g}`}>{secenekler}</optgroup> : secenekler
         })}
       </select>
-      <button disabled={sira < 0 || sira >= sirali.length - 1} aria-label="Sonraki temrin" onClick={() => gec(sirali[sira + 1])}>Sonraki <Simge ad="ileri" /></button>
+      <button disabled={sira < 0 || sira >= sirali.length - 1} aria-label="Sonraki temrin" title="Sonraki temrin" onClick={() => gec(sirali[sira + 1])}><Simge ad="ileri" /></button>
     </div>
   )
 
@@ -334,15 +335,9 @@ function TemrinDuzenle({ kilitli, ayarlar, ilk, ikili, ders, sinif, dersiDegisti
           <div className="satir">
             <button className="geri-dugmesi" onClick={async () => { if (await ayrilabilir()) kapat(kayitliTemrin?.grup ?? ilk.grup) }}><Simge ad="geri" /> Temrin listesi</button>
             <button aria-haspopup="dialog" onClick={() => setOlcutPenceresi(true)}><Simge ad="liste" /> Ölçütler <PuanCipi adet={temrin.olcutler.length} toplam={toplamPuan} /></button>
-            {olcutlu && (
-              <label className="satir">
-                <input type="checkbox" role="switch" checked={!!temrin.toplamdanDagit} disabled={kilitli}
-                  onChange={e => degistirT(x => { if (e.target.checked) x.toplamdanDagit = true; else delete x.toplamdanDagit })} />
-                Toplam notu ölçütlere dağıt
-              </label>
-            )}
             {(kilitli || !kayitliTemrin) && <span className="cip">{kilitli ? kayitliTemrin?.ad : 'Yeni temrin (henüz kaydedilmedi)'}</span>}
           </div>
+          {!tamEkranda && gecisAraci}
           {!kilitli && (
             <div className="satir">
               <button aria-haspopup="dialog" onClick={() => setBilgiPenceresi(true)}><Simge ad="kalem" /> Temrini düzenle</button>
@@ -401,13 +396,20 @@ function TemrinDuzenle({ kilitli, ayarlar, ilk, ikili, ders, sinif, dersiDegisti
               for (const k of Object.values(y.kayitlar)) delete k.olcut?.[id]
             })
           }} />
+          {olcutlu && (
+            <label className="satir">
+              <input type="checkbox" role="switch" checked={!!temrin.toplamdanDagit} disabled={kilitli}
+                onChange={e => degistirT(x => { if (e.target.checked) x.toplamdanDagit = true; else delete x.toplamdanDagit })} />
+              Toplam notu ölçütlere dağıt
+            </label>
+          )}
         </fieldset>
         {olcutlu && !yuzMu(temrin.olcutler) && <p className="uyari">Ölçüt puanlarının toplamı {toplamPuan}; 100 olmalı.</p>}
         <p className="ipucu">Ölçüt yoksa temrine doğrudan 100 üzerinden puan girilir. Değişiklikler temrinle birlikte "Kaydet" ile kaydedilir.</p>
         </Pencere>
       )}
       {olcutlu && !yuzMu(temrin.olcutler) && <p className="uyari">Ölçüt puanlarının toplamı {toplamPuan}; 100 olmalı.</p>}
-      <SabitTablo tamEkran={temrin.ad} arac={gecisAraci}>
+      <SabitTablo tamEkran={temrin.ad} arac={tamEkranda ? gecisAraci : undefined}>
         <fieldset className="kilit" disabled={kilitli}>
           <table className="tablo sik">
             <thead>

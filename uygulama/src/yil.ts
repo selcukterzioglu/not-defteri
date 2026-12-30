@@ -53,8 +53,10 @@ export const siniftakiler = (sinif: Sinif | undefined): Ogrenci[] => sinif?.ogre
 const TARIH = /^\d{4}-\d{2}-\d{2}$/
 const tarihUzun = new Intl.DateTimeFormat('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' })
 const tarihKisa = new Intl.DateTimeFormat('tr-TR', { day: '2-digit', month: '2-digit', timeZone: 'UTC' })
-export const tarihMetni = (t: string) => TARIH.test(t) ? tarihUzun.format(new Date(`${t}T00:00:00Z`)) : t
-export const tarihGunAy = (t: string) => TARIH.test(t) ? tarihKisa.format(new Date(`${t}T00:00:00Z`)) : t
+// 2026-13-01 gibi geçersiz tarih Intl'de hata verip ekranı boşaltır; olduğu gibi gösterilir
+const gecerli = (t: string) => TARIH.test(t) && !isNaN(Date.parse(`${t}T00:00:00Z`))
+export const tarihMetni = (t: string) => gecerli(t) ? tarihUzun.format(new Date(`${t}T00:00:00Z`)) : t
+export const tarihGunAy = (t: string) => gecerli(t) ? tarihKisa.format(new Date(`${t}T00:00:00Z`)) : t
 
 export function bugun(gun = new Date()) {
   const iki = (n: number) => String(n).padStart(2, '0')
