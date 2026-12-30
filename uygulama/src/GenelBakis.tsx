@@ -73,9 +73,9 @@ export function GenelBakis({ veri, git, dersAc }: {
   }
 
   const kpiler = [
-    { ton: 'mavi', etiket: 'ÖĞRENCİLER', sayi: ogrenciSayisi, simge: 'sinif' as const, alt: 'Aktif öğrenci', sag: `${siniflar.length} sınıf` },
-    { ton: 'mercan', etiket: 'DERSLER', sayi: dersler.length, simge: 'ders' as const, alt: 'Güncel dönem', sag: `${yil.donem}. dönem` },
-    { ton: 'turkuaz', etiket: 'TEMRİNLER', sayi: temrinSayisi, simge: 'temrin' as const, alt: 'Bu dönem', sag: dersler.length ? `${dersler.filter(d => d.temrinler.length).length} derste` : 'Henüz yok' },
+    { ton: 'mavi', etiket: 'ÖĞRENCİ', sayi: ogrenciSayisi, simge: 'sinif' as const, alt: 'Aktif öğrenci', sag: `${siniflar.length} sınıf` },
+    { ton: 'mercan', etiket: 'DERS', sayi: dersler.length, simge: 'ders' as const, alt: 'Güncel dönem', sag: `${yil.donem}. dönem` },
+    { ton: 'turkuaz', etiket: 'TEMRİN', sayi: temrinSayisi, simge: 'temrin' as const, alt: 'Bu dönem', sag: dersler.length ? `${dersler.filter(d => d.temrinler.length).length} derste` : 'Henüz yok' },
   ]
 
   const sinifSatirlari = sinifMetrikleri.map((s, i) => ({ ...s, renk: RENKLER[i % RENKLER.length] }))
