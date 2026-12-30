@@ -427,7 +427,7 @@ function TemrinDuzenle({ kilitli, ayarlar, ilk, ikili, ders, sinif, dersiDegisti
                 const k = ogrenciKayitlari[o.id]
                 const kapali = katilmaz(k?.kod) || !!o.ayrildi
                 return (
-                  <tr className={o.ayrildi ? 'ayrilan' : ''} hidden={arama.gizli(o)}>
+                  <tr className={o.ayrildi ? 'ayrilan' : k?.kod === 'D' ? 'kod-d' : k?.kod === 'DY' ? 'kod-dy' : ''} hidden={arama.gizli(o)}>
                     <td className="soluk sabit-no">{o.no}</td><OgrenciAdi o={o} />
                     {temrin.olcutler.map(ol => (
                       <td key={ol.id} className="ayrac">

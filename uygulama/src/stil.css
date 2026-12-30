@@ -1475,3 +1475,9 @@ label.olcut-adi { max-width: 24rem; margin-bottom: .8rem; }
 .parola-alani input { flex: 1; padding-right: 2.4rem; }
 .parola-alani .goz { position: absolute; top: 50%; right: .35rem; display: grid; place-items: center; width: 1.8rem; height: 1.8rem; margin: 0; padding: 0; transform: translateY(-50%); border: 0; background: none; box-shadow: none; color: var(--yazi-2); }
 .parola-alani .goz:hover, .parola-alani .goz[aria-pressed=true] { color: var(--vurgu); background: var(--vurgu-soft); }
+
+/* Devamsız (D) hafif kırmızı, deney yapmadı (DY) hafif sarı */
+.tablo tr.kod-d > td { background: var(--kirmizi-soft); }
+.tablo tr.kod-dy > td { background: var(--sari-soft); }
+.sabit-kutu .tablo tr.kod-d > :is(.sabit-no, .ad) { background: var(--kirmizi-soft); }
+.sabit-kutu .tablo tr.kod-dy > :is(.sabit-no, .ad) { background: var(--sari-soft); }

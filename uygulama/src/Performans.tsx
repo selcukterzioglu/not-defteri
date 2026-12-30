@@ -167,7 +167,7 @@ function Cizelge({ tur, sekmeler, kilitli, veri, ders, sinif, degistir }: Ozelli
                 const kod = t.taslak.kodlar?.[o.id]
                 const kapali = katilmaz(kod) || !!o.ayrildi
                 return (
-                <tr className={o.ayrildi ? 'ayrilan' : ''} hidden={arama.gizli(o)}>
+                <tr className={o.ayrildi ? 'ayrilan' : kod === 'D' ? 'kod-d' : ''} hidden={arama.gizli(o)}>
                   <td className="soluk sabit-no">{o.no}</td><OgrenciAdi o={o} />
                   {olcutler.map(ol => (
                     <td key={ol.id} className="ayrac">
