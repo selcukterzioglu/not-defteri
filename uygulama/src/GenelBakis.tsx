@@ -78,7 +78,7 @@ export function GenelBakis({ veri, git, dersAc }: {
     { ton: 'turkuaz', etiket: 'TEMRİNLER', sayi: temrinSayisi, simge: 'temrin' as const, alt: 'Bu dönem', sag: dersler.length ? `${dersler.filter(d => d.temrinler.length).length} derste` : 'Henüz yok' },
   ]
 
-  const sinifSatirlari = sinifMetrikleri.slice(0, 3).map((s, i) => ({ ...s, renk: RENKLER[i % RENKLER.length] }))
+  const sinifSatirlari = sinifMetrikleri.map((s, i) => ({ ...s, renk: RENKLER[i % RENKLER.length] }))
   const grafikSiniflari = sinifMetrikleri.slice(0, 5)
   const olaylar = yaklasanOlaylar(yil, bugunTarih)
   const temrinSatirlari = dersler.flatMap(d => d.temrinler.map(t => ({ t, d }))).sort((a, b) => b.t.tarih.localeCompare(a.t.tarih)).slice(0, 4)
@@ -108,7 +108,7 @@ export function GenelBakis({ veri, git, dersAc }: {
               {dersler.length === 0
                 ? <div className="genel-kucuk-bos"><Simge ad="ders" /><p>Bu dönemde henüz ders yok.</p><button className="ekle" onClick={() => git('dersler')}><Simge ad="arti" /> Ders ekle</button></div>
                 : <div className="genel-liste">
-                  {dersler.slice(0, 4).map((d, i) => {
+                  {dersler.map((d, i) => {
                     const sinif = veri.siniflar.find(s => s.id === d.sinifId)
                     const gunAdi = GUNLER[(sonDersGunu(d) ?? 1) - 1] ?? ''
                     return (

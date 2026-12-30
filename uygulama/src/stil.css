@@ -1225,7 +1225,7 @@ label.olcut-adi { max-width: 24rem; margin-bottom: .8rem; }
   .genel-kucuk-bos > .simge { width: 1.6rem; height: 1.6rem; color: var(--soluk-2); }
   .genel-kucuk-bos p { margin: 0; font-size: .72rem; }
   .genel-kucuk-bos button { font-size: .65rem; padding: .35rem .6rem; }
-  .genel-liste { display: flex; flex-direction: column; }
+  .genel-liste { display: flex; flex-direction: column; max-height: 11.5rem; overflow-y: auto; scrollbar-width: thin; }
   .genel-ders { display: flex; align-items: center; justify-content: flex-start; gap: .62rem; width: 100%; min-width: 0; padding: .55rem 0; border: 0; border-bottom: 1px solid var(--cizgi-ince); border-radius: 0; background: transparent; color: var(--yazi); text-align: left; box-shadow: none; }
   .genel-ders:last-child { border-bottom: 0; padding-bottom: .2rem; }
   .genel-ders:hover:not(:disabled) { background: transparent; filter: none; }
