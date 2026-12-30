@@ -137,6 +137,7 @@ export function App({ oturum, cikis, kapat }: { oturum: Oturum; cikis: () => voi
   async function bendeDegilIsaretle(isaretli: boolean) {
     if (ders && await ayrilabilir()) degistir(v => void (v.dersler.find(x => x.id === ders.id)!.bendeDegil = isaretli || undefined))
   }
+  const digerDersler = ders ? veri.dersler.filter(d => d.id !== ders.id && d.yil === ders.yil && d.donem === ders.donem) : []
   const dersiAc = (id: string) => { setSekme('notlar'); setSayfa({ dersId: id }) }
   // Menüden ders değiştirirken açık sekme korunur
   const dersAc = async (id: string) => { if (id !== ders?.id && await ayrilabilir()) setSayfa({ dersId: id }) }
@@ -163,7 +164,18 @@ export function App({ oturum, cikis, kapat }: { oturum: Oturum; cikis: () => voi
               <div>
                 {/* Uzun ders adı düğmeleri kaydırmasın diye ad, sınıfla aynı biçimde yol satırındadır */}
                 <div className="yol ders-yolu">
-                  <span className="yol-geri"><button onClick={() => git(arsivDersi ? 'arsiv' : 'dersler')}>← {arsivDersi ? 'Arşiv' : 'Derslerim'}</button> /</span>
+                  <span className="yol-geri">
+                    <button onClick={() => git(arsivDersi ? 'arsiv' : 'dersler')}>← {arsivDersi ? 'Arşiv' : 'Derslerim'}</button> /
+                    {digerDersler.length > 0 && (
+                      <span className="yol-menu" role="menu" aria-label="Diğer dersler">
+                        <span>{digerDersler.map(d => (
+                          <button key={d.id} role="menuitem" onClick={() => void dersAc(d.id)}>
+                            <b>{veri.siniflar.find(s => s.id === d.sinifId)?.ad}</b> {d.ad}
+                          </button>
+                        ))}</span>
+                      </span>
+                    )}
+                  </span>
                   <span className="sinif">{sinif.ad}</span>
                   <h1 className="sinif ders-adi">{ders.ad}</h1>
                   <span>{ders.yil}, {ders.donem}. dönem</span>

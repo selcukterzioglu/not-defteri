@@ -247,7 +247,14 @@ textarea.yapistir { display: block; width: 100%; margin-bottom: .7rem; backgroun
 .ders-ust .arac-cubugu { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
 .ayar-ekstra { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: 1rem; }
 .ayar-ekstra .ayar-dugmesi, .ayar-ekstra .bende-degil { margin-left: 0; }
-.ders-yolu { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin: 0; }
+.ders-yolu { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; margin: 0; font-size: 1.05rem; }
+.yol-geri { position: relative; }
+.yol-menu { position: absolute; z-index: 20; top: 100%; left: 0; display: none; padding-top: .35rem; }
+.yol-menu > span { display: flex; flex-direction: column; min-width: 14rem; max-width: 22rem; padding: .35rem; border: 1px solid var(--cizgi); border-radius: .7rem; background: var(--kart); box-shadow: var(--golge-koyu, 0 8px 24px rgba(0, 0, 0, .18)); }
+.yol-geri:hover .yol-menu, .yol-geri:focus-within .yol-menu { display: block; }
+.yol .yol-menu button { display: block; width: 100%; padding: .45rem .6rem; border-radius: .45rem; color: var(--yazi); font-size: .9rem; font-weight: 500; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.yol .yol-menu button:hover, .yol-menu button:focus-visible { background: var(--vurgu-soft); color: var(--vurgu-yazi); }
+.yol-menu b { margin-right: .35rem; color: var(--vurgu-yazi); font-weight: 600; }
 .ders-yolu .sinif { margin: 0; }
 .ders-yolu h1.ders-adi { font-size: inherit; letter-spacing: normal; line-height: inherit; overflow-wrap: anywhere; }
 .durum-yeri:empty { display: none; }
