@@ -7,6 +7,11 @@ import { MobilUygulama } from './MobilUygulama'
 import { Simge } from './Simge'
 import { arsivde } from './yil'
 
+const ilkHarfler = (ad: string) => {
+  const p = ad.trim().split(/\s+/)
+  return ((p[0]?.[0] ?? '') + (p.length > 1 ? p[p.length - 1][0] : '')).toLocaleUpperCase('tr')
+}
+
 const SAYFALAR = [['genel', 'Genel Bakış', 'panel'], ['dersler', 'Derslerim', 'ders'], ['siniflar', 'Sınıflar', 'sinif'], ['projeler', 'Projeler', 'proje'], ['plan', 'Yıllık Plan', 'takvim'], ['koordinatorluk', 'Koordinatörlük', 'isletme'], ['arsiv', 'Arşiv', 'arsiv'], ['ayarlar', 'Ayarlar', 'ayar']] as const
 export type AnaSayfa = (typeof SAYFALAR)[number][0]
 
@@ -63,10 +68,14 @@ export function KenarMenu({ veri, sayfa, dersId, git, dersAc, cikis, kapat, yeni
     {/* Menüde bir yere basınca (seçili olan dahil) çekmece kapanır */}
     <aside ref={kenar} id="ana-menu" className={`kenar${genis ? ' genis' : ''}${acik ? ' acik' : ''}`} role={acik ? 'dialog' : undefined} aria-modal={acik || undefined} aria-label={acik ? 'Gezinme menüsü' : undefined} onClick={e => (e.target as Element).closest('nav button') && setAcik(false)}>
       <div className="marka-satiri">
-        <strong className="marka" title="Not Defteri"><span><Simge ad="defter" /></span><span className="marka-yazi" translate="no">Not Defteri</span></strong>
+        <div className="marka" title={ogretmen || 'Not Defteri'}>
+          <span className="panel-avatar" aria-hidden="true">{ilkHarfler(ogretmen || 'Öğretmen')}</span>
+          <span className="marka-yazi"><strong>{ogretmen || 'Öğretmen alanı'}</strong></span>
+        </div>
         <button className="kenar-genislet" aria-label={genis ? 'Menüyü daralt' : 'Menüyü genişlet'} aria-pressed={genis} title={genis ? 'Menüyü daralt' : 'Menüyü genişlet'} onClick={() => setGenis(g => !g)}><Simge ad={genis ? 'geri' : 'ileri'} /></button>
         <button className="menu-kapat" aria-label="Menüyü kapat" onClick={() => setAcik(false)}>✕</button>
       </div>
+      {okul && <p className="kenar-okul">{okul}</p>}
       <nav aria-label="Ana menü">
         {SAYFALAR.filter(([hedef]) => hedef !== 'koordinatorluk' || !veri.koordinatorluk?.gorevYok).map(([hedef, ad, simge]) => (
           <button key={hedef} aria-current={sayfa === hedef ? 'page' : undefined} aria-label={ad} title={ad} onClick={() => git(hedef)}><Simge ad={simge} /><span className="kenar-etiket">{ad}</span></button>
@@ -93,8 +102,6 @@ export function KenarMenu({ veri, sayfa, dersId, git, dersAc, cikis, kapat, yeni
         ))}
       </nav>
       <footer>
-        <strong>{ogretmen || 'Öğretmen alanı'}</strong>
-        {okul && <small>{okul}</small>}
         <a className="kenar-baglanti" href={KILAVUZ_ADRESI} target="_blank" rel="noopener noreferrer" aria-label="Kullanma kılavuzu" title="Kullanma kılavuzu"><Simge ad="kilavuz" /><span className="kenar-etiket">Kullanma kılavuzu</span></a>
         <button aria-label="Mobil uygulama" title="Mobil uygulama" onClick={() => setMobil(true)}><Simge ad="telefon" /><span className="kenar-etiket">Mobil uygulama</span></button>
         <button aria-label={koyu ? 'Aydınlık mod' : 'Karanlık mod'} title={koyu ? 'Aydınlık mod' : 'Karanlık mod'} onClick={() => gorunumSec({ tema: koyu ? 'acik' : 'koyu' })}><Simge ad={koyu ? 'gunes' : 'ay'} /><span className="kenar-etiket">{koyu ? 'Aydınlık mod' : 'Karanlık mod'}</span></button>

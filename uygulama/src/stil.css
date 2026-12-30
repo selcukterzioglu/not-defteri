@@ -1074,8 +1074,10 @@ label.olcut-adi { max-width: 24rem; margin-bottom: .8rem; }
 
   /* ── Kenar menü: referanstaki gibi ince, beyaz ikon rayı ── */
   .kenar { background: var(--kenar); color: var(--yazi); }
-  .kenar .marka > span:first-child { background: linear-gradient(145deg, #283147, #121827); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .10); }
-  .kenar .marka .marka-yazi { display: block; width: auto; height: auto; border-radius: 0; background: none; color: var(--yazi); box-shadow: none; font-size: 1.04rem; }
+  .kenar .marka { min-width: 0; }
+  .kenar .marka .marka-yazi { display: block; width: auto; height: auto; min-width: 0; border-radius: 0; background: none; color: var(--yazi); box-shadow: none; }
+  .kenar .marka-yazi strong { display: block; overflow: hidden; font-size: .95rem; font-weight: 700; letter-spacing: -.02em; text-overflow: ellipsis; white-space: nowrap; }
+  .kenar .kenar-okul { margin: .15rem .35rem .6rem; color: var(--soluk); font-size: .78rem; line-height: 1.35; overflow-wrap: anywhere; }
   .kenar-genislet { display: inline-flex; width: 1.95rem; height: 1.95rem; padding: 0; border: 0; border-radius: .35rem; background: transparent; color: var(--soluk); }
   .kenar-genislet:hover:not(:disabled) { background: var(--dolgu); color: var(--yazi); }
   .kenar-genislet .simge { width: .95rem; height: .95rem; }
@@ -1087,7 +1089,7 @@ label.olcut-adi { max-width: 24rem; margin-bottom: .8rem; }
   @media screen and (min-width: 60.01rem) {
     .kenar { position: sticky; top: 0; align-self: flex-start; flex: none; width: 5.4rem; height: 100dvh; margin: 0; padding: 1rem .62rem .85rem; gap: .7rem; border: 0; border-right: 1px solid var(--cizgi); border-radius: 0; box-shadow: none; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; }
     .kenar.genis { width: 15.5rem; padding: 1.05rem .95rem; gap: 1rem; }
-    .kenar:not(.genis) .kenar-dersler, .kenar:not(.genis) .kenar-etiket, .kenar:not(.genis) .marka-yazi, .kenar:not(.genis) footer > strong, .kenar:not(.genis) footer > small { display: none; }
+    .kenar:not(.genis) .kenar-dersler, .kenar:not(.genis) .kenar-etiket, .kenar:not(.genis) .marka-yazi, .kenar:not(.genis) .kenar-okul, .kenar:not(.genis) footer > strong, .kenar:not(.genis) footer > small { display: none; }
     .kenar:not(.genis) .marka { justify-content: center; padding: 0; }
     .kenar:not(.genis) .marka > span:first-child { width: 2rem; height: 2rem; }
     .kenar:not(.genis) .kenar-genislet { flex: none; }
@@ -1114,6 +1116,9 @@ label.olcut-adi { max-width: 24rem; margin-bottom: .8rem; }
       radial-gradient(circle at 72% 18%, rgba(255, 255, 255, .35), transparent 23%),
       linear-gradient(145deg, #c93d50 0%, #b33848 55%, #6d4cb0 100%); color: #fff; font-size: 1rem; font-weight: 700; letter-spacing: -.04em; box-shadow: 0 7px 18px rgba(232, 82, 101, .20); }
   .panel-avatar::after { content: ''; position: absolute; right: -.18rem; bottom: -.18rem; width: .68rem; height: .68rem; border: 2px solid var(--zemin); border-radius: 50%; background: #2ecdb7; }
+  .kenar .marka > .panel-avatar { position: relative; display: grid; place-items: center; flex: none; width: 2.6rem; height: 2.6rem; border-radius: .65rem; background:
+      radial-gradient(circle at 72% 18%, rgba(255, 255, 255, .35), transparent 23%),
+      linear-gradient(145deg, #c93d50 0%, #b33848 55%, #6d4cb0 100%); color: #fff; font-size: .9rem; font-weight: 700; letter-spacing: -.04em; box-shadow: 0 7px 18px rgba(232, 82, 101, .20); }
   .panel-kimlik-yazi { min-width: 0; }
   .panel-kimlik-yazi strong { display: block; overflow: hidden; font-size: 1.25rem; line-height: 1.15; font-weight: 700; letter-spacing: -.035em; color: var(--yazi); text-overflow: ellipsis; white-space: nowrap; }
   .panel-kimlik-yazi small { display: block; margin-top: .28rem; overflow: hidden; color: var(--soluk); font-size: .72rem; text-overflow: ellipsis; white-space: nowrap; }
@@ -1308,7 +1313,6 @@ label.olcut-adi { max-width: 24rem; margin-bottom: .8rem; }
     .genel-ders-yazi strong { font-size: .78rem; }
   }
 
-  :root[data-tema=koyu] .kenar .marka > span:first-child { background: linear-gradient(145deg, #ff808b, #d84658); }
   :root[data-tema=koyu] .genel-kpi { box-shadow: 0 12px 25px rgba(0, 0, 0, .28); }
   :root[data-tema=koyu] .panel-arama > label, :root[data-tema=koyu] .panel-simge-dugme { border-color: var(--cizgi); }
   :root[data-tema=koyu] .panel-sonuclar { box-shadow: 0 20px 44px rgba(0, 0, 0, .45); }

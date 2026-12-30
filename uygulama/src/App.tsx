@@ -19,7 +19,6 @@ import { arsivde, guncelYil, numarayaGore } from './yil'
 import type { Veri } from './model'
 import { Notlar } from './Notlar'
 import { GenelBakis } from './GenelBakis'
-import { UstPanel } from './UstPanel'
 import { OzetKartlari, ProfilAc } from './arayuz'
 import { Profil } from './Profil'
 import { OgretmenBaglami, TamEkranBaglami, YerlerBaglami } from './yerler'
@@ -149,7 +148,6 @@ export function App({ oturum, cikis, kapat }: { oturum: Oturum; cikis: () => voi
       <KenarMenu veri={veri} sayfa={typeof sayfa === 'string' ? sayfa : arsivDersi ? 'arsiv' : 'dersler'} dersId={ders?.id} git={git} dersAc={dersAc} cikis={() => void ayril(cikis)} kapat={kapat && (() => void ayril(kapat))} yeniDers={() => void yeniDersAc()} />
       <ProfilAc.Provider value={setProfilId}>
       <div className="icerik">
-      <UstPanel veri={veri} kilit={oturum.kilit} git={git} dersAc={dersAc} yeniDers={() => void yeniDersAc()} />
       {kayit.hata && (
         <div className="kayit-hatasi yazdirma-disi" role="alert">
           <Simge ad="uyari" />
